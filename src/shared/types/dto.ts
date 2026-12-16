@@ -25,6 +25,24 @@ export type IbCoreGrade = 'A' | 'B' | 'C' | 'D' | 'E';
 export type IbCategory = 'IA' | 'EE' | 'TOK' | 'CAS';
 export type IbItemStatus = 'not_started' | 'in_progress' | 'submitted' | 'completed';
 export type CasStrand = 'creativity' | 'activity' | 'service';
+export type TimetablePeriodKind = 'class' | 'break' | 'homeroom' | 'activity';
+
+export interface TimetablePeriodDef {
+  id: string;
+  periodIndex: number;
+  label: string;
+  startTime: string;
+  endTime: string;
+  kind: TimetablePeriodKind;
+}
+
+export interface TimetableHoliday {
+  id: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+}
+
 export type FocusMode = 'work' | 'short_break' | 'long_break';
 export type FocusSessionStatus = 'completed' | 'cancelled';
 export type ReminderEntityType =
@@ -72,6 +90,8 @@ export interface AppSettings {
     weekAbStartType: WeekType;
     schoolDays: number[];
     defaultPeriodMinutes: number;
+    periods?: TimetablePeriodDef[];
+    holidays?: TimetableHoliday[];
   };
   focus: {
     workMinutes: number;

@@ -213,6 +213,22 @@ export const SearchQuerySchema = z.object({
   limit: z.number().int().min(1).max(100).optional(),
 });
 
+const TimetablePeriodSchema = z.object({
+  id: idStr,
+  periodIndex: z.number().int().min(0).max(30),
+  label: z.string().trim().min(1).max(60),
+  startTime: hhMmStr,
+  endTime: hhMmStr,
+  kind: z.enum(['class', 'break', 'homeroom', 'activity']),
+});
+
+const TimetableHolidaySchema = z.object({
+  id: idStr,
+  title: z.string().trim().min(1).max(120),
+  startDate: dateOnlyStr,
+  endDate: dateOnlyStr,
+});
+
 export const PartialSettingsSchema = z
   .object({
     general: z
@@ -262,6 +278,8 @@ export const PartialSettingsSchema = z
         weekAbStartType: WeekTypeSchema.optional(),
         schoolDays: z.array(z.number().int().min(1).max(7)).min(1).optional(),
         defaultPeriodMinutes: z.number().int().min(15).max(180).optional(),
+        periods: z.array(TimetablePeriodSchema).max(30).optional(),
+        holidays: z.array(TimetableHolidaySchema).max(200).optional(),
       })
       .optional(),
     focus: z

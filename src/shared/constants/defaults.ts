@@ -1,4 +1,16 @@
-import type { AppSettings, IbCoreGrade } from '../types/dto';
+import type { AppSettings, IbCoreGrade, TimetablePeriodDef } from '../types/dto';
+
+export const DEFAULT_TIMETABLE_PERIODS: TimetablePeriodDef[] = [
+  { id: 'homeroom', periodIndex: 0, label: 'Homeroom', startTime: '08:00', endTime: '08:15', kind: 'homeroom' },
+  { id: 'p1', periodIndex: 1, label: '1', startTime: '08:15', endTime: '09:05', kind: 'class' },
+  { id: 'p2', periodIndex: 2, label: '2', startTime: '09:05', endTime: '09:55', kind: 'class' },
+  { id: 'break1', periodIndex: 0, label: 'Break', startTime: '09:55', endTime: '10:15', kind: 'break' },
+  { id: 'p3', periodIndex: 3, label: '3', startTime: '10:15', endTime: '11:05', kind: 'class' },
+  { id: 'p4', periodIndex: 4, label: '4', startTime: '11:05', endTime: '11:55', kind: 'class' },
+  { id: 'lunch', periodIndex: 0, label: 'Lunch', startTime: '11:55', endTime: '12:45', kind: 'break' },
+  { id: 'p5', periodIndex: 5, label: '5', startTime: '12:45', endTime: '13:35', kind: 'class' },
+  { id: 'p6', periodIndex: 6, label: '6', startTime: '13:35', endTime: '14:25', kind: 'class' },
+];
 
 export const APP_ID = 'com.studyplanner.app';
 
@@ -52,6 +64,8 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
       weekAbStartType: 'A',
       schoolDays: [1, 2, 3, 4, 5],
       defaultPeriodMinutes: 50,
+      periods: DEFAULT_TIMETABLE_PERIODS,
+      holidays: [],
     },
     focus: {
       workMinutes: 25,

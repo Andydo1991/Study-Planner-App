@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SlotWeekType, SubjectDto, WeekScheduleDto } from '../../../shared/types/dto';
+import { DEFAULT_TIMETABLE_PERIODS } from '../../../shared/constants/defaults';
+import type {
+  SubjectDto,
+  SupportedLocale,
+  TimetableHoliday,
+  TimetablePeriodDef,
+  TimetableSlotDto,
+  WeekScheduleDto,
+} from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import {
-  Badge,
-  Button,
-  Card,
-  Icon,
-  Input,
-  Modal,
-  Select,
-  SkeletonList,
-  Stagger,
-  SubjectBadge,
-} from '../../ui';
+import { Badge, Button, Icon, SkeletonList } from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
+import {
+  TimetableHolidaysModal,
+  TimetableScheduleModal,
+  TimetableSlotModal,
+} from './TimetableModals';
 
 function addDaysIso(dateStr: string, days: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -28,28 +30,36 @@ function isoWeekday(dateStr: string): number {
   return day === 0 ? 7 : day;
 }
 
+function mondayOfWeek(dateStr: string): string {
+  return addDaysIso(dateStr, -(isoWeekday(dateStr) - 1));
+}
+
 export function TimetableView(): JSX.Element {
-  const { t } = useTranslation(['modules', 'common']);
+  const { t, i18n } = useTranslation(['modules', 'common']);
   const bootstrap = useAppStore((s) => s.bootstrap);
   const settings = useAppStore((s) => s.settings);
+  const setSettings = useAppStore((s) => s.setSettings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
   const openSubjectsSettings = useAppStore((s) => s.openSubjectsSettings);
 
-  const [cursorDate, setCursorDate] = useState(bootstrap?.todayIso ?? '2026-12-16');
+  const todayIso = bootstrap?.todayIso ?? new Date().toISOString().slice(0, 10);
+  const locale = (i18n.language as SupportedLocale) || 'en';
+  const [cursorDate, setCursorDate] = useState(todayIso);
   const [schedule, setSchedule] = useState<WeekScheduleDto | null>(null);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [slotModalOpen, setSlotModalOpen] = useState(false);
 
-  const [subjectId, setSubjectId] = useState('');
-  const [weekType, setWeekType] = useState<SlotWeekType>('BOTH');
-  const [dayOfWeek, setDayOfWeek] = useState(1);
-  const [periodIndex, setPeriodIndex] = useState(1);
-  const [startTime, setStartTime] = useState('08:30');
-  const [endTime, setEndTime] = useState('09:20');
-  const [roomOverride, setRoomOverride] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
+  const [slotModalOpen, setSlotModalOpen] = useState(false);
+  const [editingSlot, setEditingSlot] = useState<TimetableSlotDto | null>(null);
+  const [draftCell, setDraftCell] = useState({
+    day: 1,
+    period: 1,
+    startTime: '08:15',
+    endTime: '09:05',
+  });
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [holidaysModalOpen, setHolidaysModalOpen] = useState(false);
 
   const load = useCallback(async () => {
     const [weekRes, subjRes] = await Promise.all([
@@ -57,59 +67,121 @@ export function TimetableView(): JSX.Element {
       window.studyPlanner.subjects.list({ includeArchived: false }),
     ]);
     if (weekRes.ok) setSchedule(weekRes.data);
-    if (subjRes.ok) {
-      setSubjects(subjRes.data);
-      if (!subjectId && subjRes.data[0]) setSubjectId(subjRes.data[0].id);
-    }
+    if (subjRes.ok) setSubjects(subjRes.data);
     setLoading(false);
-  }, [cursorDate, subjectId]);
+  }, [cursorDate]);
 
   useEffect(() => {
     void load();
   }, [load, dataRevision]);
 
-  const handleSaveSlot = async (): Promise<void> => {
-    if (!subjectId) return;
-    const res = await window.studyPlanner.timetable.upsertSlot({
-      subjectId,
-      weekType,
-      dayOfWeek,
-      periodIndex,
-      startTime,
-      endTime,
-      roomOverride: roomOverride.trim() || null,
-    });
-    if (!res.ok) {
-      setFormError(t(res.error.messageKey));
-      return;
+  const configuredPeriods: TimetablePeriodDef[] = useMemo(() => {
+    const raw = settings?.timetable.periods;
+    return raw && raw.length > 0 ? raw : DEFAULT_TIMETABLE_PERIODS;
+  }, [settings?.timetable.periods]);
+
+  // Include any orphan periodIndex already stored in DB so existing slots stay visible.
+  const effectivePeriods: TimetablePeriodDef[] = useMemo(() => {
+    const knownClassIndices = new Set(
+      configuredPeriods.filter((p) => p.kind === 'class').map((p) => p.periodIndex),
+    );
+    const extras: TimetablePeriodDef[] = [];
+    for (const slot of schedule?.slots ?? []) {
+      if (!knownClassIndices.has(slot.periodIndex)) {
+        knownClassIndices.add(slot.periodIndex);
+        extras.push({
+          id: `orphan-p${slot.periodIndex}`,
+          periodIndex: slot.periodIndex,
+          label: String(slot.periodIndex),
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+          kind: 'class',
+        });
+      }
     }
-    setSlotModalOpen(false);
-    setFormError(null);
-    bumpDataRevision();
-  };
+    return [...configuredPeriods, ...extras];
+  }, [configuredPeriods, schedule?.slots]);
 
-  const handleDeleteSlot = async (id: string): Promise<void> => {
-    await window.studyPlanner.timetable.deleteSlot({ id });
-    bumpDataRevision();
-  };
+  const holidays: TimetableHoliday[] = useMemo(
+    () => settings?.timetable.holidays ?? [],
+    [settings?.timetable.holidays],
+  );
 
-  const schoolDays = settings?.timetable.schoolDays ?? [1, 2, 3, 4, 5];
+  const schoolDays = useMemo(
+    () => settings?.timetable.schoolDays ?? [1, 2, 3, 4, 5],
+    [settings?.timetable.schoolDays],
+  );
+  const weekMonday = mondayOfWeek(cursorDate);
+  const dayColumns = useMemo(() => {
+    const dateFmt = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
+    return schoolDays.map((day) => {
+      const dateIso = addDaysIso(weekMonday, day - 1);
+      const holiday = holidays.find((h) => h.startDate <= dateIso && dateIso <= h.endDate) ?? null;
+      return {
+        day,
+        dateIso,
+        shortDate: dateFmt.format(new Date(`${dateIso}T12:00:00`)),
+        isToday: dateIso === todayIso,
+        holiday,
+      };
+    });
+  }, [schoolDays, weekMonday, holidays, locale, todayIso]);
+
+  const firstClassRowId = effectivePeriods.find((p) => p.kind === 'class')?.id;
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
-  const todayDow = bootstrap ? isoWeekday(bootstrap.todayIso) : -1;
-  const isCurrentWeek = cursorDate === bootstrap?.todayIso;
+
+  const savePeriods = async (periods: TimetablePeriodDef[]): Promise<void> => {
+    if (!settings) return;
+    const res = await window.studyPlanner.settings.update({
+      timetable: { ...settings.timetable, periods },
+    });
+    if (res.ok) {
+      setSettings(res.data);
+      bumpDataRevision();
+    }
+  };
+
+  const saveHolidays = async (nextHolidays: TimetableHoliday[]): Promise<void> => {
+    if (!settings) return;
+    const res = await window.studyPlanner.settings.update({
+      timetable: { ...settings.timetable, holidays: nextHolidays },
+    });
+    if (res.ok) {
+      setSettings(res.data);
+      bumpDataRevision();
+    }
+  };
+
+  const openAddForCell = (day: number, period: number, startTime: string, endTime: string): void => {
+    if (subjects.length === 0) return;
+    setEditingSlot(null);
+    setDraftCell({ day, period, startTime, endTime });
+    setSlotModalOpen(true);
+  };
+
+  const openEditSlot = (slot: TimetableSlotDto): void => {
+    setEditingSlot(slot);
+    setSlotModalOpen(true);
+  };
+
+  const weekRangeLabel =
+    dayColumns.length > 0
+      ? `${dayColumns[0]!.shortDate} – ${dayColumns[dayColumns.length - 1]!.shortDate}`
+      : '';
 
   return (
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-        <div className="sp-row">
+        <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
           {schedule ? (
             <Badge tone="accent">{t('modules:today.weekBadge', { week: schedule.weekType })}</Badge>
           ) : null}
+          {weekRangeLabel ? <span className="sp-muted num">{weekRangeLabel}</span> : null}
           <Button size="sm" onClick={() => setCursorDate((d) => addDaysIso(d, -7))}>
             <Icon name="chevron-left" size={14} />
             <span>{t('modules:timetable.prevWeek')}</span>
           </Button>
-          <Button size="sm" onClick={() => setCursorDate(bootstrap?.todayIso ?? cursorDate)}>
+          <Button size="sm" onClick={() => setCursorDate(todayIso)}>
             {t('modules:timetable.thisWeek')}
           </Button>
           <Button size="sm" onClick={() => setCursorDate((d) => addDaysIso(d, 7))}>
@@ -117,14 +189,31 @@ export function TimetableView(): JSX.Element {
             <Icon name="chevron-right" size={14} />
           </Button>
         </div>
-        <div className="sp-row">
-          <Button variant="secondary" onClick={openSubjectsSettings}>
+
+        <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+          <Button size="sm" onClick={() => setScheduleModalOpen(true)}>
+            <Icon name="edit" size={14} />
+            <span>{t('modules:timetable.editSchedule')}</span>
+          </Button>
+          <Button size="sm" onClick={() => setHolidaysModalOpen(true)}>
+            <Icon name="calendar" size={14} />
+            <span>{t('modules:timetable.daysOff')}</span>
+          </Button>
+          <Button size="sm" onClick={openSubjectsSettings}>
             {t('modules:timetable.manageSubjects')}
           </Button>
           <Button
             variant="primary"
             disabled={subjects.length === 0}
-            onClick={() => setSlotModalOpen(true)}
+            onClick={() => {
+              const firstClass = effectivePeriods.find((p) => p.kind === 'class');
+              openAddForCell(
+                schoolDays[0] ?? 1,
+                firstClass?.periodIndex ?? 1,
+                firstClass?.startTime ?? '08:15',
+                firstClass?.endTime ?? '09:05',
+              );
+            }}
           >
             <Icon name="plus" size={16} />
             <span>{t('modules:timetable.addSlot')}</span>
@@ -133,149 +222,166 @@ export function TimetableView(): JSX.Element {
       </div>
 
       {loading ? (
-        <SkeletonList count={4} />
+        <SkeletonList count={5} />
       ) : subjects.length === 0 ? (
         <ZeroSubjectsEmptyState descriptionKey="modules:timetable.noSubjects" />
       ) : (
-        <Stagger className="sp-grid-3">
-          {schoolDays.map((day) => {
-            const slots = (schedule?.slots ?? []).filter((s) => s.dayOfWeek === day);
-            const isTodayCol = isCurrentWeek && day === todayDow;
-            return (
-              <Card
-                key={day}
-                title={t(`common:weekdays.${day}`)}
-                actions={isTodayCol ? <Badge tone="accent">{t('modules:today.title')}</Badge> : undefined}
-              >
-                {slots.length === 0 ? (
-                  <p className="sp-muted" style={{ margin: 0 }}>
-                    {t('modules:timetable.noSlots')}
-                  </p>
-                ) : (
-                  <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
-                    {slots.map((slot) => {
-                      const subj = subjectMap.get(slot.subjectId);
-                      return (
-                        <div
-                          key={slot.id}
-                          className="subject-block sp-row"
-                          style={
-                            {
-                              justifyContent: 'space-between',
-                              '--subject-color': subj?.color ?? 'var(--primary)',
-                            } as CSSProperties
-                          }
-                        >
-                          <div className="sp-stack" style={{ gap: '2px', minWidth: 0 }}>
-                            <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
-                              {subj ? (
-                                <SubjectBadge
-                                  name={subj.name}
-                                  shortName={subj.shortName}
-                                  color={subj.color}
-                                  compact
-                                />
-                              ) : null}
-                              <strong dir="auto">{subj ? subj.name : slot.subjectId}</strong>
-                            </div>
-                            <span className="sp-caption num">
-                              {slot.startTime}–{slot.endTime} · {slot.weekType} ·{' '}
-                              {slot.roomOverride ?? subj?.room ?? '—'}
-                            </span>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            iconOnly
-                            aria-label={t('common:actions.delete')}
-                            title={t('common:actions.delete')}
-                            onClick={() => void handleDeleteSlot(slot.id)}
+        <div className="sp-tt-wrap">
+          <table className="sp-tt-table">
+            <thead>
+              <tr>
+                <th className="sp-tt-period-head">{t('modules:timetable.periodCol')}</th>
+                {dayColumns.map((col) => (
+                  <th
+                    key={col.day}
+                    className={`sp-tt-day-head ${col.isToday ? 'is-today' : ''} ${col.holiday ? 'is-holiday' : ''}`.trim()}
+                  >
+                    <div className="sp-row" style={{ justifyContent: 'space-between', gap: 6 }}>
+                      <span>{t(`common:weekdays.${col.day}`)}</span>
+                      <span className="sp-caption num">{col.shortDate}</span>
+                    </div>
+                    {col.holiday ? (
+                      <div style={{ marginTop: 4 }}>
+                        <Badge tone="warning">{col.holiday.title}</Badge>
+                      </div>
+                    ) : null}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {effectivePeriods.map((row) => {
+                const isBand = row.kind !== 'class';
+                return (
+                  <tr key={row.id}>
+                    <th className="sp-tt-period-cell">
+                      <div className="sp-stack" style={{ gap: 2 }}>
+                        <span className="sp-tt-period-name">
+                          {isBand ? row.label : `${t('modules:timetable.periodCol')} ${row.label}`}
+                        </span>
+                        <span className="sp-caption num">
+                          {row.startTime}–{row.endTime}
+                        </span>
+                      </div>
+                    </th>
+                    {dayColumns.map((col) => {
+                      if (col.holiday) {
+                        return (
+                          <td key={col.day} className="sp-tt-cell sp-tt-holiday-cell">
+                            {row.id === firstClassRowId ? (
+                              <span className="sp-caption">{col.holiday.title}</span>
+                            ) : null}
+                          </td>
+                        );
+                      }
+                      if (isBand) {
+                        return (
+                          <td
+                            key={col.day}
+                            className={`sp-tt-cell sp-tt-band-cell sp-tt-band-${row.kind}`}
                           >
-                            <Icon name="trash" size={16} />
-                          </Button>
-                        </div>
+                            <span className="sp-tt-band-label">{row.label}</span>
+                            <span className="sp-caption num">
+                              {row.startTime}–{row.endTime}
+                            </span>
+                          </td>
+                        );
+                      }
+                      const cellSlots = (schedule?.slots ?? []).filter(
+                        (s) => s.dayOfWeek === col.day && s.periodIndex === row.periodIndex,
+                      );
+                      return (
+                        <td key={col.day} className="sp-tt-cell">
+                          {cellSlots.length === 0 ? (
+                            <button
+                              type="button"
+                              className="sp-tt-empty-cell"
+                              onClick={() =>
+                                openAddForCell(col.day, row.periodIndex, row.startTime, row.endTime)
+                              }
+                            >
+                              <Icon name="plus" size={14} />
+                              <span>{t('modules:timetable.clickToAdd')}</span>
+                            </button>
+                          ) : (
+                            <div className="sp-stack" style={{ gap: 'var(--space-1)' }}>
+                              {cellSlots.map((slot) => {
+                                const subj = subjectMap.get(slot.subjectId);
+                                const room = slot.roomOverride ?? subj?.room;
+                                return (
+                                  <button
+                                    key={slot.id}
+                                    type="button"
+                                    className="subject-block sp-tt-slot-btn"
+                                    style={
+                                      {
+                                        '--subject-color': subj?.color ?? 'var(--primary)',
+                                      } as CSSProperties
+                                    }
+                                    onClick={() => openEditSlot(slot)}
+                                  >
+                                    <div
+                                      className="sp-row"
+                                      style={{ justifyContent: 'space-between', gap: 4 }}
+                                    >
+                                      <span className="sp-caption num">
+                                        {slot.startTime}–{slot.endTime}
+                                      </span>
+                                      {slot.weekType !== 'BOTH' ? (
+                                        <Badge tone="accent">{slot.weekType}</Badge>
+                                      ) : null}
+                                    </div>
+                                    <strong dir="auto" className="sp-tt-subj">
+                                      {subj ? subj.name : slot.subjectId}
+                                    </strong>
+                                    {subj?.teacher ? (
+                                      <span className="sp-caption" dir="auto">
+                                        {subj.teacher}
+                                      </span>
+                                    ) : null}
+                                    {room ? <span className="sp-caption">{room}</span> : null}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </td>
                       );
                     })}
-                  </div>
-                )}
-              </Card>
-            );
-          })}
-        </Stagger>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
-      <Modal
+      <TimetableSlotModal
         open={slotModalOpen}
+        subjects={subjects}
+        editingSlot={editingSlot}
+        initialDay={draftCell.day}
+        initialPeriod={draftCell.period}
+        initialStartTime={draftCell.startTime}
+        initialEndTime={draftCell.endTime}
         onClose={() => setSlotModalOpen(false)}
-        title={t('modules:timetable.addSlot')}
-        closeLabel={t('common:actions.close')}
-        size="md"
-        footer={
-          <>
-            <Button onClick={() => setSlotModalOpen(false)}>{t('common:actions.cancel')}</Button>
-            <Button variant="primary" onClick={() => void handleSaveSlot()}>
-              {t('common:actions.save')}
-            </Button>
-          </>
-        }
-      >
-        <div className="sp-stack">
-          <Select
-            label={t('common:labels.subject')}
-            value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
-            options={subjects.map((s) => ({
-              value: s.id,
-              label: s.shortName ? `${s.shortName} — ${s.name}` : s.name,
-            }))}
-          />
-          <div className="sp-grid-2">
-            <Select
-              label={t('modules:timetable.weekType')}
-              value={weekType}
-              onChange={(e) => setWeekType(e.target.value as SlotWeekType)}
-              options={[
-                { value: 'BOTH', label: t('modules:timetable.bothWeeks') },
-                { value: 'A', label: t('modules:timetable.weekA') },
-                { value: 'B', label: t('modules:timetable.weekB') },
-              ]}
-            />
-            <Select
-              label={t('modules:timetable.dayOfWeek')}
-              value={String(dayOfWeek)}
-              onChange={(e) => setDayOfWeek(Number(e.target.value))}
-              options={[1, 2, 3, 4, 5, 6, 7].map((d) => ({
-                value: String(d),
-                label: t(`common:weekdays.${d}`),
-              }))}
-            />
-            <Input
-              label={t('modules:timetable.startTime')}
-              type="time"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-            />
-            <Input
-              label={t('modules:timetable.endTime')}
-              type="time"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-            />
-            <Input
-              label={t('modules:timetable.periodIndex')}
-              type="number"
-              min={1}
-              value={String(periodIndex)}
-              onChange={(e) => setPeriodIndex(Number(e.target.value) || 1)}
-            />
-            <Input
-              label={t('modules:timetable.roomOverride')}
-              value={roomOverride}
-              onChange={(e) => setRoomOverride(e.target.value)}
-            />
-          </div>
-          {formError ? <p className="sp-error-text">{formError}</p> : null}
-        </div>
-      </Modal>
+        onSaved={bumpDataRevision}
+      />
+
+      <TimetableScheduleModal
+        open={scheduleModalOpen}
+        periods={configuredPeriods}
+        onClose={() => setScheduleModalOpen(false)}
+        onSavePeriods={savePeriods}
+      />
+
+      <TimetableHolidaysModal
+        open={holidaysModalOpen}
+        todayIso={todayIso}
+        holidays={holidays}
+        onClose={() => setHolidaysModalOpen(false)}
+        onSaveHolidays={saveHolidays}
+      />
     </div>
   );
 }
