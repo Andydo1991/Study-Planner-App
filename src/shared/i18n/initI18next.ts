@@ -15,6 +15,26 @@ import errorsZhCn from '../../locales/zh-CN/errors.json';
 import modulesZhCn from '../../locales/zh-CN/modules.json';
 import notificationsZhCn from '../../locales/zh-CN/notifications.json';
 import settingsZhCn from '../../locales/zh-CN/settings.json';
+import commonZhTw from '../../locales/zh-TW/common.json';
+import errorsZhTw from '../../locales/zh-TW/errors.json';
+import modulesZhTw from '../../locales/zh-TW/modules.json';
+import notificationsZhTw from '../../locales/zh-TW/notifications.json';
+import settingsZhTw from '../../locales/zh-TW/settings.json';
+import commonFr from '../../locales/fr/common.json';
+import errorsFr from '../../locales/fr/errors.json';
+import modulesFr from '../../locales/fr/modules.json';
+import notificationsFr from '../../locales/fr/notifications.json';
+import settingsFr from '../../locales/fr/settings.json';
+import commonDe from '../../locales/de/common.json';
+import errorsDe from '../../locales/de/errors.json';
+import modulesDe from '../../locales/de/modules.json';
+import notificationsDe from '../../locales/de/notifications.json';
+import settingsDe from '../../locales/de/settings.json';
+import commonEs from '../../locales/es/common.json';
+import errorsEs from '../../locales/es/errors.json';
+import modulesEs from '../../locales/es/modules.json';
+import notificationsEs from '../../locales/es/notifications.json';
+import settingsEs from '../../locales/es/settings.json';
 import type { SupportedLocale } from '../types/dto';
 import { I18N_NAMESPACES } from './locales';
 
@@ -39,6 +59,34 @@ export const BUNDLED_RESOURCES: Resource = {
     settings: settingsZhCn,
     notifications: notificationsZhCn,
     errors: errorsZhCn,
+  },
+  'zh-TW': {
+    common: commonZhTw,
+    modules: modulesZhTw,
+    settings: settingsZhTw,
+    notifications: notificationsZhTw,
+    errors: errorsZhTw,
+  },
+  fr: {
+    common: commonFr,
+    modules: modulesFr,
+    settings: settingsFr,
+    notifications: notificationsFr,
+    errors: errorsFr,
+  },
+  de: {
+    common: commonDe,
+    modules: modulesDe,
+    settings: settingsDe,
+    notifications: notificationsDe,
+    errors: errorsDe,
+  },
+  es: {
+    common: commonEs,
+    modules: modulesEs,
+    settings: settingsEs,
+    notifications: notificationsEs,
+    errors: errorsEs,
   },
 };
 

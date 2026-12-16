@@ -1,0 +1,626 @@
+{
+  "calendar": {
+    "prevMonth": "上個月",
+    "nextMonth": "下個月",
+    "goToday": "今天",
+    "legendTask": "作業",
+    "legendExam": "考試",
+    "legendMilestone": "IB 里程碑",
+    "legendDayOff": "休假日",
+    "legendHoliday": "節假日",
+    "markAsDayOff": "設為休假日",
+    "alreadyDayOff": "已是休假日",
+    "regionsLabel": "節假日",
+    "regionVn": "越南",
+    "regionCn": "華人/中國",
+    "regionIntl": "國際",
+    "more": "還有 {{count}} 項",
+    "noEvents": "這一天沒有截止事項。",
+    "overdue": "已逾期",
+    "done": "已完成",
+    "holidays": {
+      "newYear": "元旦",
+      "lunarNewYearEve": "除夕",
+      "lunarNewYear": "農曆春節（初一）",
+      "lunarNewYearDay2": "農曆春節（初二）",
+      "lunarNewYearDay3": "農曆春節（初三）",
+      "lanternFestival": "元宵節",
+      "valentinesDay": "情人節",
+      "womensDay": "國際婦女節",
+      "qingming": "清明節",
+      "easter": "復活節",
+      "hungKingsDay": "雄王祭祖日（越南）",
+      "reunificationDay": "越南南方解放日",
+      "labourDay": "國際勞動節",
+      "dragonBoat": "端午節",
+      "vnNationalDay": "越南國慶日",
+      "midAutumn": "中秋節",
+      "cnNationalDay": "中國國慶日",
+      "halloween": "萬聖夜",
+      "vnTeachersDay": "越南教師節",
+      "christmasEve": "平安夜",
+      "christmas": "聖誕節",
+      "newYearsEve": "跨年夜"
+    }
+  },
+  "today": {
+    "title": "今日概覽",
+    "weekBadge": "第 {{week}} 週",
+    "classesTitle": "今日課程",
+    "overdueTasks": "已逾期作業",
+    "dueToday": "今日到期",
+    "upcomingExams": "近期考試",
+    "ibMilestones": "近期 IB 里程碑",
+    "noClassesToday": "今天沒有安排課程。",
+    "noTasksDue": "今天沒有到期的作業。",
+    "noOverdue": "沒有逾期作業。",
+    "noUpcomingExams": "暫無近期考試。",
+    "noMilestones": "暫無近期 IB 里程碑。",
+    "greetingMorning": "早安。",
+    "greetingAfternoon": "午安。",
+    "greetingEvening": "晚安。",
+    "examChapterTitle": "保持從容。",
+    "examChapterAction": "複習",
+    "nowLabel": "目前"
+  },
+  "timetable": {
+    "title": "課程表",
+    "weekA": "A 週",
+    "weekB": "B 週",
+    "bothWeeks": "每週（A & B 週）",
+    "prevWeek": "上一週",
+    "nextWeek": "下一週",
+    "thisWeek": "本週",
+    "addSlot": "新增課程",
+    "manageSubjects": "管理科目",
+    "addSubject": "新增科目",
+    "subjectName": "科目名稱",
+    "shortCode": "簡稱代碼",
+    "level": "級別",
+    "color": "顏色",
+    "teacher": "教師",
+    "room": "教室",
+    "weekType": "週次",
+    "dayOfWeek": "星期",
+    "periodIndex": "節次",
+    "startTime": "開始時間",
+    "endTime": "結束時間",
+    "roomOverride": "指定教室",
+    "noSlots": "當天暫無課程安排。",
+    "noSubjects": "請先設定您的科目以建立課程表。",
+    "editSchedule": "作息與課間",
+    "daysOff": "休假設定",
+    "periodCol": "節次",
+    "addRow": "新增一列",
+    "rowLabel": "名稱",
+    "rowKind": "類型",
+    "kindClass": "正課",
+    "kindBreak": "下課 / 午休",
+    "kindHomeroom": "班會",
+    "kindActivity": "社團 / 活動",
+    "holidayTitle": "休假說明（例如：國定假日、考前溫書假）",
+    "startDate": "開始日期",
+    "endDate": "結束日期",
+    "addHoliday": "新增休假日",
+    "noHolidays": "尚未新增任何休假日或假期。",
+    "dayOffBadge": "休假日",
+    "editSlot": "編輯課程",
+    "clickToAdd": "新增課程",
+    "scheduleHint": "自由增刪與調整節次、下課休息、午休、班會或社團時間以貼合學校作息。",
+    "holidaysHint": "標記學校假期或休假日，對應日期的課程將自動淡化顯示。"
+  },
+  "homework": {
+    "title": "作業與任務",
+    "addTask": "新增任務",
+    "editTask": "編輯任務",
+    "taskTitle": "任務標題",
+    "description": "說明",
+    "dueDateTime": "截止日期與時間",
+    "priorityLabel": "優先順序",
+    "estimatedMinutes": "預估時長（分鐘）",
+    "subtasks": "子任務",
+    "addSubtaskPlaceholder": "新增子任務...",
+    "subtaskProgress": "{{done}}/{{total}}",
+    "dueCount_one": "{{count}} 項作業到期",
+    "dueCount_other": "{{count}} 項作業到期",
+    "filterStatus": "狀態",
+    "filterPending": "進行中",
+    "filterCompleted": "已完成",
+    "filterAll": "全部",
+    "filterDue": "到期範圍",
+    "filterOverdue": "已逾期",
+    "filterToday": "今天",
+    "filterThisWeek": "本週",
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "empty": "沒有符合目前篩選條件的作業。"
+  },
+  "exams": {
+    "title": "考試安排",
+    "addExam": "新增考試",
+    "examTitle": "考試名稱",
+    "paper": "試卷名稱",
+    "examDateTime": "考試日期與時間",
+    "durationMinutes": "時長（分鐘）",
+    "location": "考場位置",
+    "syllabusNotes": "考綱備註",
+    "revisionChecklist": "複習清單",
+    "addTopicPlaceholder": "新增複習主題...",
+    "readiness": "已準備 {{percent}}%",
+    "markCompleted": "標記已完成",
+    "empty": "尚未安排任何考試。"
+  },
+  "grades": {
+    "title": "成績與 IB 預估總分",
+    "predictedTotal": "預估總分：{{score}}/45",
+    "subjectPoints": "科目總分：{{points}}（已登錄 {{count}} 科）",
+    "coreBonus": "EE / TOK 加分：+{{bonus}}",
+    "countedWarning": "提示：目前共有 {{count}} 科計入 IB 總分（IB 文憑標準為 6 科）。",
+    "customScaleHeader": "成績概覽",
+    "customMaxLabel": "滿分 {{max}}",
+    "coreFailingWarning": "警告：EE 或 TOK 獲得 E 等級將無法取得 IB 文憑。",
+    "addAssessment": "新增評量成績",
+    "assessmentTitle": "評量名稱",
+    "assessmentType": "類型",
+    "types": {
+      "ia": "內部評量 (IA)",
+      "test": "測驗",
+      "mock": "模擬考",
+      "predicted": "預估分",
+      "other": "其他"
+    },
+    "ibGrade": "IB 等級 (1-7)",
+    "score": "得分",
+    "maxScore": "滿分",
+    "weight": "權重",
+    "isPredicted": "作為預估成績",
+    "eeGrade": "專題論文 (EE)",
+    "tokGrade": "知識論 (TOK)",
+    "averagePct": "平均：{{pct}}%",
+    "predictedShort": "預估：{{grade}}",
+    "empty": "新增科目與評量成績以計算您的平均分與預估分。"
+  },
+  "focus": {
+    "title": "專注計時器",
+    "work": "專注",
+    "shortBreak": "短休息",
+    "longBreak": "長休息",
+    "start": "開始",
+    "pause": "暫停",
+    "resume": "繼續",
+    "reset": "重設",
+    "completeNow": "立即完成",
+    "linkTask": "關聯任務",
+    "linkSubject": "關聯科目",
+    "history": "近期專注紀錄",
+    "minutesUnit": "{{count}} 分鐘",
+    "emptyHistory": "尚無專注紀錄。"
+  },
+  "ibTracker": {
+    "title": "IB 核心項目追蹤",
+    "tabs": {
+      "ia": "內部評量 (IA)",
+      "ee": "專題論文 (EE)",
+      "tok": "知識論 (TOK)",
+      "cas": "CAS 時數"
+    },
+    "addItem": "新增項目",
+    "itemTitle": "項目標題",
+    "targetDate": "目標日期",
+    "statuses": {
+      "not_started": "未開始",
+      "in_progress": "進行中",
+      "submitted": "已繳交",
+      "completed": "已完成"
+    },
+    "addMilestone": "新增里程碑",
+    "milestonePlaceholder": "里程碑名稱...",
+    "cas": {
+      "creativity": "創意 (Creativity)",
+      "activity": "行動 (Activity)",
+      "service": "服務 (Service)",
+      "totalHours": "CAS 總時數：{{hours}} 小時",
+      "strandTarget": "{{hours}} / {{target}} 小時",
+      "logCas": "記錄 CAS 活動",
+      "hours": "時數（小時）",
+      "supervisor": "指導老師",
+      "reflection": "活動反思",
+      "empty": "尚無 CAS 活動紀錄。"
+    },
+    "emptyItems": "此類別下尚無追蹤項目。"
+  },
+  "search": {
+    "title": "快速搜尋",
+    "placeholder": "搜尋作業、考試、科目或 IB 項目...",
+    "noResults": "找不到相符結果。",
+    "hint": "按 Enter 跳轉，按 Esc 關閉。"
+  },
+  "onboarding": {
+    "welcome": "歡迎使用學習規劃",
+    "subtitle": "100% 離線的個人學習規劃工作區。",
+    "stepLanguage": "1. 選擇語言",
+    "stepTimetable": "2. A/B 週課表設定",
+    "weekStartDate": "參考週起始日期",
+    "weekStartType": "參考週類型",
+    "stepStartup": "3. 啟動偏好",
+    "launchAtLoginLabel": "登入系統時自動啟動（預設關閉）",
+    "stepSeed": "範例資料",
+    "seedCheckbox": "載入範例任務、考試與課程安排",
+    "finish": "完成設定",
+    "getStarted": "進入學習規劃"
+  },
+  "subjects": {
+    "title": "科目設定",
+    "add": "新增科目",
+    "addTitle": "新增科目",
+    "editTitle": "編輯科目",
+    "emptyTitle": "尚未設定科目",
+    "emptyDescription": "請新增您自己的學校科目，以管理課程表、作業、考試與成績。",
+    "setupCta": "設定您的科目",
+    "manageCta": "管理科目",
+    "runWizard": "執行設定精靈",
+    "showArchived": "顯示已封存科目",
+    "name": "科目名稱",
+    "shortName": "簡稱（最多 6 個字元）",
+    "level": "級別",
+    "levelNone": "無 / 非 IB",
+    "levelHL": "HL",
+    "levelSL": "SL",
+    "ibGroup": "IB 學科組別",
+    "ibGroupNone": "無",
+    "ibGroupOther": "其他",
+    "ibGroupBadge": "第 {{group}} 組",
+    "countsTowardTotal": "計入文憑總分（如 IB 滿分 45）",
+    "countedLabel": "計入總分",
+    "teacher": "任課教師（選填）",
+    "room": "預設教室（選填）",
+    "color": "顏色",
+    "customHex": "自訂 Hex 色碼",
+    "archive": "封存",
+    "restore": "還原",
+    "archivedSection": "已封存科目",
+    "linkedSummary": "{{tasks}} 項作業 · {{exams}} 場考試 · {{classes}} 堂課程",
+    "deleteConfirmTitle": "永久刪除科目？",
+    "deleteConfirmBody": "刪除「{{name}}」後無法復原。以下關聯紀錄將受影響：",
+    "deleteCountsLine": "將刪除 {{tasks}} 項作業、{{exams}} 場考試、{{grades}} 筆成績、{{classes}} 堂課程、{{ibItems}} 項 IB 紀錄；{{sessions}} 筆專注紀錄將解除關聯。",
+    "deleteArchiveHint": "提示：若只想隱藏此科目並保留歷史紀錄，建議選擇「封存」。",
+    "deletePermanentConfirm": "永久刪除"
+  },
+  "wizard": {
+    "title": "科目設定精靈（第 {{step}} / 4 步）",
+    "chooseStartTitle": "請選擇開始方式：",
+    "startIbPreset": "IB 文憑課程預設（6 大學科組別）",
+    "startBlank": "從空白清單開始",
+    "skipForNow": "暫時略過",
+    "ibPresetHint": "可點選下方快速建議，或為每個 IB 學科組別手動輸入任意科目名稱。留空則略過該組。",
+    "freeTextPlaceholder": "輸入您的科目名稱...",
+    "blankHint": "逐一新增您的學校科目。",
+    "reviewHint": "完成前請檢查清單、調整順序或自訂顏色。",
+    "reviewEmpty": "尚未新增任何科目。您可以先繼續，稍後再於設定中新增。",
+    "ibCoreTitle": "IB 核心模組",
+    "ibCoreHint": "選擇在「IB 核心追蹤」中顯示的模組（非 IB 學生可取消勾選）。",
+    "seedFromYourSubjects": "依據您設定的科目產生通用範例作業、考試與課程（可一鍵移除）",
+    "ibGroups": {
+      "group1": "第 1 組：語言與文學研究",
+      "group2": "第 2 組：語言習得",
+      "group3": "第 3 組：個人與社會",
+      "group4": "第 4 組：實驗科學",
+      "group5": "第 5 組：數學",
+      "group6": "第 6 組：藝術 / 選修"
+    },
+    "suggestions": {
+      "langALit": "語言 A：文學",
+      "langALangLit": "語言 A：語言與文學",
+      "literature": "文學",
+      "langB": "語言 B",
+      "abInitio": "初級語言 (ab initio)",
+      "economics": "經濟學",
+      "history": "歷史",
+      "psychology": "心理學",
+      "geography": "地理",
+      "business": "企業管理",
+      "biology": "生物",
+      "chemistry": "化學",
+      "physics": "物理",
+      "computerScience": "電腦科學",
+      "ess": "環境系統與社會",
+      "mathAA": "數學：分析與方法 (AA)",
+      "mathAI": "數學：應用與詮釋 (AI)",
+      "visualArts": "視覺藝術",
+      "music": "音樂",
+      "film": "電影",
+      "extraScience": "加選科學科目",
+      "extraHumanities": "加選人文科目"
+    }
+  },
+  "recovery": {
+    "title": "資料庫復原",
+    "description": "資料庫完整性檢查未通過，已安全隔離損毀檔案。",
+    "quarantinedAt": "已隔離檔案：{{path}}",
+    "restoreBackup": "從最新有效備份還原",
+    "startFresh": "全新開始（建立空資料庫）"
+  },
+  "programs": {
+    "estimateDisclaimer": "僅供參考估算，請以學校或考試局官方規定為準。",
+    "regions": {
+      "all": "全部",
+      "vn": "越南",
+      "cn": "中國大陸",
+      "intl": "國際課程",
+      "uk": "英國",
+      "us": "美國",
+      "fr": "法國",
+      "de": "德國",
+      "sg": "新加坡",
+      "hk": "香港",
+      "au": "澳洲",
+      "ca": "加拿大",
+      "custom": "自訂"
+    },
+    "picker": {
+      "title": "選擇您的課程體系",
+      "subtitle": "評分制、學期劃分、總分計算與追蹤器將自動適配您的課程體系，亦支援雙軌並行學習。",
+      "searchPlaceholder": "搜尋課程體系...",
+      "secondProgramLabel": "選修第二課程體系",
+      "secondProgramNone": "無（僅修讀單一課程）",
+      "stageLabel": "目前年級 / 階段",
+      "termsLabel": "學年學期設定（可編輯）",
+      "suggestionsHint": "本課程常見科目快捷選項（完全可選，您也可於下方自由輸入任何科目名稱）。"
+    },
+    "gradesMulti": {
+      "categoryLabel": "成績類別",
+      "termLabel": "學期",
+      "letterOrGradeLabel": "等第 / 級距",
+      "creditWeightLabel": "學分",
+      "targetLabel": "目標分",
+      "targetGapLabel": "距目標差距",
+      "yearSummaryLabel": "學年平均",
+      "comboHelperTitle": "三科選考組合總分",
+      "comboHelperHint": "選擇 3 個科目快速加總（如 A00 / D01）。",
+      "unweightedGpa": "未加權 GPA",
+      "weightedGpa": "加權 GPA",
+      "ucasPoints": "UCAS 換算分",
+      "subjectTotalLabel": "總分估算",
+      "classification": "參考等第",
+      "noProgramGrades": "此課程體系下尚未關聯任何科目。",
+      "scaleLabel": "評分制"
+    },
+    "trackerUi": {
+      "addItem": "新增追蹤項目",
+      "editItem": "編輯追蹤項目",
+      "itemTitle": "標題",
+      "templateLabel": "範本",
+      "targetDate": "目標日期",
+      "statusLabel": "狀態",
+      "milestones": "里程碑清單",
+      "addMilestonePlaceholder": "新增階段步驟...",
+      "empty": "尚無追蹤項目，可由上方範本新增。"
+    },
+    "presets": {
+      "vnThpt": {
+        "name": "越南國家高中課程 (THPT)",
+        "description": "10 分制（權重 1/2/3），學年依 (HK1 + 2×HK2)/3 計算，含 THPT 會考與三科組合。"
+      },
+      "cnGaokao": {
+        "name": "中國大陸高中課程（普通高中 / 高考）",
+        "description": "百分制（60 分及格），平時/期中/期末權重可調，含可選 750 分高考總分估算。"
+      },
+      "ibDp": {
+        "name": "IB 國際文憑課程 (DP)",
+        "description": "1–7 分制（6 門科目）+ EE/TOK 加分（滿分 45），含 IA/EE/TOK/CAS 追蹤。"
+      },
+      "ukGcse": {
+        "name": "英國 GCSE",
+        "description": "Ofqual 9–1 評分制，含 NEA 課程作業、模擬考與 Best-8 統計。"
+      },
+      "ukAlevel": {
+        "name": "英國 A-Level",
+        "description": "A*–E 等第制，支援 UCAS Tariff 積分換算（取最高 3 科）及 NEA 追蹤。"
+      },
+      "cambridgeIgcse": {
+        "name": "劍橋 IGCSE (CAIE)",
+        "description": "同時支援 A*–G 與 9–1 兩種可選評分制。"
+      },
+      "cambridgeIal": {
+        "name": "劍橋國際 AS & A Level",
+        "description": "分 AS 與 A2 階段，A*–E 評分並支援可選 UCAS 積分。"
+      },
+      "edexcelIgcse": {
+        "name": "愛德思 Edexcel International GCSE",
+        "description": "採用 9–1 評分制與模組化考試紀錄。"
+      },
+      "edexcelIal": {
+        "name": "愛德思 Edexcel International A Level",
+        "description": "AS & A2 單元制，A*–E 評分與 UCAS 積分換算。"
+      },
+      "ukAqaOcr": {
+        "name": "英國 AQA / OCR A-Level",
+        "description": "A*–E 評分制、UCAS 積分及 NEA 作業追蹤。"
+      },
+      "usHighschool": {
+        "name": "美國高中課程 (GPA / AP)",
+        "description": "A–F 字母等第、未加權/加權 4.0 GPA（Honors +0.5 / AP +1.0），含 AP 與 SAT/ACT 日期追蹤。"
+      },
+      "custom": {
+        "name": "自訂課程體系",
+        "description": "從通用評分制（百分制、4.0 GPA、10 分、20 分、5 分、A–F）起步自由客製化。"
+      },
+      "frBac": {
+        "name": "法國中學畢業會考 (Baccalauréat)",
+        "description": "0–20 分制與 Mention 等第。"
+      },
+      "deAbitur": {
+        "name": "德國高級中學 (Abitur)",
+        "description": "0–15 分制並對照 1.0–6.0 成績。"
+      },
+      "sgAlevel": {
+        "name": "新加坡劍橋 GCE A-Level",
+        "description": "JC1/JC2 階段 A–E 評分制。"
+      },
+      "hkDse": {
+        "name": "香港中學文憑試 (HKDSE)",
+        "description": "5** 至 1 評級制與 Best-5 積分統計。"
+      },
+      "auAtar": {
+        "name": "澳洲高中課程",
+        "description": "11–12 年級百分制及等第區間。"
+      },
+      "caHighschool": {
+        "name": "加拿大高中課程",
+        "description": "雙學期百分制 (0–100%)。"
+      }
+    },
+    "stages": {
+      "grade9": "9 年級",
+      "grade10": "10 年級",
+      "grade11": "11 年級",
+      "grade12": "12 年級",
+      "gaoyi": "高一",
+      "gaoer": "高二",
+      "gaosan": "高三",
+      "dp1": "IB DP1（第一年）",
+      "dp2": "IB DP2（第二年）",
+      "year10": "Year 10",
+      "year11": "Year 11",
+      "year12": "Year 12",
+      "year13": "Year 13",
+      "asLevel": "AS 階段",
+      "a2Level": "A2 階段",
+      "year1": "第 1 學年",
+      "year2": "第 2 學年"
+    },
+    "termsUi": {
+      "vnSubject": "科目",
+      "vnAssessment": "成績紀錄",
+      "vnTerm": "學期",
+      "cnSubject": "科目",
+      "cnAssessment": "成績紀錄",
+      "cnTerm": "學期",
+      "subject": "科目",
+      "assessment": "評量",
+      "term": "學期",
+      "course": "課程",
+      "assignment": "作業/測驗",
+      "semester": "學期"
+    },
+    "trackerTitles": {
+      "vnThpt": "THPT 考試與組合",
+      "cnGaokao": "高考與模擬考追蹤",
+      "ukCoursework": "課程作業與模擬考",
+      "usTests": "AP 與 SAT/ACT",
+      "programTracker": "課程進度追蹤"
+    },
+    "scales": {
+      "vn10": "越南 10 分制",
+      "cn100": "百分制",
+      "cn150": "150 分制（語數外）",
+      "ib17": "IB 1–7 分制",
+      "gcse91": "GCSE 9–1 分制",
+      "alevelAE": "A-Level A*–E 等第制",
+      "caieAG": "IGCSE A*–G 等第制",
+      "usLetter4": "字母等第 A–F (4.0 GPA)",
+      "pct100": "百分比 (0–100%)",
+      "scale10": "10 分制",
+      "scale20": "20 分制",
+      "scale5": "5 分制",
+      "de15": "德國 0–15 分制",
+      "hkdse": "HKDSE (5**–1)"
+    },
+    "bands": {
+      "vnTot": "優秀 (Tốt)",
+      "vnKha": "良好 (Khá)",
+      "vnDat": "達標 (Đạt)",
+      "vnChuaDat": "未達標 (Chưa đạt)"
+    },
+    "categories": {
+      "vnRegular": "平時 (權重 ×1)",
+      "vnMidterm": "期中 (權重 ×2)",
+      "vnFinal": "期末 (權重 ×3)",
+      "cnDaily": "平時成績",
+      "cnMidterm": "期中考試",
+      "cnFinal": "期末考試",
+      "ukNea": "課程作業 / NEA",
+      "ukExam": "大考筆試",
+      "usClasswork": "課堂作業",
+      "usQuiz": "隨堂小測 (Quiz)",
+      "usFinal": "期末考試",
+      "genericCoursework": "平時作業",
+      "genericMidterm": "期中評量",
+      "genericFinal": "期末考試"
+    },
+    "termNames": {
+      "hk1": "第一學期 (HK1)",
+      "hk2": "第二學期 (HK2)",
+      "sem1": "第一學期",
+      "sem2": "第二學期",
+      "autumn": "秋季學期",
+      "spring": "春季學期",
+      "summer": "夏季學期",
+      "fall": "秋季學期",
+      "term1": "第 1 學期",
+      "term2": "第 2 學期",
+      "term3": "第 3 學期",
+      "term4": "第 4 學期"
+    },
+    "trackers": {
+      "vnThptExam": {
+        "label": "越南高中畢業會考",
+        "desc": "記錄模擬考分數與畢業考準備節點。"
+      },
+      "vnCombo": {
+        "label": "大學錄取三科組合",
+        "desc": "追蹤報考組合的 3 門科目總分目標。"
+      },
+      "cnGaokaoMocks": {
+        "label": "高考模擬考追蹤",
+        "desc": "記錄一模、二模、三模及高考關鍵日期。"
+      },
+      "cnXuekao": {
+        "label": "學業水平考試",
+        "desc": "追蹤學業水平合格性/等級性考試節點。"
+      },
+      "ibIa": {
+        "desc": "各學科內部評量 (IA) 進度。"
+      },
+      "ibEe": {
+        "desc": "4,000 字專題論文 (EE) 開題、初稿與定稿。"
+      },
+      "ibTok": {
+        "desc": "知識論 (TOK) 展覽與論文。"
+      },
+      "ibCas": {
+        "desc": "創意、行動與服務 (CAS) 活動及反思。"
+      },
+      "ukNea": {
+        "label": "NEA / 課程作業",
+        "desc": "非考試評量初稿與繳交截止節點。"
+      },
+      "ukMocks": {
+        "label": "模擬考系列",
+        "desc": "追蹤校內模擬考與預估分準備情況。"
+      },
+      "usAp": {
+        "label": "AP 考試 (1–5)",
+        "desc": "追蹤 AP 課程目標分與五月大考日期。"
+      },
+      "usSatAct": {
+        "label": "SAT / ACT 標化考試",
+        "desc": "記錄目標分數與考試日期（不做跨體系分數換算）。"
+      }
+    },
+    "suggestions": {
+      "vnCore": "必修科目",
+      "vnElectives": "選修科目",
+      "cnCore": "主科（語文 / 數學 / 英語）",
+      "cnElectives": "選考科目",
+      "ukCore": "GCSE 核心科目",
+      "ukOptions": "GCSE 選修科目",
+      "alevelPopular": "常見 A-Level 科目",
+      "igcsePopular": "常見 IGCSE 科目",
+      "usCore": "常見高中與 AP 課程"
+    }
+  }
+}

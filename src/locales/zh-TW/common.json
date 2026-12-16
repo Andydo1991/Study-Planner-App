@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "學習規劃",
+    "offlineBadge": "100% 離線"
+  },
+  "nav": {
+    "today": "今日概覽",
+    "timetable": "課程表",
+    "calendar": "行事曆",
+    "homework": "作業任務",
+    "exams": "考試安排",
+    "grades": "成績統計",
+    "focus": "專注計時",
+    "ibTracker": "IB 核心追蹤",
+    "settings": "設定"
+  },
+  "actions": {
+    "save": "儲存",
+    "cancel": "取消",
+    "delete": "刪除",
+    "edit": "編輯",
+    "add": "新增",
+    "close": "關閉",
+    "confirm": "確認",
+    "back": "返回",
+    "next": "下一步",
+    "finish": "完成",
+    "search": "搜尋 (Ctrl+K)",
+    "quickAdd": "快速新增作業",
+    "archive": "封存",
+    "restore": "還原",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "reload": "重新載入",
+    "clear": "清除"
+  },
+  "weekdays": {
+    "1": "星期一",
+    "2": "星期二",
+    "3": "星期三",
+    "4": "星期四",
+    "5": "星期五",
+    "6": "星期六",
+    "7": "星期日"
+  },
+  "labels": {
+    "subject": "科目",
+    "none": "無",
+    "all": "全部",
+    "status": "狀態",
+    "title": "標題",
+    "notes": "備註",
+    "date": "日期",
+    "time": "時間",
+    "loading": "載入中..."
+  },
+  "splash": {
+    "tagline": "規劃。專注。達成。",
+    "offline": "完全離線運作",
+    "status": {
+      "starting": "正在啟動...",
+      "data": "正在載入您的學習資料...",
+      "ready": "準備就緒",
+      "slow": "仍在載入中...",
+      "error": "啟動時發生問題。"
+    }
+  }
+}

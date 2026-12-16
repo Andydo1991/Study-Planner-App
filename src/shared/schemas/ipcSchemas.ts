@@ -8,7 +8,7 @@ const dateOnlyStr = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
 export const VoidInputSchema = z.undefined().optional();
 export const IdParamSchema = z.object({ id: idStr });
 
-export const LocaleSchema = z.enum(['en', 'vi', 'zh-CN']);
+export const LocaleSchema = z.enum(['en', 'vi', 'zh-CN', 'zh-TW', 'fr', 'de', 'es']);
 export const WeekTypeSchema = z.enum(['A', 'B']);
 export const AppScreenSchema = z.enum([
   'today',

@@ -1,0 +1,626 @@
+{
+  "calendar": {
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "goToday": "Hoy",
+    "legendTask": "Tarea",
+    "legendExam": "Examen",
+    "legendMilestone": "Hito IB",
+    "legendDayOff": "Día libre",
+    "legendHoliday": "Festivo",
+    "markAsDayOff": "Marcar como día libre",
+    "alreadyDayOff": "Día libre",
+    "regionsLabel": "Festivos",
+    "regionVn": "VN",
+    "regionCn": "CN",
+    "regionIntl": "Intl",
+    "more": "+{{count}} más",
+    "noEvents": "No hay eventos ni entregas este día.",
+    "overdue": "Atrasada",
+    "done": "Hecha",
+    "holidays": {
+      "newYear": "Año Nuevo",
+      "lunarNewYearEve": "Nochevieja Lunar",
+      "lunarNewYear": "Año Nuevo Lunar",
+      "lunarNewYearDay2": "Año Nuevo Lunar (Día 2)",
+      "lunarNewYearDay3": "Año Nuevo Lunar (Día 3)",
+      "lanternFestival": "Festival de los Faroles",
+      "valentinesDay": "Día de San Valentín",
+      "womensDay": "Día Internacional de la Mujer",
+      "qingming": "Festival de Qingming",
+      "easter": "Pascua",
+      "hungKingsDay": "Día de los Reyes Hùng (VN)",
+      "reunificationDay": "Día de la Reunificación (VN)",
+      "labourDay": "Día del Trabajo",
+      "dragonBoat": "Festival del Bote del Dragón",
+      "vnNationalDay": "Día Nacional de Vietnam",
+      "midAutumn": "Festival del Medio Otoño",
+      "cnNationalDay": "Día Nacional de China",
+      "halloween": "Halloween",
+      "vnTeachersDay": "Día del Docente (VN)",
+      "christmasEve": "Nochebuena",
+      "christmas": "Navidad",
+      "newYearsEve": "Nochevieja"
+    }
+  },
+  "today": {
+    "title": "Hoy",
+    "weekBadge": "Semana {{week}}",
+    "classesTitle": "Clases de hoy",
+    "overdueTasks": "Tareas atrasadas",
+    "dueToday": "Para hoy",
+    "upcomingExams": "Próximos exámenes",
+    "ibMilestones": "Próximos hitos IB",
+    "noClassesToday": "No hay clases programadas hoy.",
+    "noTasksDue": "No hay tareas para hoy.",
+    "noOverdue": "No hay tareas atrasadas.",
+    "noUpcomingExams": "No hay exámenes próximos.",
+    "noMilestones": "No hay hitos IB próximos.",
+    "greetingMorning": "Buenos días.",
+    "greetingAfternoon": "Buenas tardes.",
+    "greetingEvening": "Buenas noches.",
+    "examChapterTitle": "Mantén la calma.",
+    "examChapterAction": "Repasar",
+    "nowLabel": "Ahora"
+  },
+  "timetable": {
+    "title": "Horario",
+    "weekA": "Semana A",
+    "weekB": "Semana B",
+    "bothWeeks": "Ambas semanas (A y B)",
+    "prevWeek": "Sem. anterior",
+    "nextWeek": "Sem. siguiente",
+    "thisWeek": "Esta semana",
+    "addSlot": "Añadir clase",
+    "manageSubjects": "Gestionar asignaturas",
+    "addSubject": "Añadir asignatura",
+    "subjectName": "Nombre de asignatura",
+    "shortCode": "Código corto",
+    "level": "Nivel",
+    "color": "Color",
+    "teacher": "Docente",
+    "room": "Aula",
+    "weekType": "Semana",
+    "dayOfWeek": "Día",
+    "periodIndex": "Hora n.º",
+    "startTime": "Inicio",
+    "endTime": "Fin",
+    "roomOverride": "Aula específica",
+    "noSlots": "No hay clases para este día.",
+    "noSubjects": "Configura tus asignaturas primero para crear el horario.",
+    "editSchedule": "Timbres y Descansos",
+    "daysOff": "Días libres",
+    "periodCol": "Franja",
+    "addRow": "Añadir fila",
+    "rowLabel": "Etiqueta",
+    "rowKind": "Tipo",
+    "kindClass": "Clase",
+    "kindBreak": "Recreo / Almuerzo",
+    "kindHomeroom": "Tutoría",
+    "kindActivity": "Club / Actividad",
+    "holidayTitle": "Motivo (p. ej. Festivo, Exámenes)",
+    "startDate": "Desde",
+    "endDate": "Hasta",
+    "addHoliday": "Añadir día libre",
+    "noHolidays": "No hay días libres programados.",
+    "dayOffBadge": "Libre",
+    "editSlot": "Editar clase",
+    "clickToAdd": "Añadir",
+    "scheduleHint": "Personaliza libremente clases, recreos, almuerzo o tutorías según tu centro.",
+    "holidaysHint": "Marca vacaciones o días libres; las clases en esas fechas se atenúan."
+  },
+  "homework": {
+    "title": "Tareas y Deberes",
+    "addTask": "Nueva tarea",
+    "editTask": "Editar tarea",
+    "taskTitle": "Título",
+    "description": "Descripción",
+    "dueDateTime": "Fecha y hora límite",
+    "priorityLabel": "Prioridad",
+    "estimatedMinutes": "Tiempo estimado (min)",
+    "subtasks": "Subtareas",
+    "addSubtaskPlaceholder": "Añadir subtarea...",
+    "subtaskProgress": "{{done}}/{{total}}",
+    "dueCount_one": "{{count}} tarea pendiente",
+    "dueCount_other": "{{count}} tareas pendientes",
+    "filterStatus": "Estado",
+    "filterPending": "Pendientes",
+    "filterCompleted": "Completadas",
+    "filterAll": "Todas",
+    "filterDue": "Vencimiento",
+    "filterOverdue": "Atrasadas",
+    "filterToday": "Hoy",
+    "filterThisWeek": "Esta semana",
+    "priority": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta"
+    },
+    "empty": "Ninguna tarea coincide con los filtros."
+  },
+  "exams": {
+    "title": "Exámenes",
+    "addExam": "Añadir examen",
+    "examTitle": "Título",
+    "paper": "Prueba",
+    "examDateTime": "Fecha y hora",
+    "durationMinutes": "Duración (min)",
+    "location": "Lugar",
+    "syllabusNotes": "Notas del temario",
+    "revisionChecklist": "Lista de repaso",
+    "addTopicPlaceholder": "Añadir tema...",
+    "readiness": "{{percent}} % listo",
+    "markCompleted": "Marcar completado",
+    "empty": "No hay exámenes programados."
+  },
+  "grades": {
+    "title": "Notas y Puntuación IB prevista",
+    "predictedTotal": "Total previsto: {{score}}/45",
+    "subjectPoints": "Puntos asignaturas: {{points}} ({{count}} introducidas)",
+    "coreBonus": "Puntos extra EE / TOK: +{{bonus}}",
+    "countedWarning": "Aviso: {{count}} asignaturas cuentan para el total IB (el Diploma IB usa 6).",
+    "customScaleHeader": "Resumen de notas",
+    "customMaxLabel": "Sobre {{max}}",
+    "coreFailingWarning": "Advertencia: una calificación E en EE o TOK es eliminatoria en el Diploma IB.",
+    "addAssessment": "Añadir calificación",
+    "assessmentTitle": "Nombre de la evaluación",
+    "assessmentType": "Tipo",
+    "types": {
+      "ia": "Evaluación Interna (IA)",
+      "test": "Examen / Control",
+      "mock": "Simulacro",
+      "predicted": "Nota prevista",
+      "other": "Otro"
+    },
+    "ibGrade": "Nota IB (1-7)",
+    "score": "Nota",
+    "maxScore": "Nota máx.",
+    "weight": "Peso",
+    "isPredicted": "Usar como nota prevista",
+    "eeGrade": "Monografía (EE)",
+    "tokGrade": "Teoría del Conocimiento (TOK)",
+    "averagePct": "Media: {{pct}} %",
+    "predictedShort": "Previsto: {{grade}}",
+    "empty": "Añade asignaturas y evaluaciones para calcular medias y previsiones."
+  },
+  "focus": {
+    "title": "Temporizador Focus",
+    "work": "Concentración",
+    "shortBreak": "Descanso corto",
+    "longBreak": "Descanso largo",
+    "start": "Iniciar",
+    "pause": "Pausa",
+    "resume": "Reanudar",
+    "reset": "Reiniciar",
+    "completeNow": "Completar sesión",
+    "linkTask": "Tarea vinculada",
+    "linkSubject": "Asignatura vinculada",
+    "history": "Sesiones recientes",
+    "minutesUnit": "{{count}} min",
+    "emptyHistory": "Aún no hay sesiones registradas."
+  },
+  "ibTracker": {
+    "title": "Seguimiento Troncal IB",
+    "tabs": {
+      "ia": "Evaluaciones Internas (IA)",
+      "ee": "Monografía (EE)",
+      "tok": "Teoría del Conocimiento (TOK)",
+      "cas": "Horas CAS"
+    },
+    "addItem": "Añadir",
+    "itemTitle": "Título",
+    "targetDate": "Fecha objetivo",
+    "statuses": {
+      "not_started": "Sin empezar",
+      "in_progress": "En curso",
+      "submitted": "Entregado",
+      "completed": "Completado"
+    },
+    "addMilestone": "Añadir hito",
+    "milestonePlaceholder": "Título del hito...",
+    "cas": {
+      "creativity": "Creatividad",
+      "activity": "Actividad",
+      "service": "Servicio",
+      "totalHours": "Total horas CAS: {{hours}}",
+      "strandTarget": "{{hours}} / {{target}} h",
+      "logCas": "Registrar actividad CAS",
+      "hours": "Horas",
+      "supervisor": "Supervisor",
+      "reflection": "Reflexión",
+      "empty": "No hay registros CAS todavía."
+    },
+    "emptyItems": "No hay elementos en esta categoría."
+  },
+  "search": {
+    "title": "Búsqueda rápida",
+    "placeholder": "Buscar tareas, exámenes, asignaturas...",
+    "noResults": "No hay coincidencias.",
+    "hint": "Pulsa Intro para abrir, Esc para cerrar."
+  },
+  "onboarding": {
+    "welcome": "Bienvenido a Study Planner",
+    "subtitle": "Tu agenda de estudios personal, 100 % sin conexión.",
+    "stepLanguage": "1. Idioma",
+    "stepTimetable": "2. Semanas A/B",
+    "weekStartDate": "Fecha inicial de referencia",
+    "weekStartType": "Tipo de semana de referencia",
+    "stepStartup": "3. Inicio",
+    "launchAtLoginLabel": "Abrir Study Planner al iniciar sesión (desactivado por defecto)",
+    "stepSeed": "Datos de ejemplo",
+    "seedCheckbox": "Cargar tareas, exámenes y clases de ejemplo",
+    "finish": "Finalizar",
+    "getStarted": "Abrir Study Planner"
+  },
+  "subjects": {
+    "title": "Asignaturas",
+    "add": "Añadir asignatura",
+    "addTitle": "Nueva asignatura",
+    "editTitle": "Editar asignatura",
+    "emptyTitle": "Aún no hay asignaturas",
+    "emptyDescription": "Configura tus asignaturas para organizar clases, tareas, exámenes y notas.",
+    "setupCta": "Configurar asignaturas",
+    "manageCta": "Gestionar asignaturas",
+    "runWizard": "Asistente de configuración",
+    "showArchived": "Mostrar asignaturas archivadas",
+    "name": "Nombre de asignatura",
+    "shortName": "Nombre corto (máx. 6)",
+    "level": "Nivel",
+    "levelNone": "Ninguno / No IB",
+    "levelHL": "HL",
+    "levelSL": "SL",
+    "ibGroup": "Grupo IB",
+    "ibGroupNone": "Ninguno",
+    "ibGroupOther": "Otro",
+    "ibGroupBadge": "Grupo {{group}}",
+    "countsTowardTotal": "Cuenta para el total del programa",
+    "countedLabel": "Incluida en el total",
+    "teacher": "Docente (opcional)",
+    "room": "Aula habitual (opcional)",
+    "color": "Color",
+    "customHex": "Hex personalizado",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "archivedSection": "Asignaturas archivadas",
+    "linkedSummary": "{{tasks}} tareas · {{exams}} exámenes · {{classes}} clases",
+    "deleteConfirmTitle": "¿Eliminar asignatura permanentemente?",
+    "deleteConfirmBody": "Eliminar \"{{name}}\" no se puede deshacer. Elementos vinculados:",
+    "deleteCountsLine": "Se eliminarán {{tasks}} tareas, {{exams}} exámenes, {{grades}} notas, {{classes}} clases y {{ibItems}} elementos IB; {{sessions}} sesiones Focus se desvincularán.",
+    "deleteArchiveHint": "Consejo: archívala para ocultarla de los selectores conservando el historial.",
+    "deletePermanentConfirm": "Eliminar definitivamente"
+  },
+  "wizard": {
+    "title": "Configuración de asignaturas (Paso {{step}} de 4)",
+    "chooseStartTitle": "Elige cómo empezar:",
+    "startIbPreset": "Plantilla IB Diploma (6 grupos)",
+    "startBlank": "Empezar lista en blanco",
+    "skipForNow": "Omitir por ahora",
+    "ibPresetHint": "Elige una sugerencia o escribe tu propia asignatura en cada grupo IB.",
+    "freeTextPlaceholder": "Escribe el nombre de tu asignatura...",
+    "blankHint": "Añade tus asignaturas una por una.",
+    "reviewHint": "Revisa la lista, reordena o ajusta colores antes de terminar.",
+    "reviewEmpty": "No hay asignaturas añadidas. Puedes añadirlas luego en Ajustes.",
+    "ibCoreTitle": "Módulos troncales IB",
+    "ibCoreHint": "Elige qué secciones troncales mostrar.",
+    "seedFromYourSubjects": "Generar ejemplos desde tus asignaturas (eliminables en 1 clic)",
+    "ibGroups": {
+      "group1": "Grupo 1: Estudios de Lengua y Literatura",
+      "group2": "Grupo 2: Adquisición de Lenguas",
+      "group3": "Grupo 3: Individuos y Sociedades",
+      "group4": "Grupo 4: Ciencias",
+      "group5": "Grupo 5: Matemáticas",
+      "group6": "Grupo 6: Artes / Optativa"
+    },
+    "suggestions": {
+      "langALit": "Lengua A: Literatura",
+      "langALangLit": "Lengua A: Lengua y Literatura",
+      "literature": "Literatura",
+      "langB": "Lengua B",
+      "abInitio": "Lengua ab initio",
+      "economics": "Economía",
+      "history": "Historia",
+      "psychology": "Psicología",
+      "geography": "Geografía",
+      "business": "Gestión Empresarial",
+      "biology": "Biología",
+      "chemistry": "Química",
+      "physics": "Física",
+      "computerScience": "Informática",
+      "ess": "Sistemas Ambientales y Sociedades",
+      "mathAA": "Matemáticas: Análisis y Enfoques",
+      "mathAI": "Matemáticas: Aplicaciones e Interpretación",
+      "visualArts": "Artes Visuales",
+      "music": "Música",
+      "film": "Cine",
+      "extraScience": "Ciencia adicional",
+      "extraHumanities": "Humanidades adicionales"
+    }
+  },
+  "recovery": {
+    "title": "Recuperación de base de datos",
+    "description": "La base de datos falló la comprobación de integridad y fue puesta en cuarentena.",
+    "quarantinedAt": "En cuarentena en: {{path}}",
+    "restoreBackup": "Restaurar última copia válida",
+    "startFresh": "Empezar de cero (Base vacía)"
+  },
+  "programs": {
+    "estimateDisclaimer": "Estimación orientativa. Consulta las normas oficiales de tu centro o tribunal.",
+    "regions": {
+      "all": "Todos",
+      "vn": "Vietnam",
+      "cn": "China",
+      "intl": "Internacional",
+      "uk": "Reino Unido",
+      "us": "Estados Unidos",
+      "fr": "Francia",
+      "de": "Alemania",
+      "sg": "Singapur",
+      "hk": "Hong Kong",
+      "au": "Australia",
+      "ca": "Canadá",
+      "custom": "Personalizado"
+    },
+    "picker": {
+      "title": "Elige tu programa educativo",
+      "subtitle": "Las escalas, periodos, calculadoras y seguimientos se adaptan automáticamente. Puedes seguir dos programas.",
+      "searchPlaceholder": "Buscar programa...",
+      "secondProgramLabel": "Segundo programa (opcional)",
+      "secondProgramNone": "Ninguno (programa único)",
+      "stageLabel": "Curso / Nivel actual",
+      "termsLabel": "Periodos académicos (editables)",
+      "suggestionsHint": "Sugerencias rápidas (siempre opcionales — escribe cualquier asignatura)."
+    },
+    "gradesMulti": {
+      "categoryLabel": "Categoría",
+      "termLabel": "Periodo",
+      "letterOrGradeLabel": "Letra / Banda",
+      "creditWeightLabel": "Créditos",
+      "targetLabel": "Objetivo",
+      "targetGapLabel": "Diferencia",
+      "yearSummaryLabel": "Media anual",
+      "comboHelperTitle": "Suma de combinación (3 asignaturas)",
+      "comboHelperHint": "Selecciona 3 asignaturas para sumar.",
+      "unweightedGpa": "GPA sin ponderar",
+      "weightedGpa": "GPA ponderado",
+      "ucasPoints": "Puntos UCAS Tariff",
+      "subjectTotalLabel": "Estimación total de examen",
+      "classification": "Calificación",
+      "noProgramGrades": "Ninguna asignatura asignada a este programa.",
+      "scaleLabel": "Escala"
+    },
+    "trackerUi": {
+      "addItem": "Añadir hito",
+      "editItem": "Editar elemento",
+      "itemTitle": "Título",
+      "templateLabel": "Plantilla",
+      "targetDate": "Fecha objetivo",
+      "statusLabel": "Estado",
+      "milestones": "Lista de control",
+      "addMilestonePlaceholder": "Añadir subpaso...",
+      "empty": "Aún no hay elementos en seguimiento."
+    },
+    "presets": {
+      "vnThpt": {
+        "name": "Bachillerato Nacional de Vietnam (THPT)",
+        "description": "Escala 10 (coef. 1/2/3), media anual (S1 + 2×S2)/3, seguimiento THPT y combinación."
+      },
+      "cnGaokao": {
+        "name": "Secundaria de China (Gaozhong / Gaokao)",
+        "description": "Escala 100 (aprobado 60), pesos editables, estimador Gaokao 750."
+      },
+      "ibDp": {
+        "name": "Diploma del Bachillerato Internacional (IB DP)",
+        "description": "Escala 1–7 en 6 asignaturas + puntos EE/TOK (/45) y seguimiento IA/EE/TOK/CAS."
+      },
+      "ukGcse": {
+        "name": "UK GCSE",
+        "description": "Escala Ofqual 9–1 con NEA, simulacros y resumen Best-8."
+      },
+      "ukAlevel": {
+        "name": "UK A-Level",
+        "description": "Notas A*–E con UCAS Tariff (3 mejores) y seguimiento NEA."
+      },
+      "cambridgeIgcse": {
+        "name": "Cambridge IGCSE",
+        "description": "Doble opción entre escalas A*–G y 9–1."
+      },
+      "cambridgeIal": {
+        "name": "Cambridge International AS & A Level",
+        "description": "Niveles AS y A2, escala A*–E y UCAS Tariff."
+      },
+      "edexcelIgcse": {
+        "name": "Pearson Edexcel International GCSE",
+        "description": "Escala internacional 9–1 y seguimiento modular."
+      },
+      "edexcelIal": {
+        "name": "Pearson Edexcel International A Level",
+        "description": "Unidades AS y A2 escala A*–E y UCAS Tariff."
+      },
+      "ukAqaOcr": {
+        "name": "UK AQA / OCR A-Level",
+        "description": "Escala A*–E con UCAS Tariff y seguimiento NEA."
+      },
+      "usHighschool": {
+        "name": "Secundaria de EE. UU. (GPA / AP)",
+        "description": "Letras A–F, GPA 4.0 ponderado y sin ponderar (+0,5 Honors / +1,0 AP), seguimiento AP y SAT/ACT."
+      },
+      "custom": {
+        "name": "Programa personalizado",
+        "description": "Empieza con escalas genéricas (%, 4.0, 10, 20, 5, A–F) totalmente editables."
+      },
+      "frBac": {
+        "name": "Bachillerato francés (Baccalauréat)",
+        "description": "Escala sobre 20 (10 aprobado) con menciones."
+      },
+      "deAbitur": {
+        "name": "Abitur alemán (Oberstufe)",
+        "description": "Escala 0–15 puntos y equivalencia 1,0–6,0."
+      },
+      "sgAlevel": {
+        "name": "Singapur-Cambridge GCE A-Level",
+        "description": "Calificaciones A–E en JC1/JC2."
+      },
+      "hkDse": {
+        "name": "Hong Kong DSE (HKDSE)",
+        "description": "Escala 5** a 1 con total Best-5."
+      },
+      "auAtar": {
+        "name": "Secundaria superior de Australia",
+        "description": "Porcentaje 0–100 % en Years 11–12."
+      },
+      "caHighschool": {
+        "name": "Secundaria de Canadá",
+        "description": "Porcentaje 0–100 % en 2 semestres."
+      }
+    },
+    "stages": {
+      "grade9": "9.º curso (Grade 9)",
+      "grade10": "10.º curso (Grade 10)",
+      "grade11": "11.º curso (Grade 11)",
+      "grade12": "12.º curso (Grade 12)",
+      "gaoyi": "Gao Yi (10.º)",
+      "gaoer": "Gao Er (11.º)",
+      "gaosan": "Gao San (12.º)",
+      "dp1": "IB DP1 (Año 1)",
+      "dp2": "IB DP2 (Año 2)",
+      "year10": "Year 10",
+      "year11": "Year 11",
+      "year12": "Year 12",
+      "year13": "Year 13",
+      "asLevel": "AS Level",
+      "a2Level": "A2 Level",
+      "year1": "Año 1",
+      "year2": "Año 2"
+    },
+    "termsUi": {
+      "vnSubject": "Asignatura",
+      "vnAssessment": "Nota",
+      "vnTerm": "Semestre",
+      "cnSubject": "Asignatura",
+      "cnAssessment": "Evaluación",
+      "cnTerm": "Semestre",
+      "subject": "Asignatura",
+      "assessment": "Evaluación",
+      "term": "Trimestre",
+      "course": "Curso",
+      "assignment": "Tarea",
+      "semester": "Semestre"
+    },
+    "trackerTitles": {
+      "vnThpt": "Seguimiento THPT",
+      "cnGaokao": "Seguimiento Gaokao y Simulacros",
+      "ukCoursework": "Trabajos y Simulacros",
+      "usTests": "Seguimiento AP y SAT/ACT",
+      "programTracker": "Seguimiento del programa"
+    },
+    "scales": {
+      "vn10": "Escala sobre 10 (Vietnam)",
+      "cn100": "Escala sobre 100",
+      "cn150": "Escala sobre 150",
+      "ib17": "Escala IB 1–7",
+      "gcse91": "Escala GCSE 9–1",
+      "alevelAE": "Escala A-Level A*–E",
+      "caieAG": "Escala IGCSE A*–G",
+      "usLetter4": "Letras A–F (GPA 4.0)",
+      "pct100": "Porcentaje (0–100 %)",
+      "scale10": "Escala sobre 10",
+      "scale20": "Escala sobre 20",
+      "scale5": "Escala sobre 5",
+      "de15": "Puntos alemanes 0–15",
+      "hkdse": "HKDSE (5**–1)"
+    },
+    "bands": {
+      "vnTot": "Tốt / Excelente",
+      "vnKha": "Khá / Notable",
+      "vnDat": "Đạt / Aprobado",
+      "vnChuaDat": "Chưa đạt / No superado"
+    },
+    "categories": {
+      "vnRegular": "Evaluación continua (×1)",
+      "vnMidterm": "Parcial (×2)",
+      "vnFinal": "Final (×3)",
+      "cnDaily": "Diaria",
+      "cnMidterm": "Parcial",
+      "cnFinal": "Final",
+      "ukNea": "Trabajo continuo / NEA",
+      "ukExam": "Examen escrito",
+      "usClasswork": "Trabajo en clase",
+      "usQuiz": "Prueba corta",
+      "usFinal": "Examen final",
+      "genericCoursework": "Evaluación continua",
+      "genericMidterm": "Parcial",
+      "genericFinal": "Examen final"
+    },
+    "termNames": {
+      "hk1": "Semestre 1 (HK1)",
+      "hk2": "Semestre 2 (HK2)",
+      "sem1": "Semestre 1",
+      "sem2": "Semestre 2",
+      "autumn": "Trimestre de otoño",
+      "spring": "Trimestre de primavera",
+      "summer": "Trimestre de verano",
+      "fall": "Semestre de otoño",
+      "term1": "Trimestre 1",
+      "term2": "Trimestre 2",
+      "term3": "Trimestre 3",
+      "term4": "Trimestre 4"
+    },
+    "trackers": {
+      "vnThptExam": {
+        "label": "Examen nacional THPT",
+        "desc": "Seguimiento de simulacros y preparación."
+      },
+      "vnCombo": {
+        "label": "Combinación de acceso universitario",
+        "desc": "Seguimiento de grupo de 3 asignaturas."
+      },
+      "cnGaokaoMocks": {
+        "label": "Serie de simulacros Gaokao",
+        "desc": "Seguimiento de los 3 simulacros y del Gaokao."
+      },
+      "cnXuekao": {
+        "label": "Prueba de aptitud académica",
+        "desc": "Seguimiento de exámenes de nivel."
+      },
+      "ibIa": {
+        "desc": "Evaluaciones Internas (IA) por asignatura."
+      },
+      "ibEe": {
+        "desc": "Monografía Extended Essay de 4000 palabras."
+      },
+      "ibTok": {
+        "desc": "Exposición y ensayo TOK."
+      },
+      "ibCas": {
+        "desc": "Creatividad, Actividad y Servicio (CAS)."
+      },
+      "ukNea": {
+        "label": "NEA / Evaluación continua",
+        "desc": "Fechas límite de borradores y moderación."
+      },
+      "ukMocks": {
+        "label": "Simulacros (Mocks)",
+        "desc": "Seguimiento de convocatorias de prueba y notas previstas."
+      },
+      "usAp": {
+        "label": "Exámenes AP (1–5)",
+        "desc": "Objetivos y pruebas AP de mayo."
+      },
+      "usSatAct": {
+        "label": "Pruebas SAT / ACT",
+        "desc": "Objetivos y fechas de examen."
+      }
+    },
+    "suggestions": {
+      "vnCore": "Asignaturas obligatorias",
+      "vnElectives": "Asignaturas optativas",
+      "cnCore": "Troncales (语文/数学/英语)",
+      "cnElectives": "Optativas",
+      "ukCore": "Troncales GCSE",
+      "ukOptions": "Optativas GCSE",
+      "alevelPopular": "A-Levels populares",
+      "igcsePopular": "IGCSE populares",
+      "usCore": "Cursos generales y AP"
+    }
+  }
+}

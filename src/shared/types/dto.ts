@@ -1,4 +1,4 @@
-export type SupportedLocale = 'en' | 'vi' | 'zh-CN';
+export type SupportedLocale = 'en' | 'vi' | 'zh-CN' | 'zh-TW' | 'fr' | 'de' | 'es';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type TimeFormat = '12h' | '24h';
 export type DateFormat = 'auto' | 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY';

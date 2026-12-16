@@ -1,0 +1,49 @@
+{
+  "tray": {
+    "openApp": "Study Planner öffnen",
+    "quickAdd": "Aufgabe schnell hinzufügen",
+    "today": "Zu Heute wechseln",
+    "quit": "Beenden"
+  },
+  "task": {
+    "dueTitle": "Aufgabe jetzt fällig",
+    "dueTitleBody": "{{title}} ist jetzt fällig.",
+    "upcomingTitle": "Bevorstehende Aufgabe",
+    "upcomingTitleBody": "{{title}} ist in {{minutes}} Minuten fällig."
+  },
+  "exam": {
+    "upcomingTitle": "Prüfungserinnerung",
+    "upcomingTitleBody": "{{title}} beginnt in {{minutes}} Minuten."
+  },
+  "class": {
+    "upcomingTitle": "Unterricht beginnt bald",
+    "upcomingTitleBody": "{{subject}} beginnt um {{time}} ({{room}})."
+  },
+  "ibMilestone": {
+    "upcomingTitle": "IB-Meilenstein-Erinnerung",
+    "upcomingTitleBody": "{{title}} ist in {{minutes}} Minuten fällig."
+  },
+  "dailySummary": {
+    "title": "Tägliche Zusammenfassung",
+    "body": "Heute {{classes}} Stunden (Woche {{week}}), {{tasks}} fällige Aufgaben, {{exams}} bevorstehende Prüfungen."
+  },
+  "focus": {
+    "workCompleteTitle": "Fokus-Sitzung beendet",
+    "workCompleteBody": "Gute Arbeit! Zeit für eine Pause.",
+    "breakCompleteTitle": "Pause beendet",
+    "breakCompleteBody": "Bereit für die nächste Fokus-Sitzung?"
+  },
+  "catchUp": {
+    "title": "Verpasste Erinnerungen",
+    "summary": "Sie haben {{count}} Erinnerungen in Ihrer Abwesenheit verpasst."
+  },
+  "test": {
+    "title": "Study-Planner-Testbenachrichtigung",
+    "body": "Offline-Benachrichtigungen funktionieren auf diesem Gerät."
+  },
+  "actions": {
+    "markDone": "Als erledigt markieren",
+    "snooze": "Schlummern ({{minutes}} Min.)"
+  },
+  "linuxNoTrayNotice": "Kein System-Tray erkannt; beim Schließen wird Study Planner sauber beendet."
+}

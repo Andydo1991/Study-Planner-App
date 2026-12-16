@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "Study Planner",
+    "offlineBadge": "100 % hors ligne"
+  },
+  "nav": {
+    "today": "Aujourd'hui",
+    "timetable": "Emploi du temps",
+    "calendar": "Calendrier",
+    "homework": "Devoirs",
+    "exams": "Examens",
+    "grades": "Notes",
+    "focus": "Concentration",
+    "ibTracker": "Suivi IB",
+    "settings": "Paramètres"
+  },
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "back": "Retour",
+    "next": "Suivant",
+    "finish": "Terminer",
+    "search": "Rechercher (Ctrl+K)",
+    "quickAdd": "Ajout rapide",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "reload": "Recharger",
+    "clear": "Effacer"
+  },
+  "weekdays": {
+    "1": "Lundi",
+    "2": "Mardi",
+    "3": "Mercredi",
+    "4": "Jeudi",
+    "5": "Vendredi",
+    "6": "Samedi",
+    "7": "Dimanche"
+  },
+  "labels": {
+    "subject": "Matière",
+    "none": "Aucun",
+    "all": "Tout",
+    "status": "Statut",
+    "title": "Titre",
+    "notes": "Notes",
+    "date": "Date",
+    "time": "Heure",
+    "loading": "Chargement..."
+  },
+  "splash": {
+    "tagline": "Planifier. Se concentrer. Réussir.",
+    "offline": "Fonctionne entièrement hors ligne",
+    "status": {
+      "starting": "Démarrage...",
+      "data": "Chargement de vos données...",
+      "ready": "Prêt",
+      "slow": "Toujours en cours...",
+      "error": "Une erreur est survenue au démarrage."
+    }
+  }
+}

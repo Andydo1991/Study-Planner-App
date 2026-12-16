@@ -1,0 +1,35 @@
+{
+  "validation": {
+    "invalidInput": "Veuillez vérifier votre saisie et réessayer.",
+    "required": "Ce champ est obligatoire."
+  },
+  "subjects": {
+    "nameRequired": "Le nom de la matière est obligatoire.",
+    "duplicateName": "Une matière active porte déjà ce nom.",
+    "shortNameTooLong": "Le nom court ne doit pas dépasser 6 caractères.",
+    "invalidColor": "Veuillez saisir une couleur hexadécimale valide (ex. #2563eb)."
+  },
+  "common": {
+    "notFound": "L'élément demandé est introuvable.",
+    "internalError": "Une erreur interne inattendue est survenue."
+  },
+  "timetable": {
+    "invalidTimeRange": "L'heure de fin doit être postérieure à l'heure de début."
+  },
+  "grades": {
+    "scoreOrIbRequired": "Saisissez une note IB (1–7) ou une note numérique.",
+    "maxScoreRequired": "La note maximale doit être supérieure à 0."
+  },
+  "data": {
+    "unsupportedSchemaVersion": "Ce fichier d'export a été créé avec une version plus récente.",
+    "invalidImportFile": "Le fichier sélectionné n'est pas un export JSON Study Planner valide."
+  },
+  "db": {
+    "corrupted": "La vérification d'intégrité de la base de données a échoué."
+  },
+  "programs": {
+    "cannotDisablePrimary": "Impossible de désactiver ou supprimer le programme principal. Changez d'abord de programme principal.",
+    "mustDuplicatePreset": "Les modèles intégrés sont en lecture seule. Dupliquez-le en programme personnalisé pour le modifier.",
+    "cannotDeletePreset": "Les modèles intégrés ne peuvent pas être supprimés."
+  }
+}

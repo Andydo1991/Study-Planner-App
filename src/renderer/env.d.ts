@@ -1,4 +1,5 @@
 import type { StudyPlannerAPI } from '../shared/types/api';
+import type { SupportedLocale } from '../shared/types/dto';
 
 declare module '*.css' {
   const classes: Record<string, string>;
@@ -7,7 +8,7 @@ declare module '*.css' {
 
 export interface BootInfo {
   theme: 'light' | 'dark' | 'system';
-  lang: 'en' | 'vi' | 'zh-CN';
+  lang: SupportedLocale;
   splash: boolean;
   version: string;
 }

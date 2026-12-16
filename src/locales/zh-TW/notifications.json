@@ -1,0 +1,49 @@
+{
+  "tray": {
+    "openApp": "開啟學習規劃",
+    "quickAdd": "快速新增作業",
+    "today": "前往今日概覽",
+    "quit": "結束"
+  },
+  "task": {
+    "dueTitle": "作業已到期",
+    "dueTitleBody": "{{title}} 現在到期。",
+    "upcomingTitle": "即將到期的作業",
+    "upcomingTitleBody": "{{title}} 將於 {{minutes}} 分鐘後到期。"
+  },
+  "exam": {
+    "upcomingTitle": "即將開始的考試",
+    "upcomingTitleBody": "{{title}} 將於 {{minutes}} 分鐘後開始。"
+  },
+  "class": {
+    "upcomingTitle": "即將上課",
+    "upcomingTitleBody": "{{subject}} 將於 {{time}} 開始（{{room}}）。"
+  },
+  "ibMilestone": {
+    "upcomingTitle": "IB 里程碑提醒",
+    "upcomingTitleBody": "{{title}} 將於 {{minutes}} 分鐘後到期。"
+  },
+  "dailySummary": {
+    "title": "每日學習摘要",
+    "body": "今日 {{classes}} 堂課（第 {{week}} 週），{{tasks}} 項作業到期，{{exams}} 場近期考試。"
+  },
+  "focus": {
+    "workCompleteTitle": "專注時段完成",
+    "workCompleteBody": "做得好！休息一下吧。",
+    "breakCompleteTitle": "休息結束",
+    "breakCompleteBody": "準備好開始下一輪專注了嗎？"
+  },
+  "catchUp": {
+    "title": "離線提醒彙總",
+    "summary": "離開期間您錯過了 {{count}} 則提醒。"
+  },
+  "test": {
+    "title": "學習規劃測試通知",
+    "body": "離線通知功能在此裝置上正常運作。"
+  },
+  "actions": {
+    "markDone": "標記完成",
+    "snooze": "延後 {{minutes}} 分鐘"
+  },
+  "linuxNoTrayNotice": "目前桌面環境不支援系統匣；關閉視窗將直接結束應用程式。"
+}

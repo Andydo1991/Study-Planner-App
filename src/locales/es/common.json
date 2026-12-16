@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "Study Planner",
+    "offlineBadge": "100 % sin conexión"
+  },
+  "nav": {
+    "today": "Hoy",
+    "timetable": "Horario",
+    "calendar": "Calendario",
+    "homework": "Tareas",
+    "exams": "Exámenes",
+    "grades": "Notas",
+    "focus": "Concentración",
+    "ibTracker": "Seguimiento IB",
+    "settings": "Ajustes"
+  },
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "add": "Añadir",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "finish": "Finalizar",
+    "search": "Buscar (Ctrl+K)",
+    "quickAdd": "Añadir rápido",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "reload": "Recargar",
+    "clear": "Limpiar"
+  },
+  "weekdays": {
+    "1": "Lunes",
+    "2": "Martes",
+    "3": "Miércoles",
+    "4": "Jueves",
+    "5": "Viernes",
+    "6": "Sábado",
+    "7": "Domingo"
+  },
+  "labels": {
+    "subject": "Asignatura",
+    "none": "Ninguno",
+    "all": "Todo",
+    "status": "Estado",
+    "title": "Título",
+    "notes": "Notas",
+    "date": "Fecha",
+    "time": "Hora",
+    "loading": "Cargando..."
+  },
+  "splash": {
+    "tagline": "Planifica. Concéntrate. Avanza.",
+    "offline": "Funciona totalmente sin conexión",
+    "status": {
+      "starting": "Iniciando...",
+      "data": "Cargando tus datos...",
+      "ready": "Listo",
+      "slow": "Tardando un poco más...",
+      "error": "Algo salió mal al iniciar."
+    }
+  }
+}

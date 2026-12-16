@@ -1,0 +1,35 @@
+{
+  "validation": {
+    "invalidInput": "Bitte überprüfen Sie Ihre Eingabe.",
+    "required": "Dieses Feld ist erforderlich."
+  },
+  "subjects": {
+    "nameRequired": "Der Fachname ist erforderlich.",
+    "duplicateName": "Es existiert bereits ein aktives Fach mit diesem Namen.",
+    "shortNameTooLong": "Das Kürzel darf höchstens 6 Zeichen lang sein.",
+    "invalidColor": "Bitte geben Sie eine gültige Hex-Farbe ein (z. B. #2563eb)."
+  },
+  "common": {
+    "notFound": "Der angeforderte Eintrag wurde nicht gefunden.",
+    "internalError": "Ein unerwarteter interner Fehler ist aufgetreten."
+  },
+  "timetable": {
+    "invalidTimeRange": "Die Endzeit muss nach der Startzeit liegen."
+  },
+  "grades": {
+    "scoreOrIbRequired": "Geben Sie eine IB-Note (1–7) oder eine Punktzahl ein.",
+    "maxScoreRequired": "Die Maximalpunktzahl muss größer als 0 sein."
+  },
+  "data": {
+    "unsupportedSchemaVersion": "Diese Exportdatei stammt aus einer neueren Version.",
+    "invalidImportFile": "Die ausgewählte Datei ist kein gültiger Study-Planner-JSON-Export."
+  },
+  "db": {
+    "corrupted": "Datenbank-Integritätsprüfung fehlgeschlagen."
+  },
+  "programs": {
+    "cannotDisablePrimary": "Das Hauptprogramm kann nicht deaktiviert oder gelöscht werden. Wechseln Sie zuerst das Hauptprogramm.",
+    "mustDuplicatePreset": "Integrierte Vorlagen sind schreibgeschützt. Duplizieren Sie sie zuerst als eigenes Programm.",
+    "cannotDeletePreset": "Integrierte Vorlagen können nicht gelöscht werden."
+  }
+}

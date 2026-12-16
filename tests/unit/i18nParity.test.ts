@@ -21,11 +21,16 @@ describe('i18n key parity & OS locale normalization', () => {
     expect(normalizeOsLocale('vi-VN')).toBe('vi');
     expect(normalizeOsLocale('zh-Hans-CN')).toBe('zh-CN');
     expect(normalizeOsLocale('zh-CN')).toBe('zh-CN');
-    expect(normalizeOsLocale('fr-FR')).toBe('en');
+    expect(normalizeOsLocale('zh-Hant-TW')).toBe('zh-TW');
+    expect(normalizeOsLocale('zh-TW')).toBe('zh-TW');
+    expect(normalizeOsLocale('fr-FR')).toBe('fr');
+    expect(normalizeOsLocale('de-DE')).toBe('de');
+    expect(normalizeOsLocale('es-ES')).toBe('es');
+    expect(normalizeOsLocale('ja-JP')).toBe('en');
     expect(normalizeOsLocale(undefined)).toBe('en');
   });
 
-  it('has 100% key parity across en, vi, and zh-CN for all 5 namespaces', () => {
+  it('has 100% key parity across all 7 locales for all 5 namespaces', () => {
     const baseDir = resolve('src/locales');
     const namespaces = readdirSync(join(baseDir, 'en')).filter((f) => f.endsWith('.json'));
     expect(namespaces.length).toBe(5);
@@ -34,7 +39,7 @@ describe('i18n key parity & OS locale normalization', () => {
       const enKeys = collectKeys(
         JSON.parse(readFileSync(join(baseDir, 'en', ns), 'utf8')) as Record<string, unknown>,
       );
-      for (const locale of ['vi', 'zh-CN']) {
+      for (const locale of ['vi', 'zh-CN', 'zh-TW', 'fr', 'de', 'es']) {
         const targetKeys = collectKeys(
           JSON.parse(readFileSync(join(baseDir, locale, ns), 'utf8')) as Record<string, unknown>,
         );

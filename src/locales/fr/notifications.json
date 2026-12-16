@@ -1,0 +1,49 @@
+{
+  "tray": {
+    "openApp": "Ouvrir Study Planner",
+    "quickAdd": "Ajout rapide",
+    "today": "Aller à Aujourd'hui",
+    "quit": "Quitter"
+  },
+  "task": {
+    "dueTitle": "Devoir à rendre maintenant",
+    "dueTitleBody": "{{title}} est à rendre maintenant.",
+    "upcomingTitle": "Devoir à venir",
+    "upcomingTitleBody": "{{title}} est dû dans {{minutes}} minutes."
+  },
+  "exam": {
+    "upcomingTitle": "Rappel d'examen",
+    "upcomingTitleBody": "{{title}} commence dans {{minutes}} minutes."
+  },
+  "class": {
+    "upcomingTitle": "Cours imminent",
+    "upcomingTitleBody": "{{subject}} commence à {{time}} ({{room}})."
+  },
+  "ibMilestone": {
+    "upcomingTitle": "Rappel d'étape IB",
+    "upcomingTitleBody": "{{title}} est dû dans {{minutes}} minutes."
+  },
+  "dailySummary": {
+    "title": "Résumé quotidien",
+    "body": "{{classes}} cours aujourd'hui (Semaine {{week}}), {{tasks}} devoirs dus, {{exams}} examens à venir."
+  },
+  "focus": {
+    "workCompleteTitle": "Session de concentration terminée",
+    "workCompleteBody": "Bravo ! C'est l'heure d'une pause.",
+    "breakCompleteTitle": "Pause terminée",
+    "breakCompleteBody": "Prêt pour la session suivante ?"
+  },
+  "catchUp": {
+    "title": "Rappels manqués",
+    "summary": "Vous avez manqué {{count}} rappels pendant votre absence."
+  },
+  "test": {
+    "title": "Notification test de Study Planner",
+    "body": "Les notifications hors ligne fonctionnent sur cet appareil."
+  },
+  "actions": {
+    "markDone": "Marquer comme fait",
+    "snooze": "Rappeler dans {{minutes}} min"
+  },
+  "linuxNoTrayNotice": "Aucune zone de notification détectée ; fermer la fenêtre quittera Study Planner proprement."
+}

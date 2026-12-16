@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isValidHexColor, SUBJECT_COLOR_PALETTE } from '../../../shared/constants/subjectColors';
+import { SUPPORTED_LOCALES } from '../../../shared/i18n/locales';
 import type { AppSettings, SupportedLocale, WeekType } from '../../../shared/types/dto';
 import type { ProgramPreset } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
@@ -347,11 +348,10 @@ export function OnboardingWizard({
                           setLanguage(next);
                           void i18n.changeLanguage(next);
                         }}
-                        options={[
-                          { value: 'en', label: 'English' },
-                          { value: 'vi', label: 'Tiếng Việt' },
-                          { value: 'zh-CN', label: '简体中文' },
-                        ]}
+                        options={SUPPORTED_LOCALES.map((loc) => ({
+                          value: loc.code,
+                          label: loc.nativeLabel,
+                        }))}
                       />
                       <Input
                         label={t('modules:onboarding.weekStartDate')}

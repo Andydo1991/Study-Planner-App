@@ -1,0 +1,49 @@
+{
+  "tray": {
+    "openApp": "Abrir Study Planner",
+    "quickAdd": "Añadir rápido",
+    "today": "Ir a Hoy",
+    "quit": "Salir"
+  },
+  "task": {
+    "dueTitle": "Tarea vencida",
+    "dueTitleBody": "{{title}} vence ahora.",
+    "upcomingTitle": "Próxima tarea",
+    "upcomingTitleBody": "{{title}} vence en {{minutes}} minutos."
+  },
+  "exam": {
+    "upcomingTitle": "Recordatorio de examen",
+    "upcomingTitleBody": "{{title}} comienza en {{minutes}} minutos."
+  },
+  "class": {
+    "upcomingTitle": "Próxima clase",
+    "upcomingTitleBody": "{{subject}} comienza a las {{time}} ({{room}})."
+  },
+  "ibMilestone": {
+    "upcomingTitle": "Recordatorio de hito IB",
+    "upcomingTitleBody": "{{title}} vence en {{minutes}} minutos."
+  },
+  "dailySummary": {
+    "title": "Resumen diario",
+    "body": "{{classes}} clases hoy (Semana {{week}}), {{tasks}} tareas pendientes, {{exams}} próximos exámenes."
+  },
+  "focus": {
+    "workCompleteTitle": "Sesión de concentración completada",
+    "workCompleteBody": "¡Buen trabajo! Hora de un descanso.",
+    "breakCompleteTitle": "Descanso terminado",
+    "breakCompleteBody": "¿Listo para la siguiente sesión?"
+  },
+  "catchUp": {
+    "title": "Recordatorios perdidos",
+    "summary": "Te perdiste {{count}} recordatorios mientras no estabas."
+  },
+  "test": {
+    "title": "Notificación de prueba de Study Planner",
+    "body": "Las notificaciones sin conexión funcionan en este dispositivo."
+  },
+  "actions": {
+    "markDone": "Marcar como hecho",
+    "snooze": "Posponer {{minutes}} min"
+  },
+  "linuxNoTrayNotice": "No se detectó bandeja del sistema; cerrar la ventana saldrá de Study Planner."
+}

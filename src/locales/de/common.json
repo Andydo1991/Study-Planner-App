@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "Study Planner",
+    "offlineBadge": "100 % Offline"
+  },
+  "nav": {
+    "today": "Heute",
+    "timetable": "Stundenplan",
+    "calendar": "Kalender",
+    "homework": "Aufgaben",
+    "exams": "Prüfungen",
+    "grades": "Noten",
+    "focus": "Fokus",
+    "ibTracker": "IB-Tracker",
+    "settings": "Einstellungen"
+  },
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "close": "Schließen",
+    "confirm": "Bestätigen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "finish": "Abschließen",
+    "search": "Suchen (Ctrl+K)",
+    "quickAdd": "Schnell hinzufügen",
+    "archive": "Archivieren",
+    "restore": "Wiederherstellen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "reload": "Neu laden",
+    "clear": "Leeren"
+  },
+  "weekdays": {
+    "1": "Montag",
+    "2": "Dienstag",
+    "3": "Mittwoch",
+    "4": "Donnerstag",
+    "5": "Freitag",
+    "6": "Samstag",
+    "7": "Sonntag"
+  },
+  "labels": {
+    "subject": "Fach",
+    "none": "Keine",
+    "all": "Alle",
+    "status": "Status",
+    "title": "Titel",
+    "notes": "Notizen",
+    "date": "Datum",
+    "time": "Uhrzeit",
+    "loading": "Wird geladen..."
+  },
+  "splash": {
+    "tagline": "Planen. Fokussieren. Erreichen.",
+    "offline": "Funktioniert komplett offline",
+    "status": {
+      "starting": "Startet...",
+      "data": "Daten werden geladen...",
+      "ready": "Bereit",
+      "slow": "Arbeitet noch...",
+      "error": "Beim Start ist ein Fehler aufgetreten."
+    }
+  }
+}

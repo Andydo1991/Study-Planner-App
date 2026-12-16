@@ -1,0 +1,35 @@
+{
+  "validation": {
+    "invalidInput": "請檢查您的輸入後再試一次。",
+    "required": "此欄位為必填項目。"
+  },
+  "subjects": {
+    "nameRequired": "科目名稱為必填項目。",
+    "duplicateName": "已存在同名的啟用中科目。",
+    "shortNameTooLong": "簡稱不能超過 6 個字元。",
+    "invalidColor": "請輸入有效的十六進位色碼（例如 #2563eb）。"
+  },
+  "common": {
+    "notFound": "找不到請求的項目。",
+    "internalError": "發生未預期的內部錯誤。"
+  },
+  "timetable": {
+    "invalidTimeRange": "結束時間必須晚於開始時間。"
+  },
+  "grades": {
+    "scoreOrIbRequired": "請輸入 IB 1–7 等級或具體分數。",
+    "maxScoreRequired": "輸入得分時，滿分必須大於 0。"
+  },
+  "data": {
+    "unsupportedSchemaVersion": "此匯出檔案是由較新版本的資料架構所建立。",
+    "invalidImportFile": "所選檔案不是有效的學習規劃 JSON 匯出檔案。"
+  },
+  "db": {
+    "corrupted": "資料庫完整性檢查失敗。"
+  },
+  "programs": {
+    "cannotDisablePrimary": "無法停用或刪除主課程體系。請先切換主課程體系。",
+    "mustDuplicatePreset": "內建預設為唯讀。請先複製為自訂課程後再編輯。",
+    "cannotDeletePreset": "無法刪除內建預設。"
+  }
+}

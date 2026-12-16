@@ -1,0 +1,35 @@
+{
+  "validation": {
+    "invalidInput": "Revisa los datos introducidos e inténtalo de nuevo.",
+    "required": "Este campo es obligatorio."
+  },
+  "subjects": {
+    "nameRequired": "El nombre de la asignatura es obligatorio.",
+    "duplicateName": "Ya existe una asignatura activa con ese nombre.",
+    "shortNameTooLong": "El nombre corto debe tener 6 caracteres o menos.",
+    "invalidColor": "Introduce un color hexadecimal válido (p. ej. #2563eb)."
+  },
+  "common": {
+    "notFound": "No se encontró el elemento solicitado.",
+    "internalError": "Se produjo un error interno inesperado."
+  },
+  "timetable": {
+    "invalidTimeRange": "La hora de fin debe ser posterior a la hora de inicio."
+  },
+  "grades": {
+    "scoreOrIbRequired": "Introduce una nota IB (1–7) o una puntuación numérica.",
+    "maxScoreRequired": "La puntuación máxima debe ser mayor que 0."
+  },
+  "data": {
+    "unsupportedSchemaVersion": "Este archivo de exportación se creó con una versión más reciente.",
+    "invalidImportFile": "El archivo seleccionado no es una exportación JSON válida de Study Planner."
+  },
+  "db": {
+    "corrupted": "Falló la comprobación de integridad de la base de datos."
+  },
+  "programs": {
+    "cannotDisablePrimary": "No se puede desactivar ni eliminar el programa principal. Cambia primero el programa principal.",
+    "mustDuplicatePreset": "Las plantillas integradas son de solo lectura. Duplícala como programa personalizado para editarla.",
+    "cannotDeletePreset": "Las plantillas integradas no se pueden eliminar."
+  }
+}
