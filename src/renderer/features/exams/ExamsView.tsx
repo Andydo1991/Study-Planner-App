@@ -3,17 +3,37 @@ import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal, formatRelativeDaysLocal } from '../../../shared/i18n/formatters';
 import type { ExamWithChecklistDto, SubjectDto, SupportedLocale } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, Input, Modal, Select, SubjectBadge } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  Input,
+  Modal,
+  ProgressBar,
+  Select,
+  SkeletonList,
+  SubjectBadge,
+} from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
+function daysBetween(targetIso: string, todayIso: string): number {
+  const t0 = Date.parse(todayIso.slice(0, 10));
+  const t1 = Date.parse(targetIso.slice(0, 10));
+  return Math.round((t1 - t0) / 86400000);
+}
+
 export function ExamsView(): JSX.Element {
-  const { t, i18n } = useTranslation(['modules', 'common']);
+  const { t, i18n } = useTranslation(['modules', 'common', 'errors']);
+  const bootstrap = useAppStore((s) => s.bootstrap);
   const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
 
   const [exams, setExams] = useState<ExamWithChecklistDto[]>([]);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [topicDrafts, setTopicDrafts] = useState<Record<string, string>>({});
 
@@ -35,6 +55,7 @@ export function ExamsView(): JSX.Element {
       setSubjects(subjRes.data);
       if (!subjectId && subjRes.data[0]) setSubjectId(subjRes.data[0].id);
     }
+    setLoading(false);
   }, [subjectId]);
 
   useEffect(() => {
@@ -75,146 +96,230 @@ export function ExamsView(): JSX.Element {
   };
 
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const locale = (i18n.language as SupportedLocale) || 'en';
+  const todayIso = bootstrap?.todayIso ?? new Date().toISOString().slice(0, 10);
+  const upcoming = exams.filter((e) => e.status === 'upcoming');
+  const completed = exams.filter((e) => e.status === 'completed');
 
   return (
     <div className="sp-stack">
-      <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:exams.title')}</h1>
+      <div className="sp-row" style={{ justifyContent: 'flex-end' }}>
         <Button
           variant="primary"
           disabled={subjects.length === 0}
           onClick={() => setModalOpen(true)}
         >
-          + {t('modules:exams.addExam')}
+          <Icon name="plus" size={16} />
+          <span>{t('modules:exams.addExam')}</span>
         </Button>
       </div>
 
-      {subjects.length === 0 ? (
+      {loading ? (
+        <SkeletonList count={3} />
+      ) : subjects.length === 0 ? (
         <ZeroSubjectsEmptyState />
       ) : exams.length === 0 ? (
         <Card>
-          <EmptyState title={t('modules:exams.empty')} />
+          <EmptyState
+            icon="exams"
+            title={t('modules:exams.empty')}
+            action={
+              <Button variant="primary" onClick={() => setModalOpen(true)}>
+                <Icon name="plus" size={16} />
+                <span>{t('modules:exams.addExam')}</span>
+              </Button>
+            }
+          />
         </Card>
       ) : (
         <div className="sp-stack">
-          {exams.map((exam) => {
-            const subj = subjectMap.get(exam.subjectId);
-            return (
-              <Card
-                key={exam.id}
-                title={exam.title}
-                actions={
-                  <div className="sp-row">
-                    {subj ? (
-                      <SubjectBadge
-                        name={subj.name}
-                        shortName={subj.shortName}
-                        color={subj.color}
-                        compact
-                      />
-                    ) : null}
-                    <Badge tone="accent">
-                      {t('modules:exams.readiness', { percent: exam.readinessPercent })}
-                    </Badge>
-                    {exam.status === 'upcoming' ? (
-                      <Button
-                        size="sm"
-                        onClick={async () => {
-                          await window.studyPlanner.exams.upsert({
-                            id: exam.id,
-                            subjectId: exam.subjectId,
-                            title: exam.title,
-                            examAt: exam.examAt,
-                            status: 'completed',
-                          });
-                          bumpDataRevision();
-                        }}
-                      >
-                        {t('modules:exams.markCompleted')}
-                      </Button>
-                    ) : null}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={async () => {
-                        await window.studyPlanner.exams.delete({ id: exam.id });
-                        bumpDataRevision();
-                      }}
-                    >
-                      {t('common:actions.delete')}
-                    </Button>
-                  </div>
-                }
-              >
-                <div className="sp-stack">
-                  <span className="sp-muted">
-                    {formatDateTimeLocal(
-                      exam.examAt,
-                      (i18n.language as SupportedLocale) || 'en',
-                      settings?.general.dateFormat ?? 'auto',
-                      settings?.general.timeFormat ?? '24h',
-                    )}{' '}
-                    (
-                    {formatRelativeDaysLocal(
-                      exam.examAt,
-                      new Date().toISOString(),
-                      (i18n.language as SupportedLocale) || 'en',
-                    )}
-                    ) · {exam.durationMinutes}m{exam.paperName ? ` · ${exam.paperName}` : ''}
-                    {exam.location ? ` · ${exam.location}` : ''}
-                  </span>
-                  <strong>{t('modules:exams.revisionChecklist')}</strong>
-                  {exam.revisionItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className="sp-row"
-                      style={{ justifyContent: 'space-between' }}
-                    >
-                      <label className="sp-row" style={{ cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={item.isCompleted}
-                          onChange={async () => {
-                            await window.studyPlanner.exams.upsertRevisionItem({
-                              id: item.id,
-                              examId: exam.id,
-                              title: item.title,
-                              isCompleted: !item.isCompleted,
+          {upcoming.length > 0 ? (
+            <div className="sp-grid-2">
+              {upcoming.map((exam) => {
+                const subj = subjectMap.get(exam.subjectId);
+                const days = daysBetween(exam.examAt, todayIso);
+                const cdTone = days <= 0 ? 'danger' : days <= 3 ? 'warning' : 'accent';
+                return (
+                  <Card
+                    key={exam.id}
+                    title={exam.title}
+                    actions={
+                      <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                        {subj ? (
+                          <SubjectBadge
+                            name={subj.name}
+                            shortName={subj.shortName}
+                            color={subj.color}
+                            compact
+                          />
+                        ) : null}
+                        <Badge tone={cdTone}>
+                          <span className="num">
+                            {formatRelativeDaysLocal(exam.examAt, todayIso, locale)}
+                          </span>
+                        </Badge>
+                        <Button
+                          size="sm"
+                          onClick={async () => {
+                            await window.studyPlanner.exams.upsert({
+                              id: exam.id,
+                              subjectId: exam.subjectId,
+                              title: exam.title,
+                              examAt: exam.examAt,
+                              status: 'completed',
                             });
                             bumpDataRevision();
                           }}
+                        >
+                          <Icon name="check" size={14} />
+                          <span>{t('modules:exams.markCompleted')}</span>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          iconOnly
+                          aria-label={t('common:actions.delete')}
+                          onClick={async () => {
+                            await window.studyPlanner.exams.delete({ id: exam.id });
+                            bumpDataRevision();
+                          }}
+                        >
+                          <Icon name="trash" size={16} />
+                        </Button>
+                      </div>
+                    }
+                  >
+                    <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+                      <span className="sp-caption num">
+                        {formatDateTimeLocal(
+                          exam.examAt,
+                          locale,
+                          settings?.general.dateFormat ?? 'auto',
+                          settings?.general.timeFormat ?? '24h',
+                        )}{' '}
+                        · {exam.durationMinutes}m{exam.paperName ? ` · ${exam.paperName}` : ''}
+                        {exam.location ? ` · ${exam.location}` : ''}
+                      </span>
+                      <ProgressBar
+                        percent={exam.readinessPercent}
+                        label={t('modules:exams.readiness', { percent: exam.readinessPercent })}
+                      />
+                      <strong>{t('modules:exams.revisionChecklist')}</strong>
+                      {exam.revisionItems.map((item) => (
+                        <div key={item.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
+                          <label className="sp-row" style={{ cursor: 'pointer', gap: 'var(--space-2)' }}>
+                            <input
+                              type="checkbox"
+                              style={{ width: 16, height: 16 }}
+                              checked={item.isCompleted}
+                              onChange={async () => {
+                                await window.studyPlanner.exams.upsertRevisionItem({
+                                  id: item.id,
+                                  examId: exam.id,
+                                  title: item.title,
+                                  isCompleted: !item.isCompleted,
+                                });
+                                bumpDataRevision();
+                              }}
+                            />
+                            <span
+                              style={{
+                                textDecoration: item.isCompleted ? 'line-through' : 'none',
+                                color: item.isCompleted ? 'var(--text-muted)' : 'var(--text)',
+                              }}
+                            >
+                              {item.title}
+                            </span>
+                          </label>
+                          <Button
+                            variant="ghost"
+                            iconOnly
+                            aria-label={t('common:actions.delete')}
+                            onClick={async () => {
+                              await window.studyPlanner.exams.deleteRevisionItem({ id: item.id });
+                              bumpDataRevision();
+                            }}
+                          >
+                            <Icon name="close" size={14} />
+                          </Button>
+                        </div>
+                      ))}
+                      <div className="sp-row">
+                        <Input
+                          placeholder={t('modules:exams.addTopicPlaceholder')}
+                          value={topicDrafts[exam.id] ?? ''}
+                          onChange={(e) => setTopicDrafts((p) => ({ ...p, [exam.id]: e.target.value }))}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void handleAddTopic(exam.id);
+                          }}
                         />
-                        <span>{item.title}</span>
-                      </label>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={async () => {
-                          await window.studyPlanner.exams.deleteRevisionItem({ id: item.id });
-                          bumpDataRevision();
-                        }}
-                      >
-                        ×
-                      </Button>
+                        <Button size="sm" onClick={() => void handleAddTopic(exam.id)}>
+                          {t('common:actions.add')}
+                        </Button>
+                      </div>
                     </div>
-                  ))}
-                  <div className="sp-row">
-                    <Input
-                      placeholder={t('modules:exams.addTopicPlaceholder')}
-                      value={topicDrafts[exam.id] ?? ''}
-                      onChange={(e) => setTopicDrafts((p) => ({ ...p, [exam.id]: e.target.value }))}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') void handleAddTopic(exam.id);
-                      }}
-                    />
-                    <Button size="sm" onClick={() => void handleAddTopic(exam.id)}>
-                      {t('common:actions.add')}
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
+                  </Card>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {completed.length > 0 ? (
+            <Card title={t('modules:homework.filterCompleted')}>
+              <table className="sp-table">
+                <thead>
+                  <tr>
+                    <th>{t('modules:exams.examTitle')}</th>
+                    <th>{t('common:labels.subject')}</th>
+                    <th>{t('common:labels.date')}</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {completed.map((exam) => {
+                    const subj = subjectMap.get(exam.subjectId);
+                    return (
+                      <tr key={exam.id}>
+                        <td>{exam.title}</td>
+                        <td>
+                          {subj ? (
+                            <SubjectBadge
+                              name={subj.name}
+                              shortName={subj.shortName}
+                              color={subj.color}
+                              compact
+                            />
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                        <td className="num">
+                          {formatDateTimeLocal(
+                            exam.examAt,
+                            locale,
+                            settings?.general.dateFormat ?? 'auto',
+                            settings?.general.timeFormat ?? '24h',
+                          )}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <Button
+                            variant="ghost"
+                            iconOnly
+                            aria-label={t('common:actions.delete')}
+                            onClick={async () => {
+                              await window.studyPlanner.exams.delete({ id: exam.id });
+                              bumpDataRevision();
+                            }}
+                          >
+                            <Icon name="trash" size={16} />
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+          ) : null}
         </div>
       )}
 
@@ -223,6 +328,7 @@ export function ExamsView(): JSX.Element {
         onClose={() => setModalOpen(false)}
         title={t('modules:exams.addExam')}
         closeLabel={t('common:actions.close')}
+        size="md"
         footer={
           <>
             <Button onClick={() => setModalOpen(false)}>{t('common:actions.cancel')}</Button>

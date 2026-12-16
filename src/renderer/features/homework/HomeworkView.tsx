@@ -8,7 +8,18 @@ import type {
   TaskWithSubtasksDto,
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, Input, Select, SubjectBadge } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  Input,
+  SegmentedControl,
+  Select,
+  SkeletonList,
+  SubjectBadge,
+} from '../../ui';
 import { TaskFormModal } from './TaskFormModal';
 
 export function HomeworkView(): JSX.Element {
@@ -20,6 +31,7 @@ export function HomeworkView(): JSX.Element {
 
   const [tasks, setTasks] = useState<TaskWithSubtasksDto[]>([]);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'pending' | 'completed' | 'all'>('pending');
   const [subjectFilter, setSubjectFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<'' | TaskPriority>('');
@@ -38,6 +50,7 @@ export function HomeworkView(): JSX.Element {
     ]);
     if (tasksRes.ok) setTasks(tasksRes.data);
     if (subjRes.ok) setSubjects(subjRes.data);
+    setLoading(false);
   }, [statusFilter, subjectFilter, priorityFilter]);
 
   useEffect(() => {
@@ -45,6 +58,7 @@ export function HomeworkView(): JSX.Element {
   }, [load, dataRevision]);
 
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const nowIso = new Date().toISOString();
 
   const handleToggle = async (task: TaskWithSubtasksDto): Promise<void> => {
     const next = task.status === 'pending' ? 'completed' : 'pending';
@@ -65,7 +79,15 @@ export function HomeworkView(): JSX.Element {
   return (
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:homework.title')}</h1>
+        <SegmentedControl
+          activeId={statusFilter}
+          onChange={(id) => setStatusFilter(id as 'pending' | 'completed' | 'all')}
+          items={[
+            { id: 'pending', label: t('modules:homework.filterPending') },
+            { id: 'completed', label: t('modules:homework.filterCompleted') },
+            { id: 'all', label: t('modules:homework.filterAll') },
+          ]}
+        />
         <Button
           variant="primary"
           onClick={() => {
@@ -73,31 +95,24 @@ export function HomeworkView(): JSX.Element {
             setModalOpen(true);
           }}
         >
-          + {t('modules:homework.addTask')}
+          <Icon name="plus" size={16} />
+          <span>{t('modules:homework.addTask')}</span>
         </Button>
       </div>
 
       {subjects.length === 0 ? (
-        <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-          <span className="sp-muted">{t('modules:subjects.emptyDescription')}</span>
-          <Button size="sm" variant="secondary" onClick={() => setWizardOpen(true)}>
-            {t('modules:subjects.setupCta')}
-          </Button>
-        </div>
+        <Card>
+          <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+            <span className="sp-muted">{t('modules:subjects.emptyDescription')}</span>
+            <Button size="sm" variant="secondary" onClick={() => setWizardOpen(true)}>
+              {t('modules:subjects.setupCta')}
+            </Button>
+          </div>
+        </Card>
       ) : null}
 
       <Card>
-        <div className="sp-row">
-          <Select
-            label={t('modules:homework.filterStatus')}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'pending' | 'completed' | 'all')}
-            options={[
-              { value: 'pending', label: t('modules:homework.filterPending') },
-              { value: 'completed', label: t('modules:homework.filterCompleted') },
-              { value: 'all', label: t('modules:homework.filterAll') },
-            ]}
-          />
+        <div className="sp-grid-2">
           <Select
             label={t('common:labels.subject')}
             value={subjectFilter}
@@ -121,34 +136,54 @@ export function HomeworkView(): JSX.Element {
         </div>
       </Card>
 
-      {tasks.length === 0 ? (
+      {loading ? (
+        <SkeletonList count={4} />
+      ) : tasks.length === 0 ? (
         <Card>
-          <EmptyState title={t('modules:homework.empty')} />
+          <EmptyState
+            icon="homework"
+            title={t('modules:homework.empty')}
+            action={
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setEditingTask(null);
+                  setModalOpen(true);
+                }}
+              >
+                <Icon name="plus" size={16} />
+                <span>{t('modules:homework.addTask')}</span>
+              </Button>
+            }
+          />
         </Card>
       ) : (
-        <div className="sp-stack">
+        <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
           {tasks.map((task) => {
             const subj = task.subjectId ? subjectMap.get(task.subjectId) : undefined;
             const doneCount = task.subtasks.filter((s) => s.isCompleted).length;
+            const isOverdue = task.status === 'pending' && Boolean(task.dueAt && task.dueAt < nowIso);
             return (
               <Card key={task.id}>
-                <div className="sp-stack">
+                <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
                   <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                    <label className="sp-row" style={{ cursor: 'pointer' }}>
+                    <label className="sp-row" style={{ cursor: 'pointer', flex: 1, minWidth: 0 }}>
                       <input
                         type="checkbox"
+                        style={{ width: 18, height: 18 }}
                         checked={task.status === 'completed'}
                         onChange={() => void handleToggle(task)}
                       />
                       <strong
                         style={{
                           textDecoration: task.status === 'completed' ? 'line-through' : 'none',
+                          color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
                         }}
                       >
                         {task.title}
                       </strong>
                     </label>
-                    <div className="sp-row">
+                    <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
                       {subj ? (
                         <SubjectBadge
                           name={subj.name}
@@ -170,56 +205,65 @@ export function HomeworkView(): JSX.Element {
                       </Badge>
                       {task.subtasks.length > 0 ? (
                         <Badge tone="accent">
-                          {t('modules:homework.subtaskProgress', {
-                            done: doneCount,
-                            total: task.subtasks.length,
-                          })}
+                          <span className="num">
+                            {t('modules:homework.subtaskProgress', {
+                              done: doneCount,
+                              total: task.subtasks.length,
+                            })}
+                          </span>
                         </Badge>
                       ) : null}
                       <Button
-                        size="sm"
                         variant="ghost"
+                        iconOnly
+                        aria-label={t('common:actions.edit')}
+                        title={t('common:actions.edit')}
                         onClick={() => {
                           setEditingTask(task);
                           setModalOpen(true);
                         }}
                       >
-                        {t('common:actions.edit')}
+                        <Icon name="edit" size={16} />
                       </Button>
                       <Button
-                        size="sm"
                         variant="ghost"
+                        iconOnly
+                        aria-label={t('common:actions.delete')}
+                        title={t('common:actions.delete')}
                         onClick={async () => {
                           await window.studyPlanner.tasks.delete({ id: task.id });
                           bumpDataRevision();
                         }}
                       >
-                        {t('common:actions.delete')}
+                        <Icon name="trash" size={16} />
                       </Button>
                     </div>
                   </div>
 
                   {task.dueAt ? (
-                    <span className="sp-muted">
-                      {formatDateTimeLocal(
-                        task.dueAt,
-                        (i18n.language as SupportedLocale) || 'en',
-                        settings?.general.dateFormat ?? 'auto',
-                        settings?.general.timeFormat ?? '24h',
-                      )}
-                    </span>
+                    <div className="sp-row" style={{ paddingLeft: 30, gap: 'var(--space-2)' }}>
+                      <span
+                        className="sp-caption num"
+                        style={{ color: isOverdue ? 'var(--danger)' : 'var(--text-muted)' }}
+                      >
+                        {formatDateTimeLocal(
+                          task.dueAt,
+                          (i18n.language as SupportedLocale) || 'en',
+                          settings?.general.dateFormat ?? 'auto',
+                          settings?.general.timeFormat ?? '24h',
+                        )}
+                      </span>
+                      {isOverdue ? <Badge tone="danger">{t('modules:homework.filterOverdue')}</Badge> : null}
+                    </div>
                   ) : null}
 
-                  <div className="sp-stack" style={{ paddingLeft: 'var(--space-4)' }}>
+                  <div className="sp-stack" style={{ paddingLeft: 'var(--space-8)', gap: 'var(--space-2)' }}>
                     {task.subtasks.map((st) => (
-                      <div
-                        key={st.id}
-                        className="sp-row"
-                        style={{ justifyContent: 'space-between' }}
-                      >
-                        <label className="sp-row" style={{ cursor: 'pointer' }}>
+                      <div key={st.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
+                        <label className="sp-row" style={{ cursor: 'pointer', gap: 'var(--space-2)' }}>
                           <input
                             type="checkbox"
+                            style={{ width: 16, height: 16 }}
                             checked={st.isCompleted}
                             onChange={async () => {
                               await window.studyPlanner.tasks.upsertSubtask({
@@ -231,17 +275,25 @@ export function HomeworkView(): JSX.Element {
                               bumpDataRevision();
                             }}
                           />
-                          <span>{st.title}</span>
+                          <span
+                            style={{
+                              textDecoration: st.isCompleted ? 'line-through' : 'none',
+                              color: st.isCompleted ? 'var(--text-muted)' : 'var(--text)',
+                            }}
+                          >
+                            {st.title}
+                          </span>
                         </label>
                         <Button
-                          size="sm"
                           variant="ghost"
+                          iconOnly
+                          aria-label={t('common:actions.delete')}
                           onClick={async () => {
                             await window.studyPlanner.tasks.deleteSubtask({ id: st.id });
                             bumpDataRevision();
                           }}
                         >
-                          ×
+                          <Icon name="close" size={14} />
                         </Button>
                       </div>
                     ))}

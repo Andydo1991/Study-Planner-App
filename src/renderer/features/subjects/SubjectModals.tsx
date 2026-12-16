@@ -5,7 +5,7 @@ import type {
   SubjectLevel,
   SubjectLinkedCountsDto,
 } from '../../../shared/types/dto';
-import { Button, ColorSwatchPicker, Input, Modal, Select } from '../../ui';
+import { Button, ColorSwatchPicker, Icon, Input, Modal, Select } from '../../ui';
 
 export interface SubjectFormState {
   id?: string;
@@ -55,6 +55,7 @@ export function SubjectFormModal({
       onClose={onClose}
       title={form.id ? t('modules:subjects.editTitle') : t('modules:subjects.addTitle')}
       closeLabel={t('common:actions.close')}
+      size="md"
     >
       <div className="sp-stack">
         <div className="sp-grid-2">
@@ -152,8 +153,9 @@ export function DeleteSubjectConfirmModal({
     >
       {target ? (
         <div className="sp-stack">
-          <p style={{ margin: 0 }}>
-            {t('modules:subjects.deleteConfirmBody', { name: target.subject.name })}
+          <p className="sp-row" style={{ margin: 0, color: 'var(--danger)' }}>
+            <Icon name="warning" size={18} />
+            <strong>{t('modules:subjects.deleteConfirmBody', { name: target.subject.name })}</strong>
           </p>
           <ul style={{ margin: 0, paddingLeft: 'var(--space-4)' }}>
             <li>

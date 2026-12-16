@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { DataPathsDto, NotificationStatusDto } from '../../../shared/types/api';
 import type { AppSettings, BackupFileInfo } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Button } from '../../ui';
 import { SubjectsManager } from '../subjects/SubjectsManager';
 import { DataSettingsTab } from './DataSettingsTab';
 import {
@@ -112,29 +111,29 @@ export function SettingsView(): JSX.Element {
   };
 
   return (
-    <div className="sp-stack">
-      <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('settings:title')}</h1>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '200px minmax(0, 1fr)',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <nav className="sp-stack" aria-label={t('settings:title')}>
-          {GROUPS.map((g) => (
-            <Button
-              key={g}
-              variant={activeGroup === g ? 'primary' : 'ghost'}
-              style={{ justifyContent: 'flex-start' }}
-              onClick={() => setSettingsTab(g)}
-            >
-              {t(`settings:groups.${g}`)}
-            </Button>
-          ))}
-        </nav>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '200px minmax(0, 720px)',
+        gap: 'var(--space-6)',
+        alignItems: 'start',
+      }}
+    >
+      <nav className="sp-stack" style={{ gap: 'var(--space-1)' }} aria-label={t('settings:title')}>
+        {GROUPS.map((g) => (
+          <button
+            key={g}
+            type="button"
+            aria-current={activeGroup === g ? 'true' : undefined}
+            className={`sp-nav-btn ${activeGroup === g ? 'is-active' : ''}`}
+            onClick={() => setSettingsTab(g)}
+          >
+            <span className="sp-nav-label">{t(`settings:groups.${g}`)}</span>
+          </button>
+        ))}
+      </nav>
 
-        <div>
+      <div>
           {activeGroup === 'general' ? (
             <GeneralSettingsTab
               settings={settings}
@@ -231,7 +230,6 @@ export function SettingsView(): JSX.Element {
               onDataMutated={bumpDataRevision}
             />
           ) : null}
-        </div>
       </div>
     </div>
   );

@@ -194,7 +194,7 @@ export function OnboardingWizard({
 
   return (
     <div className="sp-centered-page">
-      <div style={{ width: '100%', maxWidth: 680 }}>
+      <div style={{ width: '100%', maxWidth: 720 }}>
         <Card
           title={t('modules:wizard.title', { step })}
           actions={
@@ -205,7 +205,20 @@ export function OnboardingWizard({
             ) : undefined
           }
         >
-          <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+          <div className="sp-stack" style={{ gap: 'var(--space-4)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-2)' }}>
+              {([1, 2, 3, 4] as const).map((n) => (
+                <div
+                  key={n}
+                  style={{
+                    height: 6,
+                    borderRadius: 'var(--radius-pill)',
+                    background: n <= step ? 'var(--primary)' : 'var(--surface-2)',
+                    transition: 'background-color var(--dur-base) var(--ease)',
+                  }}
+                />
+              ))}
+            </div>
             {step === 1 ? (
               <>
                 <p className="sp-muted" style={{ margin: 0 }}>

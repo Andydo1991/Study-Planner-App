@@ -10,7 +10,17 @@ import type {
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import { useTimerStore } from '../../store/useTimerStore';
-import { Badge, Button, Card, EmptyState, Select, SubjectBadge } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  ProgressRing,
+  SegmentedControl,
+  Select,
+  SubjectBadge,
+} from '../../ui';
 
 function formatMmSs(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -58,54 +68,63 @@ export function FocusView(): JSX.Element {
     return cfg.longBreakMinutes;
   };
 
-  return (
-    <div className="sp-stack">
-      <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:focus.title')}</h1>
+  const totalSec = Math.max(1, timer.plannedMinutes * 60);
+  const elapsedPct = Math.max(0, Math.min(100, ((totalSec - timer.remainingSeconds) / totalSec) * 100));
 
+  return (
+    <div className="sp-stack" style={{ maxWidth: 640, margin: '0 auto' }}>
       <Card>
         <div className="sp-stack" style={{ alignItems: 'center', textAlign: 'center' }}>
-          <div className="sp-row">
-            {(['work', 'short_break', 'long_break'] as FocusMode[]).map((m) => (
-              <Button
-                key={m}
-                size="sm"
-                variant={timer.mode === m ? 'primary' : 'secondary'}
-                onClick={() => timer.setMode(m, minutesForMode(m))}
+          <SegmentedControl
+            activeId={timer.mode}
+            onChange={(id) => timer.setMode(id as FocusMode, minutesForMode(id as FocusMode))}
+            items={[
+              { id: 'work', label: t('modules:focus.work') },
+              { id: 'short_break', label: t('modules:focus.shortBreak') },
+              { id: 'long_break', label: t('modules:focus.longBreak') },
+            ]}
+          />
+
+          <div style={{ margin: 'var(--space-2) 0' }}>
+            <ProgressRing percent={elapsedPct} size={260} strokeWidth={10}>
+              <div
+                className="num"
+                aria-live="off"
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 'var(--text-display)',
+                  fontWeight: 600,
+                  lineHeight: 1.1,
+                }}
               >
-                {m === 'work'
-                  ? t('modules:focus.work')
-                  : m === 'short_break'
-                    ? t('modules:focus.shortBreak')
-                    : t('modules:focus.longBreak')}
-              </Button>
-            ))}
+                {formatMmSs(timer.remainingSeconds)}
+              </div>
+            </ProgressRing>
           </div>
 
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '3.5rem',
-              fontWeight: 700,
-              margin: 'var(--space-4) 0',
-            }}
-          >
-            {formatMmSs(timer.remainingSeconds)}
-          </div>
-
-          <div className="sp-row">
+          <div className="sp-row" style={{ justifyContent: 'center' }}>
             {timer.running ? (
-              <Button variant="primary" onClick={timer.pause}>
-                {t('modules:focus.pause')}
+              <Button variant="primary" size="lg" onClick={timer.pause}>
+                <Icon name="pause" size={18} />
+                <span>{t('modules:focus.pause')}</span>
               </Button>
             ) : (
-              <Button variant="primary" onClick={timer.start}>
-                {t('modules:focus.start')}
+              <Button variant="primary" size="lg" onClick={timer.start}>
+                <Icon name="play" size={18} />
+                <span>{t('modules:focus.start')}</span>
               </Button>
             )}
-            <Button onClick={() => timer.reset(minutesForMode(timer.mode))}>
-              {t('modules:focus.reset')}
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => timer.reset(minutesForMode(timer.mode))}
+            >
+              <Icon name="reset" size={16} />
+              <span>{t('modules:focus.reset')}</span>
             </Button>
             <Button
+              variant="ghost"
+              size="lg"
               onClick={async () => {
                 const nowIso = new Date().toISOString();
                 await window.studyPlanner.focus.logSession({
@@ -123,7 +142,8 @@ export function FocusView(): JSX.Element {
                 bumpDataRevision();
               }}
             >
-              {t('modules:focus.completeNow')}
+              <Icon name="check" size={16} />
+              <span>{t('modules:focus.completeNow')}</span>
             </Button>
           </div>
 
@@ -152,14 +172,14 @@ export function FocusView(): JSX.Element {
 
       <Card title={t('modules:focus.history')}>
         {history.length === 0 ? (
-          <EmptyState title={t('modules:focus.emptyHistory')} />
+          <EmptyState icon="focus" title={t('modules:focus.emptyHistory')} />
         ) : (
-          <div className="sp-stack">
+          <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
             {history.map((s) => {
               const subj = s.subjectId ? subjects.find((x) => x.id === s.subjectId) : undefined;
               return (
-                <div key={s.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <span className="sp-row">
+                <div key={s.id} className="sp-list-item">
+                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
                     <Badge tone={s.mode === 'work' ? 'accent' : 'success'}>
                       {s.mode === 'work'
                         ? t('modules:focus.work')
@@ -175,9 +195,9 @@ export function FocusView(): JSX.Element {
                         compact
                       />
                     ) : null}
-                    <span>{t('modules:focus.minutesUnit', { count: s.actualMinutes })}</span>
+                    <span className="num">{t('modules:focus.minutesUnit', { count: s.actualMinutes })}</span>
                   </span>
-                  <span className="sp-muted">
+                  <span className="sp-caption num">
                     {formatDateTimeLocal(
                       s.endedAt,
                       (i18n.language as SupportedLocale) || 'en',

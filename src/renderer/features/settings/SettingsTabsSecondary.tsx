@@ -207,12 +207,21 @@ export function ShortcutsSettingsTab({ settings, onPatch }: SecondaryTabProps): 
           }
         />
         <strong>{t('settings:shortcuts.inAppList')}</strong>
-        <ul style={{ margin: 0, paddingLeft: 'var(--space-4)' }}>
-          <li>{t('settings:shortcuts.searchShortcut')}</li>
-          <li>{t('settings:shortcuts.newTaskShortcut')}</li>
-          <li>{t('settings:shortcuts.navShortcut')}</li>
-          <li>{t('settings:shortcuts.settingsShortcut')}</li>
-        </ul>
+        <div className="sp-stack" style={{ gap: 0 }}>
+          {(
+            [
+              ['Ctrl/Cmd + K', 'settings:shortcuts.searchShortcut'],
+              ['Ctrl/Cmd + N', 'settings:shortcuts.newTaskShortcut'],
+              ['Ctrl/Cmd + 1..7', 'settings:shortcuts.navShortcut'],
+              ['Ctrl/Cmd + ,', 'settings:shortcuts.settingsShortcut'],
+            ] as const
+          ).map(([combo, key]) => (
+            <div key={key} className="sp-setting-row">
+              <span>{t(key)}</span>
+              <kbd className="sp-kbd">{combo}</kbd>
+            </div>
+          ))}
+        </div>
       </div>
     </Card>
   );

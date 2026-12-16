@@ -11,7 +11,7 @@ import type {
   TimeFormat,
   WeekType,
 } from '../../../shared/types/dto';
-import { Badge, Button, Card, Input, Select } from '../../ui';
+import { Badge, Button, Card, Input, SegmentedControl, Select } from '../../ui';
 
 interface TabProps {
   settings: AppSettings;
@@ -53,18 +53,18 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
             }
             options={SUPPORTED_LOCALES.map((l) => ({ value: l.code, label: l.nativeLabel }))}
           />
-          <Select
-            label={t('settings:general.theme')}
-            value={g.theme}
-            onChange={(e) =>
-              void onPatch({ general: { ...g, theme: e.target.value as ThemeMode } })
-            }
-            options={[
-              { value: 'light', label: t('settings:general.themes.light') },
-              { value: 'dark', label: t('settings:general.themes.dark') },
-              { value: 'system', label: t('settings:general.themes.system') },
-            ]}
-          />
+          <div className="sp-field">
+            <span className="sp-label">{t('settings:general.theme')}</span>
+            <SegmentedControl
+              activeId={g.theme}
+              onChange={(id) => void onPatch({ general: { ...g, theme: id as ThemeMode } })}
+              items={[
+                { id: 'light', label: t('settings:general.themes.light') },
+                { id: 'dark', label: t('settings:general.themes.dark') },
+                { id: 'system', label: t('settings:general.themes.system') },
+              ]}
+            />
+          </div>
           <Select
             label={t('settings:general.firstDayOfWeek')}
             value={String(g.firstDayOfWeek)}

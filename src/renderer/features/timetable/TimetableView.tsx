@@ -1,14 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SlotWeekType, SubjectDto, WeekScheduleDto } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, Input, Modal, Select, SubjectBadge } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Icon,
+  Input,
+  Modal,
+  Select,
+  SkeletonList,
+  SubjectBadge,
+} from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
 function addDaysIso(dateStr: string, days: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, (d ?? 1) + days));
   return dt.toISOString().slice(0, 10);
+}
+
+function isoWeekday(dateStr: string): number {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const day = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1)).getUTCDay();
+  return day === 0 ? 7 : day;
 }
 
 export function TimetableView(): JSX.Element {
@@ -22,6 +38,7 @@ export function TimetableView(): JSX.Element {
   const [cursorDate, setCursorDate] = useState(bootstrap?.todayIso ?? '2026-12-16');
   const [schedule, setSchedule] = useState<WeekScheduleDto | null>(null);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [loading, setLoading] = useState(true);
   const [slotModalOpen, setSlotModalOpen] = useState(false);
 
   const [subjectId, setSubjectId] = useState('');
@@ -43,6 +60,7 @@ export function TimetableView(): JSX.Element {
       setSubjects(subjRes.data);
       if (!subjectId && subjRes.data[0]) setSubjectId(subjRes.data[0].id);
     }
+    setLoading(false);
   }, [cursorDate, subjectId]);
 
   useEffect(() => {
@@ -76,27 +94,30 @@ export function TimetableView(): JSX.Element {
 
   const schoolDays = settings?.timetable.schoolDays ?? [1, 2, 3, 4, 5];
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const todayDow = bootstrap ? isoWeekday(bootstrap.todayIso) : -1;
+  const isCurrentWeek = cursorDate === bootstrap?.todayIso;
 
   return (
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
         <div className="sp-row">
-          <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:timetable.title')}</h1>
           {schedule ? (
             <Badge tone="accent">{t('modules:today.weekBadge', { week: schedule.weekType })}</Badge>
           ) : null}
-        </div>
-        <div className="sp-row">
           <Button size="sm" onClick={() => setCursorDate((d) => addDaysIso(d, -7))}>
-            {t('modules:timetable.prevWeek')}
+            <Icon name="chevron-left" size={14} />
+            <span>{t('modules:timetable.prevWeek')}</span>
           </Button>
           <Button size="sm" onClick={() => setCursorDate(bootstrap?.todayIso ?? cursorDate)}>
             {t('modules:timetable.thisWeek')}
           </Button>
           <Button size="sm" onClick={() => setCursorDate((d) => addDaysIso(d, 7))}>
-            {t('modules:timetable.nextWeek')}
+            <span>{t('modules:timetable.nextWeek')}</span>
+            <Icon name="chevron-right" size={14} />
           </Button>
-          <Button onClick={openSubjectsSettings}>
+        </div>
+        <div className="sp-row">
+          <Button variant="secondary" onClick={openSubjectsSettings}>
             {t('modules:timetable.manageSubjects')}
           </Button>
           <Button
@@ -104,37 +125,48 @@ export function TimetableView(): JSX.Element {
             disabled={subjects.length === 0}
             onClick={() => setSlotModalOpen(true)}
           >
-            + {t('modules:timetable.addSlot')}
+            <Icon name="plus" size={16} />
+            <span>{t('modules:timetable.addSlot')}</span>
           </Button>
         </div>
       </div>
 
-      {subjects.length === 0 ? (
+      {loading ? (
+        <SkeletonList count={4} />
+      ) : subjects.length === 0 ? (
         <ZeroSubjectsEmptyState descriptionKey="modules:timetable.noSubjects" />
       ) : (
-        <div className="sp-grid-2">
+        <div className="sp-grid-3">
           {schoolDays.map((day) => {
             const slots = (schedule?.slots ?? []).filter((s) => s.dayOfWeek === day);
+            const isTodayCol = isCurrentWeek && day === todayDow;
             return (
-              <Card key={day} title={t(`common:weekdays.${day}`)}>
+              <Card
+                key={day}
+                title={t(`common:weekdays.${day}`)}
+                actions={isTodayCol ? <Badge tone="accent">{t('modules:today.title')}</Badge> : undefined}
+              >
                 {slots.length === 0 ? (
-                  <p className="sp-muted">{t('modules:timetable.noSlots')}</p>
+                  <p className="sp-muted" style={{ margin: 0 }}>
+                    {t('modules:timetable.noSlots')}
+                  </p>
                 ) : (
-                  <div className="sp-stack">
+                  <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
                     {slots.map((slot) => {
                       const subj = subjectMap.get(slot.subjectId);
                       return (
                         <div
                           key={slot.id}
-                          className="sp-row"
-                          style={{
-                            justifyContent: 'space-between',
-                            borderLeft: `3px solid ${subj?.color ?? '#2563eb'}`,
-                            paddingLeft: 'var(--space-2)',
-                          }}
+                          className="subject-block sp-row"
+                          style={
+                            {
+                              justifyContent: 'space-between',
+                              '--subject-color': subj?.color ?? 'var(--primary)',
+                            } as CSSProperties
+                          }
                         >
-                          <div>
-                            <div className="sp-row">
+                          <div className="sp-stack" style={{ gap: '2px', minWidth: 0 }}>
+                            <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
                               {subj ? (
                                 <SubjectBadge
                                   name={subj.name}
@@ -143,19 +175,21 @@ export function TimetableView(): JSX.Element {
                                   compact
                                 />
                               ) : null}
-                              <strong>{subj ? subj.name : slot.subjectId}</strong>
+                              <strong dir="auto">{subj ? subj.name : slot.subjectId}</strong>
                             </div>
-                            <div className="sp-muted">
+                            <span className="sp-caption num">
                               {slot.startTime}–{slot.endTime} · {slot.weekType} ·{' '}
                               {slot.roomOverride ?? subj?.room ?? '—'}
-                            </div>
+                            </span>
                           </div>
                           <Button
-                            size="sm"
                             variant="ghost"
+                            iconOnly
+                            aria-label={t('common:actions.delete')}
+                            title={t('common:actions.delete')}
                             onClick={() => void handleDeleteSlot(slot.id)}
                           >
-                            {t('common:actions.delete')}
+                            <Icon name="trash" size={16} />
                           </Button>
                         </div>
                       );
@@ -173,6 +207,7 @@ export function TimetableView(): JSX.Element {
         onClose={() => setSlotModalOpen(false)}
         title={t('modules:timetable.addSlot')}
         closeLabel={t('common:actions.close')}
+        size="md"
         footer={
           <>
             <Button onClick={() => setSlotModalOpen(false)}>{t('common:actions.cancel')}</Button>

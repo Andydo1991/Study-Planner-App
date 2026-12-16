@@ -1,12 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TodayDashboardDto } from '../../../shared/types/dto';
+import { formatRelativeDaysLocal } from '../../../shared/i18n/formatters';
+import type { SupportedLocale, TodayDashboardDto } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, SubjectBadge } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorBanner,
+  Icon,
+  ProgressBar,
+  ProgressRing,
+  SkeletonList,
+  SubjectBadge,
+} from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
+function daysBetween(targetIso: string, todayIso: string): number {
+  const t0 = Date.parse(todayIso.slice(0, 10));
+  const t1 = Date.parse(targetIso.slice(0, 10));
+  return Math.round((t1 - t0) / 86400000);
+}
+
 export function TodayDashboard(): JSX.Element {
-  const { t } = useTranslation(['modules', 'common']);
+  const { t, i18n } = useTranslation(['modules', 'common']);
   const bootstrap = useAppStore((s) => s.bootstrap);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
@@ -46,32 +64,57 @@ export function TodayDashboard(): JSX.Element {
 
   if (error) {
     return (
-      <Card title={t('modules:today.title')}>
-        <p className="sp-error-text">{t(error)}</p>
-        <Button onClick={() => void load()}>{t('common:actions.reload')}</Button>
-      </Card>
+      <ErrorBanner message={t(error)} retryLabel={t('common:actions.reload')} onRetry={() => void load()} />
     );
   }
 
-  if (!data) {
-    return <p className="sp-muted">{t('common:labels.loading')}</p>;
+  if (!data || !bootstrap) {
+    return <SkeletonList count={4} />;
   }
+
+  const locale = (i18n.language as SupportedLocale) || 'en';
+  const totalToday = data.dueTodayTasks.length;
+  const doneToday = data.dueTodayTasks.filter((tk) => tk.status === 'completed').length;
+  const ringPct = totalToday > 0 ? (doneToday / totalToday) * 100 : 100;
 
   return (
     <div className="sp-stack">
-      <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-        <div className="sp-row">
-          <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:today.title')}</h1>
-          <Badge tone="accent">{t('modules:today.weekBadge', { week: data.weekType })}</Badge>
+      <Card>
+        <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+          <div className="sp-row">
+            <ProgressRing percent={ringPct} size={64} strokeWidth={6}>
+              <span className="sp-caption num" style={{ fontWeight: 600 }}>
+                {doneToday}/{totalToday}
+              </span>
+            </ProgressRing>
+            <div className="sp-stack" style={{ gap: 'var(--space-1)' }}>
+              <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <Badge tone="accent">{t('modules:today.weekBadge', { week: data.weekType })}</Badge>
+                {data.overdueTasks.length > 0 ? (
+                  <Badge tone="danger">
+                    {t('modules:today.overdueTasks')}: <span className="num">{data.overdueTasks.length}</span>
+                  </Badge>
+                ) : null}
+              </div>
+              <span className="sp-muted">{t('modules:onboarding.subtitle')}</span>
+            </div>
+          </div>
+          <div className="sp-row">
+            <Button variant="secondary" onClick={() => setActiveRoute('focus')}>
+              <Icon name="focus" size={16} />
+              <span>{t('modules:focus.title')}</span>
+            </Button>
+            <Button variant="primary" onClick={() => setQuickAddOpen(true)}>
+              <Icon name="plus" size={16} />
+              <span>{t('common:actions.quickAdd')}</span>
+            </Button>
+          </div>
         </div>
-        <Button variant="primary" onClick={() => setQuickAddOpen(true)}>
-          + {t('common:actions.quickAdd')}
-        </Button>
-      </div>
+      </Card>
 
       {!hasSubjects ? <ZeroSubjectsEmptyState /> : null}
 
-      <div className="sp-grid-2">
+      <div className="sp-grid-3">
         <Card
           title={t('modules:today.classesTitle')}
           actions={
@@ -81,21 +124,23 @@ export function TodayDashboard(): JSX.Element {
           }
         >
           {data.todayClasses.length === 0 ? (
-            <EmptyState title={t('modules:today.noClassesToday')} />
+            <EmptyState icon="timetable" title={t('modules:today.noClassesToday')} />
           ) : (
-            <div className="sp-stack">
+            <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
               {data.todayClasses.map(({ slot, subject }) => (
-                <div key={slot.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <span className="sp-row">
-                    <SubjectBadge
-                      name={subject.name}
-                      shortName={subject.shortName}
-                      color={subject.color}
-                      compact
-                    />
-                    <span>{subject.name}</span>
-                  </span>
-                  <span className="sp-muted">
+                <div
+                  key={slot.id}
+                  className="sp-list-item"
+                  style={{ '--subject-color': subject.color } as CSSProperties}
+                >
+                  <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <span className="subject-dot" />
+                    <strong dir="auto">{subject.name}</strong>
+                    {subject.shortName ? (
+                      <SubjectBadge name={subject.name} shortName={subject.shortName} color={subject.color} compact />
+                    ) : null}
+                  </div>
+                  <span className="sp-caption num">
                     {slot.startTime}–{slot.endTime} ({slot.roomOverride ?? subject.room ?? '—'})
                   </span>
                 </div>
@@ -113,33 +158,46 @@ export function TodayDashboard(): JSX.Element {
           }
         >
           {data.overdueTasks.length > 0 ? (
-            <div className="sp-stack" style={{ marginBottom: 'var(--space-3)' }}>
+            <div className="sp-stack" style={{ gap: 'var(--space-2)', marginBottom: 'var(--space-3)' }}>
               <Badge tone="danger">{t('modules:today.overdueTasks')}</Badge>
               {data.overdueTasks.map((task) => (
-                <label key={task.id} className="sp-row" style={{ cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={task.status === 'completed'}
-                    onChange={() => void toggleTask(task.id, task.status)}
-                  />
-                  <span>{task.title}</span>
+                <label key={task.id} className="sp-list-item" style={{ cursor: 'pointer' }}>
+                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <input
+                      type="checkbox"
+                      style={{ width: 18, height: 18 }}
+                      checked={task.status === 'completed'}
+                      onChange={() => void toggleTask(task.id, task.status)}
+                    />
+                    <span>{task.title}</span>
+                  </span>
                 </label>
               ))}
             </div>
           ) : null}
 
           {data.dueTodayTasks.length === 0 ? (
-            <EmptyState title={t('modules:today.noTasksDue')} />
+            <EmptyState icon="homework" title={t('modules:today.noTasksDue')} />
           ) : (
-            <div className="sp-stack">
+            <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
               {data.dueTodayTasks.map((task) => (
-                <label key={task.id} className="sp-row" style={{ cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={task.status === 'completed'}
-                    onChange={() => void toggleTask(task.id, task.status)}
-                  />
-                  <span>{task.title}</span>
+                <label key={task.id} className="sp-list-item" style={{ cursor: 'pointer' }}>
+                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <input
+                      type="checkbox"
+                      style={{ width: 18, height: 18 }}
+                      checked={task.status === 'completed'}
+                      onChange={() => void toggleTask(task.id, task.status)}
+                    />
+                    <span
+                      style={{
+                        textDecoration: task.status === 'completed' ? 'line-through' : 'none',
+                        color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
+                      }}
+                    >
+                      {task.title}
+                    </span>
+                  </span>
                 </label>
               ))}
             </div>
@@ -155,49 +213,58 @@ export function TodayDashboard(): JSX.Element {
           }
         >
           {data.upcomingExams.length === 0 ? (
-            <EmptyState title={t('modules:today.noUpcomingExams')} />
+            <EmptyState icon="exams" title={t('modules:today.noUpcomingExams')} />
           ) : (
-            <div className="sp-stack">
-              {data.upcomingExams.map((exam) => (
-                <div key={exam.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <span>{exam.title}</span>
-                  <Badge tone="warning">
-                    {t('modules:exams.readiness', { percent: exam.readinessPercent })}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-
-        <Card
-          title={t('modules:today.ibMilestones')}
-          actions={
-            <Button size="sm" variant="ghost" onClick={() => setActiveRoute('ib-tracker')}>
-              {t('common:nav.ibTracker')}
-            </Button>
-          }
-        >
-          {data.nearestMilestones.length === 0 ? (
-            <EmptyState title={t('modules:today.noMilestones')} />
-          ) : (
-            <div className="sp-stack">
-              {data.nearestMilestones.map(({ item, milestone }) => (
-                <div
-                  key={milestone.id}
-                  className="sp-row"
-                  style={{ justifyContent: 'space-between' }}
-                >
-                  <span>
-                    <Badge>{item.category}</Badge> {milestone.title}
-                  </span>
-                  <span className="sp-muted">{milestone.dueAt?.slice(0, 10)}</span>
-                </div>
-              ))}
+            <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+              {data.upcomingExams.map((exam) => {
+                const days = daysBetween(exam.examAt, bootstrap.todayIso);
+                const tone = days <= 0 ? 'danger' : days <= 3 ? 'warning' : 'neutral';
+                return (
+                  <div key={exam.id} className="sp-list-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                    <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+                      <strong>{exam.title}</strong>
+                      <Badge tone={tone}>
+                        <span className="num">
+                          {formatRelativeDaysLocal(exam.examAt, bootstrap.todayIso, locale)}
+                        </span>
+                      </Badge>
+                    </div>
+                    <ProgressBar
+                      percent={exam.readinessPercent}
+                      label={t('modules:exams.readiness', { percent: exam.readinessPercent })}
+                    />
+                  </div>
+                );
+              })}
             </div>
           )}
         </Card>
       </div>
+
+      <Card
+        title={t('modules:today.ibMilestones')}
+        actions={
+          <Button size="sm" variant="ghost" onClick={() => setActiveRoute('ib-tracker')}>
+            {t('common:nav.ibTracker')}
+          </Button>
+        }
+      >
+        {data.nearestMilestones.length === 0 ? (
+          <EmptyState icon="ib-tracker" title={t('modules:today.noMilestones')} />
+        ) : (
+          <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+            {data.nearestMilestones.map(({ item, milestone }) => (
+              <div key={milestone.id} className="sp-list-item">
+                <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                  <Badge tone="accent">{item.category}</Badge>
+                  <strong>{milestone.title}</strong>
+                </span>
+                <span className="sp-caption num">{milestone.dueAt?.slice(0, 10) ?? '—'}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

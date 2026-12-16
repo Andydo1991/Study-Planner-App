@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../store/useAppStore';
-import { Button, Card, EmptyState } from '../../ui';
+import { Button, Card, EmptyState, Icon } from '../../ui';
 
 interface ZeroSubjectsEmptyStateProps {
   titleKey?: string;
@@ -17,12 +17,14 @@ export function ZeroSubjectsEmptyState({
   return (
     <Card>
       <EmptyState
+        icon="timetable"
         title={t(titleKey)}
         description={t(descriptionKey)}
         action={
           <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
             <Button variant="primary" onClick={() => setWizardOpen(true)}>
-              {t('modules:subjects.setupCta')}
+              <Icon name="plus" size={16} />
+              <span>{t('modules:subjects.setupCta')}</span>
             </Button>
             <Button variant="secondary" onClick={openSubjectsSettings}>
               {t('modules:subjects.manageCta')}

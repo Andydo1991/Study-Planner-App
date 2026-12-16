@@ -118,7 +118,7 @@ export function DataSettingsTab({
           </Button>
           {hasSample ? (
             <Button
-              variant="danger"
+              variant="danger-outline"
               onClick={async () => {
                 const res = await window.studyPlanner.app.removeSampleData();
                 if (res.ok) {
@@ -135,15 +135,16 @@ export function DataSettingsTab({
 
         {paths ? (
           <div className="sp-muted">
-            <strong>{t('settings:data.dataFolder')}:</strong> <code>{paths.userDataPath}</code>
+            <strong>{t('settings:data.dataFolder')}:</strong>{' '}
+            <code className="sp-caption">{paths.userDataPath}</code>
           </div>
         ) : null}
 
         <strong>{t('settings:data.backupsList')}</strong>
-        <div className="sp-stack">
+        <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
           {backups.map((b) => (
-            <div key={b.fileName} className="sp-row" style={{ justifyContent: 'space-between' }}>
-              <span className="sp-muted">
+            <div key={b.fileName} className="sp-list-item">
+              <span className="sp-muted num">
                 {b.fileName} ({Math.round(b.sizeBytes / 1024)} KB)
               </span>
               <Button

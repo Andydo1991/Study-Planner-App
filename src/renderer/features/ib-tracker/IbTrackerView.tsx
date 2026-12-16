@@ -14,7 +14,10 @@ import {
   Button,
   Card,
   EmptyState,
+  Icon,
   Input,
+  ProgressBar,
+  ProgressRing,
   Select,
   SubjectBadge,
   Tabs,
@@ -79,7 +82,8 @@ export function IbTrackerView(): JSX.Element {
     const res = await window.studyPlanner.ib.upsertCoreItem({
       category: effectiveTab as IbCategory,
       title: itemTitle,
-      subjectId: (effectiveTab === 'IA' || effectiveTab === 'EE') && itemSubjectId ? itemSubjectId : null,
+      subjectId:
+        (effectiveTab === 'IA' || effectiveTab === 'EE') && itemSubjectId ? itemSubjectId : null,
       targetDate: itemTargetDate || null,
       status: 'in_progress',
     });
@@ -114,87 +118,121 @@ export function IbTrackerView(): JSX.Element {
   return (
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:ibTracker.title')}</h1>
+        <Tabs
+          activeId={effectiveTab}
+          onChange={(id) => setTab(id as 'IA' | 'EE' | 'TOK' | 'CAS')}
+          items={visibleTabs}
+        />
         {effectiveTab === 'CAS' ? (
           <Button variant="primary" onClick={() => setCasModalOpen(true)}>
-            + {t('modules:ibTracker.cas.logCas')}
+            <Icon name="plus" size={16} />
+            <span>{t('modules:ibTracker.cas.logCas')}</span>
           </Button>
         ) : (
           <Button variant="primary" onClick={() => setItemModalOpen(true)}>
-            + {t('modules:ibTracker.addItem')}
+            <Icon name="plus" size={16} />
+            <span>{t('modules:ibTracker.addItem')}</span>
           </Button>
         )}
       </div>
 
-      <Tabs
-        activeId={effectiveTab}
-        onChange={(id) => setTab(id as 'IA' | 'EE' | 'TOK' | 'CAS')}
-        items={visibleTabs}
-      />
-
       {effectiveTab === 'CAS' && casSummary ? (
         <div className="sp-stack">
-          <div className="sp-grid-2">
-            {(['creativity', 'activity', 'service'] as CasStrand[]).map((strand) => (
-              <Card key={strand} title={t(`modules:ibTracker.cas.${strand}`)}>
-                <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <strong>
-                    {t('modules:ibTracker.cas.strandTarget', {
-                      hours: casSummary.totalsByStrand[strand],
-                      target: targetHours,
-                    })}
-                  </strong>
-                  <Badge tone="accent">
-                    {Math.min(
-                      100,
-                      Math.round((casSummary.totalsByStrand[strand] / targetHours) * 100),
-                    )}
-                    %
-                  </Badge>
-                </div>
-              </Card>
-            ))}
+          <div className="sp-grid-3">
+            {(['creativity', 'activity', 'service'] as CasStrand[]).map((strand) => {
+              const pct = Math.min(
+                100,
+                Math.round((casSummary.totalsByStrand[strand] / targetHours) * 100),
+              );
+              return (
+                <Card key={strand} title={t(`modules:ibTracker.cas.${strand}`)}>
+                  <div className="sp-row">
+                    <ProgressRing percent={pct} size={72} strokeWidth={7}>
+                      <span className="sp-caption num" style={{ fontWeight: 600 }}>
+                        {pct}%
+                      </span>
+                    </ProgressRing>
+                    <div className="sp-stack" style={{ gap: 2 }}>
+                      <strong className="num">
+                        {t('modules:ibTracker.cas.strandTarget', {
+                          hours: casSummary.totalsByStrand[strand],
+                          target: targetHours,
+                        })}
+                      </strong>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
 
           <Card title={t('modules:ibTracker.cas.totalHours', { hours: casSummary.totalHours })}>
             {casSummary.logs.length === 0 ? (
-              <EmptyState title={t('modules:ibTracker.cas.empty')} />
+              <EmptyState icon="ib-tracker" title={t('modules:ibTracker.cas.empty')} />
             ) : (
-              <div className="sp-stack">
-                {casSummary.logs.map((log) => (
-                  <div key={log.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                    <div>
-                      <Badge>{t(`modules:ibTracker.cas.${log.strand}`)}</Badge>{' '}
-                      <strong>{log.title}</strong>{' '}
-                      <span className="sp-muted">
-                        ({log.activityDate} · {log.hours}h)
-                      </span>
-                      {log.reflection ? <div className="sp-muted">{log.reflection}</div> : null}
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={async () => {
-                        await window.studyPlanner.ib.deleteCasLog({ id: log.id });
-                        bumpDataRevision();
-                      }}
-                    >
-                      {t('common:actions.delete')}
-                    </Button>
-                  </div>
-                ))}
-              </div>
+              <table className="sp-table">
+                <thead>
+                  <tr>
+                    <th>{t('common:labels.date')}</th>
+                    <th>{t('common:labels.status')}</th>
+                    <th>{t('common:labels.title')}</th>
+                    <th style={{ textAlign: 'right' }}>{t('modules:ibTracker.cas.hours')}</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {casSummary.logs.map((log) => (
+                    <tr key={log.id}>
+                      <td className="num">{log.activityDate}</td>
+                      <td>
+                        <Badge tone="accent">{t(`modules:ibTracker.cas.${log.strand}`)}</Badge>
+                      </td>
+                      <td>
+                        <strong>{log.title}</strong>
+                        {log.reflection ? <div className="sp-caption">{log.reflection}</div> : null}
+                      </td>
+                      <td className="num" style={{ textAlign: 'right', fontWeight: 600 }}>
+                        {log.hours}h
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <Button
+                          variant="ghost"
+                          iconOnly
+                          aria-label={t('common:actions.delete')}
+                          onClick={async () => {
+                            await window.studyPlanner.ib.deleteCasLog({ id: log.id });
+                            bumpDataRevision();
+                          }}
+                        >
+                          <Icon name="trash" size={16} />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </Card>
         </div>
       ) : coreItems.length === 0 ? (
         <Card>
-          <EmptyState title={t('modules:ibTracker.emptyItems')} />
+          <EmptyState
+            icon="ib-tracker"
+            title={t('modules:ibTracker.emptyItems')}
+            action={
+              <Button variant="primary" onClick={() => setItemModalOpen(true)}>
+                <Icon name="plus" size={16} />
+                <span>{t('modules:ibTracker.addItem')}</span>
+              </Button>
+            }
+          />
         </Card>
       ) : (
         <div className="sp-stack">
           {coreItems.map((item) => {
             const subj = item.subjectId ? subjects.find((s) => s.id === item.subjectId) : undefined;
+            const doneMs = item.milestones.filter((m) => m.isCompleted).length;
+            const msPct = item.milestones.length > 0 ? (doneMs / item.milestones.length) * 100 : 0;
             return (
               <Card
                 key={item.id}
@@ -229,52 +267,67 @@ export function IbTrackerView(): JSX.Element {
                   </div>
                 }
               >
-              <div className="sp-stack">
-                {item.milestones.map((ms) => (
-                  <label key={ms.id} className="sp-row" style={{ cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={ms.isCompleted}
-                      onChange={async () => {
+                <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+                  {item.milestones.length > 0 ? (
+                    <ProgressBar percent={msPct} label={`${doneMs}/${item.milestones.length}`} />
+                  ) : null}
+                  {item.milestones.map((ms) => (
+                    <label key={ms.id} className="sp-list-item" style={{ cursor: 'pointer' }}>
+                      <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                        <input
+                          type="checkbox"
+                          style={{ width: 16, height: 16 }}
+                          checked={ms.isCompleted}
+                          onChange={async () => {
+                            await window.studyPlanner.ib.upsertMilestone({
+                              id: ms.id,
+                              ibCoreItemId: item.id,
+                              title: ms.title,
+                              dueAt: ms.dueAt,
+                              isCompleted: !ms.isCompleted,
+                            });
+                            bumpDataRevision();
+                          }}
+                        />
+                        <span
+                          style={{
+                            textDecoration: ms.isCompleted ? 'line-through' : 'none',
+                            color: ms.isCompleted ? 'var(--text-muted)' : 'var(--text)',
+                          }}
+                        >
+                          {ms.title}
+                        </span>
+                      </span>
+                      {ms.dueAt ? (
+                        <span className="sp-caption num">{ms.dueAt.slice(0, 10)}</span>
+                      ) : null}
+                    </label>
+                  ))}
+                  <div className="sp-row">
+                    <Input
+                      placeholder={t('modules:ibTracker.milestonePlaceholder')}
+                      value={milestoneDrafts[item.id] ?? ''}
+                      onChange={(e) =>
+                        setMilestoneDrafts((p) => ({ ...p, [item.id]: e.target.value }))
+                      }
+                    />
+                    <Button
+                      size="sm"
+                      onClick={async () => {
+                        const text = (milestoneDrafts[item.id] ?? '').trim();
+                        if (!text) return;
                         await window.studyPlanner.ib.upsertMilestone({
-                          id: ms.id,
                           ibCoreItemId: item.id,
-                          title: ms.title,
-                          dueAt: ms.dueAt,
-                          isCompleted: !ms.isCompleted,
+                          title: text,
                         });
+                        setMilestoneDrafts((p) => ({ ...p, [item.id]: '' }));
                         bumpDataRevision();
                       }}
-                    />
-                    <span>{ms.title}</span>
-                    {ms.dueAt ? <span className="sp-muted">({ms.dueAt.slice(0, 10)})</span> : null}
-                  </label>
-                ))}
-                <div className="sp-row">
-                  <Input
-                    placeholder={t('modules:ibTracker.milestonePlaceholder')}
-                    value={milestoneDrafts[item.id] ?? ''}
-                    onChange={(e) =>
-                      setMilestoneDrafts((p) => ({ ...p, [item.id]: e.target.value }))
-                    }
-                  />
-                  <Button
-                    size="sm"
-                    onClick={async () => {
-                      const text = (milestoneDrafts[item.id] ?? '').trim();
-                      if (!text) return;
-                      await window.studyPlanner.ib.upsertMilestone({
-                        ibCoreItemId: item.id,
-                        title: text,
-                      });
-                      setMilestoneDrafts((p) => ({ ...p, [item.id]: '' }));
-                      bumpDataRevision();
-                    }}
-                  >
-                    {t('modules:ibTracker.addMilestone')}
-                  </Button>
+                    >
+                      {t('modules:ibTracker.addMilestone')}
+                    </Button>
+                  </div>
                 </div>
-              </div>
               </Card>
             );
           })}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BackupFileInfo } from '../../../shared/types/dto';
-import { Button, Card } from '../../ui';
+import { Button, Card, ErrorBanner, Icon } from '../../ui';
 
 interface RecoveryScreenProps {
   quarantinedPath: string | null;
@@ -9,7 +9,7 @@ interface RecoveryScreenProps {
 }
 
 export function RecoveryScreen({ quarantinedPath, onRecovered }: RecoveryScreenProps): JSX.Element {
-  const { t } = useTranslation(['modules', 'errors']);
+  const { t } = useTranslation(['modules', 'common']);
   const [backups, setBackups] = useState<BackupFileInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,13 +50,30 @@ export function RecoveryScreen({ quarantinedPath, onRecovered }: RecoveryScreenP
       <div style={{ width: '100%', maxWidth: 600 }}>
         <Card title={t('modules:recovery.title')}>
           <div className="sp-stack">
-            <p>{t('modules:recovery.description')}</p>
+            <div className="sp-row" style={{ color: 'var(--warning)' }}>
+              <Icon name="warning" size={20} />
+              <p style={{ margin: 0, color: 'var(--text)' }}>{t('modules:recovery.description')}</p>
+            </div>
             {quarantinedPath ? (
-              <p className="sp-muted">
+              <code
+                className="sp-caption"
+                style={{
+                  padding: 'var(--space-2) var(--space-3)',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--surface-2)',
+                  overflowWrap: 'anywhere',
+                }}
+              >
                 {t('modules:recovery.quarantinedAt', { path: quarantinedPath })}
-              </p>
+              </code>
             ) : null}
-            {error ? <p className="sp-error-text">{error}</p> : null}
+            {error ? (
+              <ErrorBanner
+                message={error}
+                retryLabel={t('common:actions.reload')}
+                onRetry={() => setError(null)}
+              />
+            ) : null}
 
             <div className="sp-row">
               <Button
@@ -67,7 +84,7 @@ export function RecoveryScreen({ quarantinedPath, onRecovered }: RecoveryScreenP
               >
                 {t('modules:recovery.restoreBackup')}
               </Button>
-              <Button variant="danger" loading={busy} onClick={() => void handleReset()}>
+              <Button variant="danger-outline" loading={busy} onClick={() => void handleReset()}>
                 {t('modules:recovery.startFresh')}
               </Button>
             </div>

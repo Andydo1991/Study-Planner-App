@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SearchResultDto } from '../../../shared/types/dto';
 import type { NavRoute } from '../../app/RouterShell';
-import { Badge, Button, Input, Modal } from '../../ui';
+import { Badge, Button, Icon, Input, Modal } from '../../ui';
 
 interface QuickSearchModalProps {
   open: boolean;
@@ -18,24 +18,37 @@ export function QuickSearchModal({
   const { t } = useTranslation(['modules', 'common']);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultDto[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (!open) {
       setQuery('');
       setResults([]);
+      setActiveIndex(0);
       return;
     }
     const timer = setTimeout(() => {
       if (!query.trim()) {
         setResults([]);
+        setActiveIndex(0);
         return;
       }
       void window.studyPlanner.search.query({ query, limit: 15 }).then((res) => {
-        if (res.ok) setResults(res.data);
+        if (res.ok) {
+          setResults(res.data);
+          setActiveIndex(0);
+        }
       });
     }, 100);
     return () => clearTimeout(timer);
   }, [open, query]);
+
+  const selectResult = (idx: number): void => {
+    const item = results[idx];
+    if (!item) return;
+    onSelectRoute(item.route);
+    onClose();
+  };
 
   return (
     <Modal
@@ -43,37 +56,53 @@ export function QuickSearchModal({
       onClose={onClose}
       title={t('modules:search.title')}
       closeLabel={t('common:actions.close')}
+      size="md"
     >
-      <div className="sp-stack">
-        <Input
-          autoFocus
-          placeholder={t('modules:search.placeholder')}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && results[0]) {
-              onSelectRoute(results[0].route);
-              onClose();
-            }
-          }}
-        />
-        <span className="sp-muted">{t('modules:search.hint')}</span>
+      <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+        <div style={{ position: 'relative' }}>
+          <Input
+            autoFocus
+            placeholder={t('modules:search.placeholder')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown' && results.length > 0) {
+                e.preventDefault();
+                setActiveIndex((i) => (i + 1) % results.length);
+              } else if (e.key === 'ArrowUp' && results.length > 0) {
+                e.preventDefault();
+                setActiveIndex((i) => (i - 1 + results.length) % results.length);
+              } else if (e.key === 'Enter' && results[activeIndex]) {
+                selectResult(activeIndex);
+              }
+            }}
+          />
+        </div>
+        <span className="sp-caption sp-row" style={{ gap: 'var(--space-2)' }}>
+          <Icon name="search" size={14} />
+          {t('modules:search.hint')}
+        </span>
         {query.trim() && results.length === 0 ? (
-          <p className="sp-muted">{t('modules:search.noResults')}</p>
+          <p className="sp-muted" style={{ margin: 0 }}>
+            {t('modules:search.noResults')}
+          </p>
         ) : (
-          <div className="sp-stack">
-            {results.map((r) => (
+          <div className="sp-stack" style={{ gap: 'var(--space-1)' }}>
+            {results.map((r, idx) => (
               <Button
                 key={`${r.type}-${r.id}`}
                 variant="ghost"
-                style={{ justifyContent: 'space-between' }}
-                onClick={() => {
-                  onSelectRoute(r.route);
-                  onClose();
+                style={{
+                  justifyContent: 'space-between',
+                  background: idx === activeIndex ? 'var(--primary-tint)' : undefined,
+                  color: idx === activeIndex ? 'var(--primary-text)' : undefined,
                 }}
+                onClick={() => selectResult(idx)}
               >
                 <span>{r.title}</span>
-                <Badge>{r.subtitle ?? r.type}</Badge>
+                <Badge tone={idx === activeIndex ? 'accent' : 'neutral'}>
+                  {r.subtitle || r.type}
+                </Badge>
               </Button>
             ))}
           </div>

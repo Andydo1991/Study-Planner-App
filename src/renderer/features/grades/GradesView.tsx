@@ -2,7 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AssessmentType, GradesSummaryDto, IbCoreGrade } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, Input, Modal, Select, SubjectBadge } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  Input,
+  Modal,
+  Select,
+  SkeletonList,
+  SubjectBadge,
+} from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
 const CORE_GRADES: IbCoreGrade[] = ['A', 'B', 'C', 'D', 'E'];
@@ -64,18 +75,18 @@ export function GradesView(): JSX.Element {
     bumpDataRevision();
   };
 
-  if (!summary) return <p className="sp-muted">{t('common:labels.loading')}</p>;
+  if (!summary) return <SkeletonList count={4} />;
 
   return (
     <div className="sp-stack">
-      <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:grades.title')}</h1>
+      <div className="sp-row" style={{ justifyContent: 'flex-end' }}>
         <Button
           variant="primary"
           disabled={summary.subjects.length === 0}
           onClick={() => setModalOpen(true)}
         >
-          + {t('modules:grades.addAssessment')}
+          <Icon name="plus" size={16} />
+          <span>{t('modules:grades.addAssessment')}</span>
         </Button>
       </div>
 
@@ -83,26 +94,44 @@ export function GradesView(): JSX.Element {
         <Card>
           <div className="sp-stack">
             <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-              <strong style={{ fontSize: 'var(--text-xl)' }}>
-                {t('modules:grades.predictedTotal', { score: summary.predictedTotal })}
-              </strong>
+              <div className="sp-stack" style={{ gap: 2 }}>
+                <span className="sp-caption">{t('modules:grades.title')}</span>
+                <strong className="num" style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}>
+                  {t('modules:grades.predictedTotal', { score: summary.predictedTotal })}
+                </strong>
+              </div>
               <div className="sp-row">
                 <Badge tone="accent">
-                  {t('modules:grades.subjectPoints', {
-                    points: summary.subjectPointsTotal,
-                    count: summary.enteredSubjectsCount,
-                  })}
+                  <span className="num">
+                    {t('modules:grades.subjectPoints', {
+                      points: summary.subjectPointsTotal,
+                      count: summary.enteredSubjectsCount,
+                    })}
+                  </span>
                 </Badge>
                 <Badge tone="success">
-                  {t('modules:grades.coreBonus', { bonus: summary.coreBonusPoints })}
+                  <span className="num">
+                    {t('modules:grades.coreBonus', { bonus: summary.coreBonusPoints })}
+                  </span>
                 </Badge>
               </div>
             </div>
 
             {summary.countedSubjectsWarning ? (
-              <p className="sp-muted" style={{ margin: 0, color: 'var(--status-warning)' }}>
-                {t('modules:grades.countedWarning', { count: summary.countedSubjectsCount })}
-              </p>
+              <div
+                className="sp-row"
+                style={{
+                  padding: 'var(--space-2) var(--space-3)',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--warning-tint)',
+                  color: 'var(--warning)',
+                }}
+              >
+                <Icon name="warning" size={16} />
+                <span>
+                  {t('modules:grades.countedWarning', { count: summary.countedSubjectsCount })}
+                </span>
+              </div>
             ) : null}
 
             <div className="sp-grid-2">
@@ -125,7 +154,10 @@ export function GradesView(): JSX.Element {
             </div>
 
             {summary.isCoreFailingCondition ? (
-              <p className="sp-error-text">{t('modules:grades.coreFailingWarning')}</p>
+              <p className="sp-error-text" style={{ margin: 0 }}>
+                <Icon name="warning" size={14} />
+                {t('modules:grades.coreFailingWarning')}
+              </p>
             ) : null}
           </div>
         </Card>
@@ -145,14 +177,14 @@ export function GradesView(): JSX.Element {
       {summary.subjects.length === 0 ? (
         <ZeroSubjectsEmptyState />
       ) : (
-        <div className="sp-grid-2">
+        <div className="sp-grid-3">
           {summary.subjects.map(
             ({ subject, entries, averagePercentage, predictedIbGrade, convertedGrade }) => (
               <Card
                 key={subject.id}
                 title={subject.name}
                 actions={
-                  <div className="sp-row">
+                  <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
                     <SubjectBadge
                       name={subject.name}
                       shortName={subject.shortName}
@@ -162,56 +194,65 @@ export function GradesView(): JSX.Element {
                       showLevel
                     />
                     {averagePercentage !== null ? (
-                      <Badge>{t('modules:grades.averagePct', { pct: averagePercentage })}</Badge>
+                      <Badge>
+                        <span className="num">
+                          {t('modules:grades.averagePct', { pct: averagePercentage })}
+                        </span>
+                      </Badge>
                     ) : null}
                     {summary.showIbTotal || summary.gradingScale === 'ib_1_7' ? (
                       <Badge tone="accent">
-                        {t('modules:grades.predictedShort', { grade: predictedIbGrade ?? '—' })}
+                        <span className="num">
+                          {t('modules:grades.predictedShort', { grade: predictedIbGrade ?? '—' })}
+                        </span>
                       </Badge>
                     ) : (
                       <Badge tone="accent">
-                        {convertedGrade !== null
-                          ? `${convertedGrade} / ${summary.customMaxGrade}`
-                          : '—'}
+                        <span className="num">
+                          {convertedGrade !== null
+                            ? `${convertedGrade} / ${summary.customMaxGrade}`
+                            : '—'}
+                        </span>
                       </Badge>
                     )}
                   </div>
                 }
               >
-              <div className="sp-stack">
-                {entries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="sp-row"
-                    style={{ justifyContent: 'space-between' }}
-                  >
-                    <span>
-                      {entry.title}{' '}
-                      <span className="sp-muted">
-                        ({t(`modules:grades.types.${entry.assessmentType}`)})
-                      </span>
-                    </span>
-                    <div className="sp-row">
-                      <strong>
-                        {entry.ibGrade !== null ? `IB ${entry.ibGrade}` : ''}
-                        {entry.score !== null && entry.maxScore !== null
-                          ? ` (${entry.score}/${entry.maxScore})`
-                          : ''}
-                      </strong>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={async () => {
-                          await window.studyPlanner.grades.delete({ id: entry.id });
-                          bumpDataRevision();
-                        }}
-                      >
-                        ×
-                      </Button>
-                    </div>
+                {entries.length === 0 ? (
+                  <EmptyState icon="grades" title={t('modules:grades.empty')} />
+                ) : (
+                  <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+                    {entries.map((entry) => (
+                      <div key={entry.id} className="sp-list-item">
+                        <div className="sp-stack" style={{ gap: 2, minWidth: 0 }}>
+                          <strong>{entry.title}</strong>
+                          <span className="sp-caption">
+                            {t(`modules:grades.types.${entry.assessmentType}`)}
+                          </span>
+                        </div>
+                        <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                          <strong className="num">
+                            {entry.ibGrade !== null ? `IB ${entry.ibGrade}` : ''}
+                            {entry.score !== null && entry.maxScore !== null
+                              ? ` (${entry.score}/${entry.maxScore})`
+                              : ''}
+                          </strong>
+                          <Button
+                            variant="ghost"
+                            iconOnly
+                            aria-label={t('common:actions.delete')}
+                            onClick={async () => {
+                              await window.studyPlanner.grades.delete({ id: entry.id });
+                              bumpDataRevision();
+                            }}
+                          >
+                            <Icon name="close" size={14} />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                )}
               </Card>
             ),
           )}
@@ -223,6 +264,7 @@ export function GradesView(): JSX.Element {
         onClose={() => setModalOpen(false)}
         title={t('modules:grades.addAssessment')}
         closeLabel={t('common:actions.close')}
+        size="md"
         footer={
           <>
             <Button onClick={() => setModalOpen(false)}>{t('common:actions.cancel')}</Button>

@@ -73,6 +73,7 @@ export function TaskFormModal({
       onClose={onClose}
       title={editingTask ? t('modules:homework.editTask') : t('modules:homework.addTask')}
       closeLabel={t('common:actions.close')}
+      size="md"
       footer={
         <>
           <Button onClick={onClose}>{t('common:actions.cancel')}</Button>

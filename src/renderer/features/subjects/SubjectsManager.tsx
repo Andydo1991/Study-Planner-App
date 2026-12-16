@@ -7,7 +7,7 @@ import {
 } from '../../../shared/constants/subjectColors';
 import type { SubjectDto, SubjectLinkedCountsDto } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, SubjectBadge } from '../../ui';
+import { Badge, Button, Card, EmptyState, Icon, SubjectBadge } from '../../ui';
 import {
   DeleteSubjectConfirmModal,
   SubjectFormModal,
@@ -180,7 +180,8 @@ export function SubjectsManager(): JSX.Element {
               {t('modules:subjects.runWizard')}
             </Button>
             <Button variant="primary" size="sm" onClick={openCreate}>
-              + {t('modules:subjects.add')}
+              <Icon name="plus" size={14} />
+              <span>{t('modules:subjects.add')}</span>
             </Button>
           </div>
         }
@@ -247,38 +248,50 @@ export function SubjectsManager(): JSX.Element {
                   <div className="sp-row">
                     <Button
                       variant="ghost"
-                      size="sm"
+                      iconOnly
                       disabled={idx === 0}
                       onClick={() => void handleMove(idx, -1)}
                       aria-label={t('common:actions.moveUp')}
+                      title={t('common:actions.moveUp')}
                     >
-                      ↑
+                      <Icon name="chevron-up" size={16} />
                     </Button>
                     <Button
                       variant="ghost"
-                      size="sm"
+                      iconOnly
                       disabled={idx === activeSubjects.length - 1}
                       onClick={() => void handleMove(idx, 1)}
                       aria-label={t('common:actions.moveDown')}
+                      title={t('common:actions.moveDown')}
                     >
-                      ↓
-                    </Button>
-                    <Button variant="secondary" size="sm" onClick={() => openEdit(s)}>
-                      {t('common:actions.edit')}
+                      <Icon name="chevron-down" size={16} />
                     </Button>
                     <Button
                       variant="ghost"
-                      size="sm"
-                      onClick={() => void handleArchiveToggle(s, true)}
+                      iconOnly
+                      aria-label={t('common:actions.edit')}
+                      title={t('common:actions.edit')}
+                      onClick={() => openEdit(s)}
                     >
-                      {t('modules:subjects.archive')}
+                      <Icon name="edit" size={16} />
                     </Button>
                     <Button
-                      variant="danger"
-                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      aria-label={t('modules:subjects.archive')}
+                      title={t('modules:subjects.archive')}
+                      onClick={() => void handleArchiveToggle(s, true)}
+                    >
+                      <Icon name="archive" size={16} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      iconOnly
+                      aria-label={t('common:actions.delete')}
+                      title={t('common:actions.delete')}
                       onClick={() => void openDeleteModal(s)}
                     >
-                      {t('common:actions.delete')}
+                      <Icon name="trash" size={16} />
                     </Button>
                   </div>
                 </div>
