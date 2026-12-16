@@ -71,6 +71,16 @@ export function App(): JSX.Element {
   }, [loadBootstrap]);
 
   useEffect(() => {
+    const theme = settings?.general?.theme ?? 'system';
+    applyTheme(theme);
+    if (theme !== 'system') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (): void => applyTheme('system');
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, [settings?.general?.theme]);
+
+  useEffect(() => {
     if (!bootstrap) return;
     void window.studyPlanner.subjects.list({ includeArchived: false }).then((subRes) => {
       if (subRes.ok) setSubjects(subRes.data);
@@ -168,16 +178,30 @@ export function App(): JSX.Element {
     );
   }
 
+  const modKey = bootstrap.osPlatform === 'darwin' ? '⌘' : 'Ctrl+';
+
   const navItems: NavItem[] = [
-    { id: 'today', label: t('common:nav.today') },
-    { id: 'timetable', label: t('common:nav.timetable') },
-    { id: 'homework', label: t('common:nav.homework') },
-    { id: 'exams', label: t('common:nav.exams') },
-    { id: 'grades', label: t('common:nav.grades') },
-    { id: 'focus', label: t('common:nav.focus') },
-    { id: 'ib-tracker', label: t('common:nav.ibTracker') },
-    { id: 'settings', label: t('common:nav.settings') },
+    { id: 'today', label: t('common:nav.today'), icon: 'today', shortcut: `${modKey}1` },
+    {
+      id: 'timetable',
+      label: t('common:nav.timetable'),
+      icon: 'timetable',
+      shortcut: `${modKey}2`,
+    },
+    { id: 'homework', label: t('common:nav.homework'), icon: 'homework', shortcut: `${modKey}3` },
+    { id: 'exams', label: t('common:nav.exams'), icon: 'exams', shortcut: `${modKey}4` },
+    { id: 'grades', label: t('common:nav.grades'), icon: 'grades', shortcut: `${modKey}5` },
+    { id: 'focus', label: t('common:nav.focus'), icon: 'focus', shortcut: `${modKey}6` },
+    {
+      id: 'ib-tracker',
+      label: t('common:nav.ibTracker'),
+      icon: 'ib-tracker',
+      shortcut: `${modKey}7`,
+    },
+    { id: 'settings', label: t('common:nav.settings'), icon: 'settings', shortcut: `${modKey},` },
   ];
+
+  const activeNav = navItems.find((item) => item.id === activeRoute);
 
   const renderView = (): JSX.Element => {
     switch (activeRoute) {
@@ -216,11 +240,15 @@ export function App(): JSX.Element {
         navItems={navItems}
         activeRoute={activeRoute}
         onNavigate={setActiveRoute}
+        pageTitle={activeNav?.label ?? t('common:nav.today')}
         formattedDate={formattedTopDate}
         weekBadgeLabel={t('modules:today.weekBadge', { week: bootstrap.weekType })}
         weekType={bootstrap.weekType}
-        searchButtonLabel={t('common:actions.search')}
+        searchPlaceholder={t('common:actions.search').replace(/\s*\([^)]*\)\s*$/, '')}
+        searchShortcut={`${modKey}K`}
+        quickAddLabel={t('common:actions.quickAdd')}
         onOpenSearch={() => setSearchOpen(true)}
+        onOpenQuickAdd={() => setQuickAddOpen(true)}
       >
         {renderView()}
       </RouterShell>

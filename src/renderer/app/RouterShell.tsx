@@ -1,12 +1,14 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AppScreen, WeekType } from '../../shared/types/dto';
-import { Badge, Button } from '../ui';
+import { Badge, Button, Icon, type IconName } from '../ui';
 
 export type NavRoute = AppScreen | 'settings';
 
 export interface NavItem {
   id: NavRoute;
   label: string;
+  icon: IconName;
+  shortcut?: string;
 }
 
 export interface RouterShellProps {
@@ -14,11 +16,15 @@ export interface RouterShellProps {
   navItems: NavItem[];
   activeRoute: NavRoute;
   onNavigate: (route: NavRoute) => void;
+  pageTitle: string;
   formattedDate: string;
   weekBadgeLabel: string;
   weekType: WeekType;
-  searchButtonLabel: string;
+  searchPlaceholder: string;
+  searchShortcut: string;
+  quickAddLabel: string;
   onOpenSearch: () => void;
+  onOpenQuickAdd: () => void;
   children: ReactNode;
 }
 
@@ -27,38 +33,131 @@ export function RouterShell({
   navItems,
   activeRoute,
   onNavigate,
+  pageTitle,
   formattedDate,
   weekBadgeLabel,
-  searchButtonLabel,
+  searchPlaceholder,
+  searchShortcut,
+  quickAddLabel,
   onOpenSearch,
+  onOpenQuickAdd,
   children,
 }: RouterShellProps): JSX.Element {
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('sp-sidebar-collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleCollapsed = (): void => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('sp-sidebar-collapsed', next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const mainNav = navItems.filter((item) => item.id !== 'settings');
+  const settingsNav = navItems.find((item) => item.id === 'settings');
+
+  const renderNavBtn = (item: NavItem): JSX.Element => {
+    const active = activeRoute === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}
+        aria-label={item.label}
+        aria-current={active ? 'page' : undefined}
+        className={`sp-nav-btn ${active ? 'is-active' : ''}`}
+        onClick={() => onNavigate(item.id)}
+      >
+        <Icon name={item.icon} size={20} />
+        {!collapsed ? <span className="sp-nav-label">{item.label}</span> : null}
+        {!collapsed && item.shortcut ? <kbd className="sp-kbd">{item.shortcut}</kbd> : null}
+      </button>
+    );
+  };
+
   return (
-    <div className="sp-shell">
+    <div className={`sp-shell ${collapsed ? 'is-collapsed' : ''}`}>
       <aside className="sp-sidebar" aria-label={appTitle}>
-        <div className="sp-brand">{appTitle}</div>
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`sp-nav-btn ${activeRoute === item.id ? 'is-active' : ''}`}
-            onClick={() => onNavigate(item.id)}
+        <div className="sp-brand-row">
+          {!collapsed ? (
+            <div className="sp-brand">
+              <span
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--primary-tint)',
+                  color: 'var(--primary)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Icon name="brand" size={18} />
+              </span>
+              <span className="sp-nav-label">{appTitle}</span>
+            </div>
+          ) : null}
+          <Button
+            variant="ghost"
+            iconOnly
+            onClick={toggleCollapsed}
+            aria-label={appTitle}
+            aria-expanded={!collapsed}
+            title={appTitle}
           >
-            {item.label}
-          </button>
-        ))}
+            <Icon name="sidebar" size={18} />
+          </Button>
+        </div>
+
+        <nav className="sp-stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
+          {mainNav.map(renderNavBtn)}
+          <div className="sp-sidebar-spacer" />
+          {settingsNav ? renderNavBtn(settingsNav) : null}
+        </nav>
       </aside>
+
       <div className="sp-main-col">
         <header className="sp-topbar">
-          <div className="sp-row">
-            <strong>{formattedDate}</strong>
+          <h1 className="sp-page-title">{pageTitle}</h1>
+          <div className="sp-row" style={{ gap: 'var(--space-3)' }}>
+            <span className="sp-caption num">{formattedDate}</span>
             <Badge tone="accent">{weekBadgeLabel}</Badge>
+            <button
+              type="button"
+              className="sp-search-trigger"
+              onClick={onOpenSearch}
+              aria-label={searchPlaceholder}
+            >
+              <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <Icon name="search" size={16} />
+                <span className="sp-muted" style={{ fontSize: 'var(--text-sm)' }}>
+                  {searchPlaceholder}
+                </span>
+              </span>
+              <kbd className="sp-kbd">{searchShortcut}</kbd>
+            </button>
+            <Button variant="primary" onClick={onOpenQuickAdd}>
+              <Icon name="plus" size={16} />
+              <span>{quickAddLabel}</span>
+            </Button>
           </div>
-          <Button variant="secondary" size="sm" onClick={onOpenSearch}>
-            {searchButtonLabel}
-          </Button>
         </header>
-        <main className="sp-content">{children}</main>
+
+        <main className="sp-content">
+          <div className="sp-page-container">{children}</div>
+        </main>
       </div>
     </div>
   );
