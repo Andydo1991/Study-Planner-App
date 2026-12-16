@@ -640,7 +640,8 @@ input[type='checkbox'] {
 .sp-muted { color: var(--text-muted); font-size: var(--text-sm); }
 .sp-caption { color: var(--text-muted); font-size: var(--text-xs); }
 .sp-error-text { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); font-size: var(--text-xs); }
-.sp-centered-page { height: 100%; overflow-y: auto; display: flex; align-items: center; justify-content: center; padding: var(--space-6); }
+.sp-centered-page { height: 100vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: var(--space-6); }
+.sp-centered-page > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

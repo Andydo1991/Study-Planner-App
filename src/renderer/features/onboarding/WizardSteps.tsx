@@ -26,6 +26,7 @@ export function WizardIbPresetStep({ drafts, onChange }: IbPresetStepProps): JSX
       <p className="sp-muted" style={{ margin: 0 }}>
         {t('modules:wizard.ibPresetHint')}
       </p>
+      <div className="sp-stack" style={{ gap: 'var(--space-2)', maxHeight: '56vh', overflowY: 'auto', paddingRight: 4 }}>
       {IB_GROUP_PRESETS.map((preset, idx) => {
         const draft = drafts[idx];
         if (!draft) return null;
@@ -96,6 +97,7 @@ export function WizardIbPresetStep({ drafts, onChange }: IbPresetStepProps): JSX
           </div>
         );
       })}
+      </div>
     </div>
   );
 }
@@ -324,7 +326,8 @@ export function WizardReviewStep({ drafts, onChange }: ReviewStepProps): JSX.Ele
           {t('modules:wizard.reviewEmpty')}
         </p>
       ) : (
-        drafts.map((d, idx) => (
+        <div className="sp-stack" style={{ gap: 'var(--space-2)', maxHeight: '50vh', overflowY: 'auto', paddingRight: 4 }}>
+        {drafts.map((d, idx) => (
           <div
             key={d.tempId}
             className="sp-card sp-stack"
@@ -398,7 +401,8 @@ export function WizardReviewStep({ drafts, onChange }: ReviewStepProps): JSX.Ele
               }
             />
           </div>
-        ))
+        ))}
+        </div>
       )}
     </div>
   );
