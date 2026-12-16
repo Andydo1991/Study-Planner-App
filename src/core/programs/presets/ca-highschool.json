@@ -1,0 +1,63 @@
+{
+  "id": "ca-highschool",
+  "kind": "national",
+  "region": "ca",
+  "order": 25,
+  "nameKey": "modules:programs.presets.caHighschool.name",
+  "shortName": "CA Senior",
+  "descriptionKey": "modules:programs.presets.caHighschool.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "Canadian High School percentage grading (0–100%, 50 pass). Term weights and provincial diploma exam weights vary by province.",
+  "stages": [
+    { "id": "grade-11", "labelKey": "modules:programs.stages.grade11" },
+    { "id": "grade-12", "labelKey": "modules:programs.stages.grade12" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.course",
+    "assessmentKey": "modules:programs.termsUi.assignment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.semester"
+  },
+  "gradeScales": [
+    {
+      "id": "pct-100",
+      "nameKey": "modules:programs.scales.pct100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 50,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "A", "minPercent": 80, "minScore": 80, "points": 80, "colorRole": "success", "passed": true },
+        { "label": "B", "minPercent": 70, "minScore": 70, "points": 70, "colorRole": "info", "passed": true },
+        { "label": "C", "minPercent": 60, "minScore": 60, "points": 60, "colorRole": "warning", "passed": true },
+        { "label": "D", "minPercent": 50, "minScore": 50, "points": 50, "colorRole": "warning", "passed": true },
+        { "label": "F", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "pct-100",
+  "assessmentCategories": [
+    { "id": "coursework", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 0.7 },
+    { "id": "final", "nameKey": "modules:programs.categories.genericFinal", "defaultWeight": 0.3 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "sem1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "sem2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "ca-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } },
+    { "id": "ca-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": []
+}

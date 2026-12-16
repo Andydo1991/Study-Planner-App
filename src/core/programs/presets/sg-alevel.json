@@ -1,0 +1,17 @@
+{
+  "id": "sg-alevel",
+  "extends": "uk-alevel",
+  "kind": "national",
+  "region": "sg",
+  "order": 22,
+  "nameKey": "modules:programs.presets.sgAlevel.name",
+  "shortName": "SG A-Level",
+  "descriptionKey": "modules:programs.presets.sgAlevel.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "Singapore-Cambridge GCE A-Level (A–E/S/U). University admission UAS (70-pt / 90-pt) rules are not modeled directly; preset uses A–E scale and custom point estimator.",
+  "stages": [
+    { "id": "jc1", "labelKey": "modules:programs.stages.year12" },
+    { "id": "jc2", "labelKey": "modules:programs.stages.year13" }
+  ]
+}

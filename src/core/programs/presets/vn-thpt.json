@@ -1,0 +1,87 @@
+{
+  "id": "vn-thpt",
+  "kind": "national",
+  "region": "vn",
+  "order": 1,
+  "nameKey": "modules:programs.presets.vnThpt.name",
+  "shortName": "VN THPT",
+  "descriptionKey": "modules:programs.presets.vnThpt.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Based on Vietnam MOET Circular 22/2021/TT-BGDĐT (10-point scale, weights 1/2/3 for regular/midterm/final, year average = (HK1 + 2×HK2)/3 rounded to 1 decimal). Overall classification (Tốt/Khá/Đạt) is an estimate only; official classification also checks per-subject minimum floors.",
+  "stages": [
+    { "id": "grade-10", "labelKey": "modules:programs.stages.grade10" },
+    { "id": "grade-11", "labelKey": "modules:programs.stages.grade11" },
+    { "id": "grade-12", "labelKey": "modules:programs.stages.grade12" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.vnSubject",
+    "assessmentKey": "modules:programs.termsUi.vnAssessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.vnThpt",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.vnTerm"
+  },
+  "gradeScales": [
+    {
+      "id": "vn-10",
+      "nameKey": "modules:programs.scales.vn10",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 10,
+      "step": 0.25,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 5.0,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "Tốt", "labelKey": "modules:programs.bands.vnTot", "minPercent": 80, "minScore": 8.0, "points": 8.0, "colorRole": "success", "passed": true },
+        { "label": "Khá", "labelKey": "modules:programs.bands.vnKha", "minPercent": 65, "minScore": 6.5, "points": 6.5, "colorRole": "info", "passed": true },
+        { "label": "Đạt", "labelKey": "modules:programs.bands.vnDat", "minPercent": 50, "minScore": 5.0, "points": 5.0, "colorRole": "warning", "passed": true },
+        { "label": "Chưa đạt", "labelKey": "modules:programs.bands.vnChuaDat", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "vn-10",
+  "assessmentCategories": [
+    { "id": "regular", "nameKey": "modules:programs.categories.vnRegular", "defaultWeight": 1, "maxPerTerm": null },
+    { "id": "midterm", "nameKey": "modules:programs.categories.vnMidterm", "defaultWeight": 2, "maxPerTerm": 1 },
+    { "id": "final", "nameKey": "modules:programs.categories.vnFinal", "defaultWeight": 3, "maxPerTerm": 1 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "hk1", "labelKey": "modules:programs.termNames.hk1", "weight": 1 },
+      { "id": "hk2", "labelKey": "modules:programs.termNames.hk2", "weight": 2 }
+    ],
+    "yearRollup": "weighted_terms"
+  },
+  "calculators": [
+    { "id": "vn-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } },
+    { "id": "vn-combo", "type": "subject_total_estimator", "enabledByDefault": true, "params": { "defaultSubjectCount": 3, "defaultSubjectMax": 10, "combinationSize": 3 } },
+    { "id": "vn-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "thpt-national-exam",
+      "labelKey": "modules:programs.trackers.vnThptExam.label",
+      "descriptionKey": "modules:programs.trackers.vnThptExam.desc",
+      "defaultMilestones": ["Đăng ký dự thi", "Ôn tập đề minh họa", "Thi thử lần 1", "Thi chính thức"]
+    },
+    {
+      "id": "university-combination",
+      "labelKey": "modules:programs.trackers.vnCombo.label",
+      "descriptionKey": "modules:programs.trackers.vnCombo.desc",
+      "defaultMilestones": ["Chốt tổ hợp 3 môn (vd: A00 / D01)", "Đặt mục tiêu điểm chuẩn", "Luyện đề tổng hợp"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.vnCore",
+      "items": ["Toán học", "Ngữ văn", "Tiếng Anh", "Lịch sử", "Giáo dục thể chất", "GDQP & AN"]
+    },
+    {
+      "groupKey": "modules:programs.suggestions.vnElectives",
+      "items": ["Vật lý", "Hóa học", "Sinh học", "Địa lý", "GDKT & Pháp luật", "Tin học", "Công nghệ"]
+    }
+  ]
+}

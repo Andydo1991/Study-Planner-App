@@ -1,0 +1,107 @@
+{
+  "id": "cn-gaokao",
+  "kind": "national",
+  "region": "cn",
+  "order": 2,
+  "nameKey": "modules:programs.presets.cnGaokao.name",
+  "shortName": "CN 高中",
+  "descriptionKey": "modules:programs.presets.cnGaokao.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "Mainland China high school 100-point scale (60 pass) with editable daily/midterm/final weights and an optional 750-point Gaokao total estimator (3×150 + 3×100). Grading weights and Gaokao 3+1+2 / 3+3 subject max points vary by province and school.",
+  "stages": [
+    { "id": "gaoyi", "labelKey": "modules:programs.stages.gaoyi" },
+    { "id": "gaoer", "labelKey": "modules:programs.stages.gaoer" },
+    { "id": "gaosan", "labelKey": "modules:programs.stages.gaosan" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.cnSubject",
+    "assessmentKey": "modules:programs.termsUi.cnAssessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.cnGaokao",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.cnTerm"
+  },
+  "gradeScales": [
+    {
+      "id": "cn-100",
+      "nameKey": "modules:programs.scales.cn100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 60,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "优秀", "minPercent": 90, "minScore": 90, "points": 4.0, "colorRole": "success", "passed": true },
+        { "label": "良好", "minPercent": 80, "minScore": 80, "points": 3.3, "colorRole": "info", "passed": true },
+        { "label": "中等", "minPercent": 70, "minScore": 70, "points": 2.7, "colorRole": "info", "passed": true },
+        { "label": "及格", "minPercent": 60, "minScore": 60, "points": 2.0, "colorRole": "warning", "passed": true },
+        { "label": "不及格", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    },
+    {
+      "id": "cn-150",
+      "nameKey": "modules:programs.scales.cn150",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 150,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 90,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "优秀", "minPercent": 85, "minScore": 127.5, "points": 127.5, "colorRole": "success", "passed": true },
+        { "label": "良好", "minPercent": 75, "minScore": 112.5, "points": 112.5, "colorRole": "info", "passed": true },
+        { "label": "及格", "minPercent": 60, "minScore": 90, "points": 90, "colorRole": "warning", "passed": true },
+        { "label": "不及格", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "cn-100",
+  "assessmentCategories": [
+    { "id": "daily", "nameKey": "modules:programs.categories.cnDaily", "defaultWeight": 0.2, "maxPerTerm": null },
+    { "id": "midterm", "nameKey": "modules:programs.categories.cnMidterm", "defaultWeight": 0.3, "maxPerTerm": 1 },
+    { "id": "final", "nameKey": "modules:programs.categories.cnFinal", "defaultWeight": 0.5, "maxPerTerm": 1 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "sem1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "sem2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "cn-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } },
+    { "id": "cn-gaokao", "type": "subject_total_estimator", "enabledByDefault": true, "params": { "defaultSubjectCount": 6, "defaultSubjectMax": 100 } },
+    { "id": "cn-gpa", "type": "gpa_points", "enabledByDefault": false, "params": { "maxGpa": 4.0 } },
+    { "id": "cn-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "gaokao-mocks",
+      "labelKey": "modules:programs.trackers.cnGaokaoMocks.label",
+      "descriptionKey": "modules:programs.trackers.cnGaokaoMocks.desc",
+      "defaultMilestones": ["一模", "二模", "三模", "高考"]
+    },
+    {
+      "id": "xuekao",
+      "labelKey": "modules:programs.trackers.cnXuekao.label",
+      "descriptionKey": "modules:programs.trackers.cnXuekao.desc",
+      "defaultMilestones": ["学业水平考报名", "考前冲刺"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.cnCore",
+      "items": ["语文", "数学", "英语"]
+    },
+    {
+      "groupKey": "modules:programs.suggestions.cnElectives",
+      "items": ["物理", "化学", "生物", "历史", "政治", "地理", "信息技术"]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "custom",
+  "kind": "generic",
+  "region": "custom",
+  "order": 12,
+  "nameKey": "modules:programs.presets.custom.name",
+  "shortName": "Custom",
+  "descriptionKey": "modules:programs.presets.custom.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Flexible generic program with selectable scales (0–100%, 4.0 GPA, 10-point, 20-point, Letter A–F, 5-point). Duplicate into your own custom program to edit bands, weights, terms, and calculators.",
+  "stages": [
+    { "id": "stage-1", "labelKey": "modules:programs.stages.year1" },
+    { "id": "stage-2", "labelKey": "modules:programs.stages.year2" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "pct-100",
+      "nameKey": "modules:programs.scales.pct100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 50,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "A", "minPercent": 90, "minScore": 90, "points": 90, "colorRole": "success", "passed": true },
+        { "label": "B", "minPercent": 80, "minScore": 80, "points": 80, "colorRole": "info", "passed": true },
+        { "label": "C", "minPercent": 65, "minScore": 65, "points": 65, "colorRole": "warning", "passed": true },
+        { "label": "D", "minPercent": 50, "minScore": 50, "points": 50, "colorRole": "warning", "passed": true },
+        { "label": "F", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    },
+    {
+      "id": "gen-10",
+      "nameKey": "modules:programs.scales.scale10",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 5,
+      "higherIsBetter": true,
+      "bands": []
+    },
+    {
+      "id": "gen-20",
+      "nameKey": "modules:programs.scales.scale20",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 20,
+      "step": 0.25,
+      "decimals": 2,
+      "rounding": "half_up",
+      "passMark": 10,
+      "higherIsBetter": true,
+      "bands": []
+    },
+    {
+      "id": "gen-5",
+      "nameKey": "modules:programs.scales.scale5",
+      "type": "numeric_range",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "nearest",
+      "passMark": 3,
+      "higherIsBetter": true,
+      "bands": []
+    },
+    {
+      "id": "gen-gpa4",
+      "nameKey": "modules:programs.scales.usLetter4",
+      "type": "letter_bands",
+      "min": 0,
+      "max": 100,
+      "step": 0.1,
+      "decimals": 2,
+      "rounding": "half_up",
+      "passMark": 60,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "A", "minPercent": 90, "points": 4.0, "colorRole": "success", "passed": true },
+        { "label": "B", "minPercent": 80, "points": 3.0, "colorRole": "info", "passed": true },
+        { "label": "C", "minPercent": 70, "points": 2.0, "colorRole": "warning", "passed": true },
+        { "label": "D", "minPercent": 60, "points": 1.0, "colorRole": "warning", "passed": true },
+        { "label": "F", "minPercent": 0, "points": 0.0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "pct-100",
+  "assessmentCategories": [
+    { "id": "coursework", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 1 },
+    { "id": "midterm", "nameKey": "modules:programs.categories.genericMidterm", "defaultWeight": 2 },
+    { "id": "final", "nameKey": "modules:programs.categories.genericFinal", "defaultWeight": 3 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "sem1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "sem2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "custom-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up" } },
+    { "id": "custom-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": []
+}

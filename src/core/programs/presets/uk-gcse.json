@@ -1,0 +1,92 @@
+{
+  "id": "uk-gcse",
+  "kind": "national",
+  "region": "uk",
+  "order": 4,
+  "nameKey": "modules:programs.presets.ukGcse.name",
+  "shortName": "UK GCSE",
+  "descriptionKey": "modules:programs.presets.ukGcse.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Ofqual GCSE 9–1 grading scale (9 highest, 4 standard pass, 5 strong pass, U ungraded). Exact percentage grade boundaries vary by exam board and series; default bands are editable approximations.",
+  "stages": [
+    { "id": "year-10", "labelKey": "modules:programs.stages.year10" },
+    { "id": "year-11", "labelKey": "modules:programs.stages.year11" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.ukCoursework",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "gcse-9-1",
+      "nameKey": "modules:programs.scales.gcse91",
+      "type": "ordinal",
+      "min": 0,
+      "max": 9,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "nearest",
+      "passMark": 4,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "9", "minPercent": 90, "minScore": 9, "points": 9, "colorRole": "success", "passed": true },
+        { "label": "8", "minPercent": 80, "minScore": 8, "points": 8, "colorRole": "success", "passed": true },
+        { "label": "7", "minPercent": 70, "minScore": 7, "points": 7, "colorRole": "success", "passed": true },
+        { "label": "6", "minPercent": 60, "minScore": 6, "points": 6, "colorRole": "info", "passed": true },
+        { "label": "5", "minPercent": 50, "minScore": 5, "points": 5, "colorRole": "info", "passed": true },
+        { "label": "4", "minPercent": 40, "minScore": 4, "points": 4, "colorRole": "warning", "passed": true },
+        { "label": "3", "minPercent": 30, "minScore": 3, "points": 3, "colorRole": "danger", "passed": false },
+        { "label": "2", "minPercent": 20, "minScore": 2, "points": 2, "colorRole": "danger", "passed": false },
+        { "label": "1", "minPercent": 10, "minScore": 1, "points": 1, "colorRole": "danger", "passed": false },
+        { "label": "U", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "gcse-9-1",
+  "assessmentCategories": [
+    { "id": "nea", "nameKey": "modules:programs.categories.ukNea", "defaultWeight": 1 },
+    { "id": "mock", "nameKey": "modules:grades.types.mock", "defaultWeight": 1 },
+    { "id": "exam", "nameKey": "modules:programs.categories.ukExam", "defaultWeight": 1 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "autumn", "labelKey": "modules:programs.termNames.autumn", "weight": 1 },
+      { "id": "spring", "labelKey": "modules:programs.termNames.spring", "weight": 1 },
+      { "id": "summer", "labelKey": "modules:programs.termNames.summer", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "gcse-pts", "type": "ordinal_points_total", "enabledByDefault": true, "params": { "bestN": 8 } },
+    { "id": "gcse-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "nea-coursework",
+      "labelKey": "modules:programs.trackers.ukNea.label",
+      "descriptionKey": "modules:programs.trackers.ukNea.desc",
+      "defaultMilestones": ["Briefing", "Draft 1", "Moderation / Submit"]
+    },
+    {
+      "id": "mock-series",
+      "labelKey": "modules:programs.trackers.ukMocks.label",
+      "descriptionKey": "modules:programs.trackers.ukMocks.desc",
+      "defaultMilestones": ["Past paper set", "Mock exam week", "Feedback review"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.ukCore",
+      "items": ["English Language", "English Literature", "Mathematics", "Combined Science", "Biology", "Chemistry", "Physics"]
+    },
+    {
+      "groupKey": "modules:programs.suggestions.ukOptions",
+      "items": ["History", "Geography", "Computer Science", "French", "Spanish", "Art & Design", "Economics"]
+    }
+  ]
+}

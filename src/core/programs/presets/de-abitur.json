@@ -1,0 +1,63 @@
+{
+  "id": "de-abitur",
+  "kind": "national",
+  "region": "de",
+  "order": 21,
+  "nameKey": "modules:programs.presets.deAbitur.name",
+  "shortName": "DE Abitur",
+  "descriptionKey": "modules:programs.presets.deAbitur.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "German Oberstufe / Abitur 0–15 points scale (plus 1.0–6.0 grade reference). Bundesland rules for Leistungskurs weighting and block totals vary; default uses simple average.",
+  "stages": [
+    { "id": "q1", "labelKey": "modules:programs.stages.grade11" },
+    { "id": "q2", "labelKey": "modules:programs.stages.grade12" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.semester"
+  },
+  "gradeScales": [
+    {
+      "id": "de-15pts",
+      "nameKey": "modules:programs.scales.de15",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 5,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "1 (15–13)", "minPercent": 85, "minScore": 13, "points": 14, "colorRole": "success", "passed": true },
+        { "label": "2 (12–10)", "minPercent": 67, "minScore": 10, "points": 11, "colorRole": "success", "passed": true },
+        { "label": "3 (9–7)", "minPercent": 50, "minScore": 7, "points": 8, "colorRole": "info", "passed": true },
+        { "label": "4 (6–5)", "minPercent": 33, "minScore": 5, "points": 5, "colorRole": "warning", "passed": true },
+        { "label": "5/6 (<5)", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "de-15pts",
+  "assessmentCategories": [
+    { "id": "laufend", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 1 },
+    { "id": "klausur", "nameKey": "modules:programs.categories.genericFinal", "defaultWeight": 1 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "hj1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "hj2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "de-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up" } },
+    { "id": "de-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": []
+}

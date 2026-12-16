@@ -1,0 +1,94 @@
+{
+  "id": "uk-alevel",
+  "kind": "national",
+  "region": "uk",
+  "order": 5,
+  "nameKey": "modules:programs.presets.ukAlevel.name",
+  "shortName": "A-Level",
+  "descriptionKey": "modules:programs.presets.ukAlevel.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "UK A-Level grading A*–E & U with official UCAS Tariff points (A*=56, A=48, B=40, C=32, D=24, E=16). Percentage thresholds vary by exam board and paper series; default bands are editable estimates.",
+  "stages": [
+    { "id": "year-12", "labelKey": "modules:programs.stages.year12" },
+    { "id": "year-13", "labelKey": "modules:programs.stages.year13" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.ukCoursework",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "alevel-a-e",
+      "nameKey": "modules:programs.scales.alevelAE",
+      "type": "letter_bands",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "half_up",
+      "passMark": 40,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "A*", "minPercent": 90, "points": 56, "colorRole": "success", "passed": true },
+        { "label": "A", "minPercent": 80, "points": 48, "colorRole": "success", "passed": true },
+        { "label": "B", "minPercent": 70, "points": 40, "colorRole": "info", "passed": true },
+        { "label": "C", "minPercent": 60, "points": 32, "colorRole": "info", "passed": true },
+        { "label": "D", "minPercent": 50, "points": 24, "colorRole": "warning", "passed": true },
+        { "label": "E", "minPercent": 40, "minScore": 40, "points": 16, "colorRole": "warning", "passed": true },
+        { "label": "U", "minPercent": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "alevel-a-e",
+  "assessmentCategories": [
+    { "id": "nea", "nameKey": "modules:programs.categories.ukNea", "defaultWeight": 1 },
+    { "id": "mock", "nameKey": "modules:grades.types.mock", "defaultWeight": 1 },
+    { "id": "exam", "nameKey": "modules:programs.categories.ukExam", "defaultWeight": 1 },
+    { "id": "predicted", "nameKey": "modules:grades.types.predicted", "defaultWeight": 1 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "autumn", "labelKey": "modules:programs.termNames.autumn", "weight": 1 },
+      { "id": "spring", "labelKey": "modules:programs.termNames.spring", "weight": 1 },
+      { "id": "summer", "labelKey": "modules:programs.termNames.summer", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    {
+      "id": "ucas-tariff",
+      "type": "ordinal_points_total",
+      "enabledByDefault": true,
+      "params": {
+        "bestN": 3,
+        "pointTable": { "A*": 56, "A": 48, "B": 40, "C": 32, "D": 24, "E": 16, "U": 0 }
+      }
+    },
+    { "id": "alevel-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "nea-coursework",
+      "labelKey": "modules:programs.trackers.ukNea.label",
+      "descriptionKey": "modules:programs.trackers.ukNea.desc",
+      "defaultMilestones": ["Topic proposal", "First draft", "Final NEA submission"]
+    },
+    {
+      "id": "mock-series",
+      "labelKey": "modules:programs.trackers.ukMocks.label",
+      "descriptionKey": "modules:programs.trackers.ukMocks.desc",
+      "defaultMilestones": ["UCAS predicted exams", "Spring mocks", "Final A-Level papers"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.alevelPopular",
+      "items": ["Mathematics", "Further Mathematics", "Physics", "Chemistry", "Biology", "Economics", "History", "Psychology", "Computer Science", "English Literature"]
+    }
+  ]
+}

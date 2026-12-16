@@ -1,0 +1,65 @@
+{
+  "id": "fr-bac",
+  "kind": "national",
+  "region": "fr",
+  "order": 20,
+  "nameKey": "modules:programs.presets.frBac.name",
+  "shortName": "FR Bac",
+  "descriptionKey": "modules:programs.presets.frBac.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "French Baccalauréat 0–20 scale (10 pass; Mention Assez Bien >=12, Bien >=14, Très Bien >=16). Subject coefficients vary by stream/spécialités and should be customized.",
+  "stages": [
+    { "id": "premiere", "labelKey": "modules:programs.stages.grade11" },
+    { "id": "terminale", "labelKey": "modules:programs.stages.grade12" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "fr-20",
+      "nameKey": "modules:programs.scales.scale20",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "decimals": 2,
+      "rounding": "half_up",
+      "passMark": 10,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "Très Bien", "minPercent": 80, "minScore": 16, "points": 16, "colorRole": "success", "passed": true },
+        { "label": "Bien", "minPercent": 70, "minScore": 14, "points": 14, "colorRole": "success", "passed": true },
+        { "label": "Assez Bien", "minPercent": 60, "minScore": 12, "points": 12, "colorRole": "info", "passed": true },
+        { "label": "Admis", "minPercent": 50, "minScore": 10, "points": 10, "colorRole": "warning", "passed": true },
+        { "label": "Insuffisant", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "fr-20",
+  "assessmentCategories": [
+    { "id": "controle", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 1 },
+    { "id": "devoir", "nameKey": "modules:programs.categories.genericMidterm", "defaultWeight": 2 },
+    { "id": "bac", "nameKey": "modules:programs.categories.genericFinal", "defaultWeight": 3 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "t1", "labelKey": "modules:programs.termNames.term1", "weight": 1 },
+      { "id": "t2", "labelKey": "modules:programs.termNames.term2", "weight": 1 },
+      { "id": "t3", "labelKey": "modules:programs.termNames.term3", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "fr-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 2, "rounding": "half_up", "showClassification": true } },
+    { "id": "fr-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": []
+}

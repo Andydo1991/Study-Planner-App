@@ -1,0 +1,73 @@
+{
+  "id": "ib-dp",
+  "kind": "international",
+  "region": "intl",
+  "order": 3,
+  "nameKey": "modules:programs.presets.ibDp.name",
+  "shortName": "IB DP",
+  "descriptionKey": "modules:programs.presets.ibDp.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "IB Diploma Programme: 6 subjects graded 1–7 (max 42) + EE/TOK bonus matrix (0–3 points) for a total out of 45, plus IA, EE, TOK, and CAS tracking.",
+  "stages": [
+    { "id": "dp1", "labelKey": "modules:programs.stages.dp1" },
+    { "id": "dp2", "labelKey": "modules:programs.stages.dp2" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "common:nav.ibTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "ib-1-7",
+      "nameKey": "modules:programs.scales.ib17",
+      "type": "ordinal",
+      "min": 1,
+      "max": 7,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "nearest",
+      "passMark": 4,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "7", "minPercent": 80, "minScore": 7, "points": 7, "colorRole": "success", "passed": true },
+        { "label": "6", "minPercent": 70, "minScore": 6, "points": 6, "colorRole": "success", "passed": true },
+        { "label": "5", "minPercent": 60, "minScore": 5, "points": 5, "colorRole": "info", "passed": true },
+        { "label": "4", "minPercent": 50, "minScore": 4, "points": 4, "colorRole": "warning", "passed": true },
+        { "label": "3", "minPercent": 40, "minScore": 3, "points": 3, "colorRole": "danger", "passed": false },
+        { "label": "2", "minPercent": 30, "minScore": 2, "points": 2, "colorRole": "danger", "passed": false },
+        { "label": "1", "minPercent": 0, "minScore": 1, "points": 1, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "ib-1-7",
+  "assessmentCategories": [
+    { "id": "ia", "nameKey": "modules:grades.types.ia", "defaultWeight": 1 },
+    { "id": "test", "nameKey": "modules:grades.types.test", "defaultWeight": 1 },
+    { "id": "mock", "nameKey": "modules:grades.types.mock", "defaultWeight": 1 },
+    { "id": "predicted", "nameKey": "modules:grades.types.predicted", "defaultWeight": 1 },
+    { "id": "other", "nameKey": "modules:grades.types.other", "defaultWeight": 1 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "sem1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "sem2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "ib-45", "type": "ordinal_points_total", "enabledByDefault": true, "params": { "maxTotal": 45, "bestN": null, "includeEeTokBonus": true, "expectedCount": 6 } },
+    { "id": "ib-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    { "id": "ia", "labelKey": "modules:ibTracker.tabs.ia", "descriptionKey": "modules:programs.trackers.ibIa.desc", "defaultMilestones": ["Research question", "First draft", "Final submission"] },
+    { "id": "ee", "labelKey": "modules:ibTracker.tabs.ee", "descriptionKey": "modules:programs.trackers.ibEe.desc", "defaultMilestones": ["Proposal", "Interim reflection", "Viva voce"] },
+    { "id": "tok", "labelKey": "modules:ibTracker.tabs.tok", "descriptionKey": "modules:programs.trackers.ibTok.desc", "defaultMilestones": ["Exhibition", "Essay outline", "Final essay"] },
+    { "id": "cas", "labelKey": "modules:ibTracker.tabs.cas", "descriptionKey": "modules:programs.trackers.ibCas.desc", "defaultMilestones": ["Interview 1", "CAS Project", "Final interview"] }
+  ],
+  "subjectSuggestions": []
+}

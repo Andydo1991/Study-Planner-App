@@ -1,0 +1,17 @@
+{
+  "id": "edexcel-ial",
+  "extends": "uk-alevel",
+  "kind": "exam-board",
+  "region": "intl",
+  "order": 9,
+  "nameKey": "modules:programs.presets.edexcelIal.name",
+  "shortName": "Edexcel IAL",
+  "descriptionKey": "modules:programs.presets.edexcelIal.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Pearson Edexcel International A Level (modular AS/A2 units, A*–E grading). Optional UCAS Tariff estimator uses standard A-Level points.",
+  "stages": [
+    { "id": "as-level", "labelKey": "modules:programs.stages.asLevel" },
+    { "id": "a2-level", "labelKey": "modules:programs.stages.a2Level" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "uk-aqa-ocr",
+  "extends": "uk-alevel",
+  "kind": "exam-board",
+  "region": "uk",
+  "order": 10,
+  "nameKey": "modules:programs.presets.ukAqaOcr.name",
+  "shortName": "AQA / OCR",
+  "descriptionKey": "modules:programs.presets.ukAqaOcr.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "UK AQA / OCR A-Level exam board preset inheriting Ofqual A*–E grading and UCAS Tariff points. Adjust NEA/paper weightings per specification."
+}

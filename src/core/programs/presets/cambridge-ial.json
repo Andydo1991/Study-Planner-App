@@ -1,0 +1,17 @@
+{
+  "id": "cambridge-ial",
+  "extends": "uk-alevel",
+  "kind": "exam-board",
+  "region": "intl",
+  "order": 7,
+  "nameKey": "modules:programs.presets.cambridgeIal.name",
+  "shortName": "CAIE IAL",
+  "descriptionKey": "modules:programs.presets.cambridgeIal.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Cambridge International AS & A Level (AS & A2 stages, A*–E / a–e grading). UCAS Tariff points table is included as an optional estimator; international PUM thresholds vary by syllabus.",
+  "stages": [
+    { "id": "as-level", "labelKey": "modules:programs.stages.asLevel" },
+    { "id": "a2-level", "labelKey": "modules:programs.stages.a2Level" }
+  ]
+}

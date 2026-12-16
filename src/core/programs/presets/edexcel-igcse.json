@@ -1,0 +1,13 @@
+{
+  "id": "edexcel-igcse",
+  "extends": "uk-gcse",
+  "kind": "exam-board",
+  "region": "intl",
+  "order": 8,
+  "nameKey": "modules:programs.presets.edexcelIgcse.name",
+  "shortName": "Edexcel IGCSE",
+  "descriptionKey": "modules:programs.presets.edexcelIgcse.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Pearson Edexcel International GCSE uses the 9–1 grading scale (U ungraded). Subject raw mark boundaries vary per paper series."
+}

@@ -1,0 +1,105 @@
+{
+  "id": "cambridge-igcse",
+  "kind": "exam-board",
+  "region": "intl",
+  "order": 6,
+  "nameKey": "modules:programs.presets.cambridgeIgcse.name",
+  "shortName": "CAIE IGCSE",
+  "descriptionKey": "modules:programs.presets.cambridgeIgcse.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Cambridge Assessment International Education (CAIE) IGCSE supporting both A*–G and 9–1 grading options as selectable scales. Exact PUM / raw mark thresholds vary per syllabus and exam series.",
+  "stages": [
+    { "id": "igcse-1", "labelKey": "modules:programs.stages.year10" },
+    { "id": "igcse-2", "labelKey": "modules:programs.stages.year11" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.ukCoursework",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "caie-a-g",
+      "nameKey": "modules:programs.scales.caieAG",
+      "type": "letter_bands",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "half_up",
+      "passMark": 40,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "A*", "minPercent": 90, "points": 8, "colorRole": "success", "passed": true },
+        { "label": "A", "minPercent": 80, "points": 7, "colorRole": "success", "passed": true },
+        { "label": "B", "minPercent": 70, "points": 6, "colorRole": "info", "passed": true },
+        { "label": "C", "minPercent": 60, "points": 5, "colorRole": "info", "passed": true },
+        { "label": "D", "minPercent": 50, "points": 4, "colorRole": "warning", "passed": true },
+        { "label": "E", "minPercent": 40, "points": 3, "colorRole": "warning", "passed": true },
+        { "label": "F", "minPercent": 30, "points": 2, "colorRole": "danger", "passed": false },
+        { "label": "G", "minPercent": 20, "points": 1, "colorRole": "danger", "passed": false },
+        { "label": "U", "minPercent": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    },
+    {
+      "id": "caie-9-1",
+      "nameKey": "modules:programs.scales.gcse91",
+      "type": "ordinal",
+      "min": 0,
+      "max": 9,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "nearest",
+      "passMark": 4,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "9", "minPercent": 90, "minScore": 9, "points": 9, "colorRole": "success", "passed": true },
+        { "label": "8", "minPercent": 80, "minScore": 8, "points": 8, "colorRole": "success", "passed": true },
+        { "label": "7", "minPercent": 70, "minScore": 7, "points": 7, "colorRole": "success", "passed": true },
+        { "label": "6", "minPercent": 60, "minScore": 6, "points": 6, "colorRole": "info", "passed": true },
+        { "label": "5", "minPercent": 50, "minScore": 5, "points": 5, "colorRole": "info", "passed": true },
+        { "label": "4", "minPercent": 40, "minScore": 4, "points": 4, "colorRole": "warning", "passed": true },
+        { "label": "3", "minPercent": 30, "minScore": 3, "points": 3, "colorRole": "danger", "passed": false },
+        { "label": "2", "minPercent": 20, "minScore": 2, "points": 2, "colorRole": "danger", "passed": false },
+        { "label": "1", "minPercent": 10, "minScore": 1, "points": 1, "colorRole": "danger", "passed": false },
+        { "label": "U", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "caie-a-g",
+  "assessmentCategories": [
+    { "id": "coursework", "nameKey": "modules:programs.categories.ukNea", "defaultWeight": 1 },
+    { "id": "mock", "nameKey": "modules:grades.types.mock", "defaultWeight": 1 },
+    { "id": "exam", "nameKey": "modules:programs.categories.ukExam", "defaultWeight": 1 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "term1", "labelKey": "modules:programs.termNames.term1", "weight": 1 },
+      { "id": "term2", "labelKey": "modules:programs.termNames.term2", "weight": 1 },
+      { "id": "term3", "labelKey": "modules:programs.termNames.term3", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "caie-pts", "type": "ordinal_points_total", "enabledByDefault": true, "params": { "bestN": 8 } },
+    { "id": "caie-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "mock-series",
+      "labelKey": "modules:programs.trackers.ukMocks.label",
+      "descriptionKey": "modules:programs.trackers.ukMocks.desc",
+      "defaultMilestones": ["Syllabus completion", "Past paper drills", "May/June or Oct/Nov exam"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.igcsePopular",
+      "items": ["Mathematics (0580)", "Additional Mathematics (0606)", "First Language English (0500)", "English as a Second Language (0510)", "Physics (0625)", "Chemistry (0620)", "Biology (0610)", "Economics (0455)", "Computer Science (0478)"]
+    }
+  ]
+}

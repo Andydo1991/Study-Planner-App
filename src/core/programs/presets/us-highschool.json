@@ -1,0 +1,90 @@
+{
+  "id": "us-highschool",
+  "kind": "national",
+  "region": "us",
+  "order": 11,
+  "nameKey": "modules:programs.presets.usHighschool.name",
+  "shortName": "US GPA",
+  "descriptionKey": "modules:programs.presets.usHighschool.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "US High School 4.0 GPA (unweighted and weighted with editable Honors +0.5 / AP +1.0 bonus) plus AP 1–5 and SAT/ACT test-date tracker. Plus/minus cutoffs and weighting scales vary widely by US school district.",
+  "stages": [
+    { "id": "grade-9", "labelKey": "modules:programs.stages.grade9" },
+    { "id": "grade-10", "labelKey": "modules:programs.stages.grade10" },
+    { "id": "grade-11", "labelKey": "modules:programs.stages.grade11" },
+    { "id": "grade-12", "labelKey": "modules:programs.stages.grade12" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.course",
+    "assessmentKey": "modules:programs.termsUi.assignment",
+    "trackerTitleKey": "modules:programs.trackerTitles.usTests",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.semester"
+  },
+  "gradeScales": [
+    {
+      "id": "us-letter-4",
+      "nameKey": "modules:programs.scales.usLetter4",
+      "type": "letter_bands",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 2,
+      "rounding": "half_up",
+      "passMark": 60,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "A", "minPercent": 90, "points": 4.0, "colorRole": "success", "passed": true },
+        { "label": "B", "minPercent": 80, "points": 3.0, "colorRole": "info", "passed": true },
+        { "label": "C", "minPercent": 70, "points": 2.0, "colorRole": "warning", "passed": true },
+        { "label": "D", "minPercent": 60, "points": 1.0, "colorRole": "warning", "passed": true },
+        { "label": "F", "minPercent": 0, "points": 0.0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "us-letter-4",
+  "assessmentCategories": [
+    { "id": "classwork", "nameKey": "modules:programs.categories.usClasswork", "defaultWeight": 0.2 },
+    { "id": "quiz", "nameKey": "modules:programs.categories.usQuiz", "defaultWeight": 0.2 },
+    { "id": "test", "nameKey": "modules:grades.types.test", "defaultWeight": 0.35 },
+    { "id": "final", "nameKey": "modules:programs.categories.usFinal", "defaultWeight": 0.25 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "fall", "labelKey": "modules:programs.termNames.fall", "weight": 1 },
+      { "id": "spring", "labelKey": "modules:programs.termNames.spring", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    {
+      "id": "us-gpa",
+      "type": "gpa_points",
+      "enabledByDefault": true,
+      "params": { "honorsBonus": 0.5, "apBonus": 1.0, "maxGpa": 4.0 }
+    },
+    { "id": "us-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "ap-exams",
+      "labelKey": "modules:programs.trackers.usAp.label",
+      "descriptionKey": "modules:programs.trackers.usAp.desc",
+      "defaultMilestones": ["Course registration", "Practice MCQ/FRQ", "May AP Exam"]
+    },
+    {
+      "id": "sat-act",
+      "labelKey": "modules:programs.trackers.usSatAct.label",
+      "descriptionKey": "modules:programs.trackers.usSatAct.desc",
+      "defaultMilestones": ["Diagnostic practice test", "Target score check", "Official test date"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.usCore",
+      "items": ["English / ELA", "Algebra II", "Pre-Calculus", "AP Calculus AB", "Biology", "AP Chemistry", "Physics", "US History", "AP World History", "Spanish"]
+    }
+  ]
+}

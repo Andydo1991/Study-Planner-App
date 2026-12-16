@@ -1,0 +1,67 @@
+{
+  "id": "au-atar",
+  "kind": "national",
+  "region": "au",
+  "order": 24,
+  "nameKey": "modules:programs.presets.auAtar.name",
+  "shortName": "AU Senior",
+  "descriptionKey": "modules:programs.presets.auAtar.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "Australian Senior Secondary percentage scale (HSC / VCE / QCE). ATAR state scaling is complex and external; preset averages percentage marks and tracks targets without simulating official ATAR scaling.",
+  "stages": [
+    { "id": "year-11", "labelKey": "modules:programs.stages.year11" },
+    { "id": "year-12", "labelKey": "modules:programs.stages.year12" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "pct-100",
+      "nameKey": "modules:programs.scales.pct100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 50,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "Band 6", "minPercent": 90, "minScore": 90, "points": 90, "colorRole": "success", "passed": true },
+        { "label": "Band 5", "minPercent": 80, "minScore": 80, "points": 80, "colorRole": "info", "passed": true },
+        { "label": "Band 4", "minPercent": 70, "minScore": 70, "points": 70, "colorRole": "info", "passed": true },
+        { "label": "Band 3", "minPercent": 60, "minScore": 60, "points": 60, "colorRole": "warning", "passed": true },
+        { "label": "Band 2", "minPercent": 50, "minScore": 50, "points": 50, "colorRole": "warning", "passed": true },
+        { "label": "Band 1", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "pct-100",
+  "assessmentCategories": [
+    { "id": "sac", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 1 },
+    { "id": "trial", "nameKey": "modules:programs.categories.genericMidterm", "defaultWeight": 1 },
+    { "id": "exam", "nameKey": "modules:programs.categories.genericFinal", "defaultWeight": 2 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "t1", "labelKey": "modules:programs.termNames.term1", "weight": 1 },
+      { "id": "t2", "labelKey": "modules:programs.termNames.term2", "weight": 1 },
+      { "id": "t3", "labelKey": "modules:programs.termNames.term3", "weight": 1 },
+      { "id": "t4", "labelKey": "modules:programs.termNames.term4", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "au-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } },
+    { "id": "au-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": []
+}

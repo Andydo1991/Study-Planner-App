@@ -1,0 +1,77 @@
+{
+  "id": "hk-dse",
+  "kind": "national",
+  "region": "hk",
+  "order": 23,
+  "nameKey": "modules:programs.presets.hkDse.name",
+  "shortName": "HKDSE",
+  "descriptionKey": "modules:programs.presets.hkDse.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "Hong Kong Diploma of Secondary Education (5**, 5*, 5, 4, 3, 2, 1, U) mapped to standard 7..0 points for best-5 / best-6 estimation. JUPAS bonus weightings vary by university programme.",
+  "stages": [
+    { "id": "s4", "labelKey": "modules:programs.stages.grade10" },
+    { "id": "s5", "labelKey": "modules:programs.stages.grade11" },
+    { "id": "s6", "labelKey": "modules:programs.stages.grade12" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "hkdse-levels",
+      "nameKey": "modules:programs.scales.hkdse",
+      "type": "letter_bands",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "half_up",
+      "passMark": 30,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "5**", "minPercent": 90, "points": 7, "colorRole": "success", "passed": true },
+        { "label": "5*", "minPercent": 82, "points": 6, "colorRole": "success", "passed": true },
+        { "label": "5", "minPercent": 74, "points": 5, "colorRole": "info", "passed": true },
+        { "label": "4", "minPercent": 60, "points": 4, "colorRole": "info", "passed": true },
+        { "label": "3", "minPercent": 45, "points": 3, "colorRole": "warning", "passed": true },
+        { "label": "2", "minPercent": 30, "points": 2, "colorRole": "warning", "passed": true },
+        { "label": "1", "minPercent": 15, "points": 1, "colorRole": "danger", "passed": false },
+        { "label": "U", "minPercent": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "hkdse-levels",
+  "assessmentCategories": [
+    { "id": "sba", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 1 },
+    { "id": "mock", "nameKey": "modules:grades.types.mock", "defaultWeight": 1 },
+    { "id": "exam", "nameKey": "modules:programs.categories.genericFinal", "defaultWeight": 1 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "t1", "labelKey": "modules:programs.termNames.term1", "weight": 1 },
+      { "id": "t2", "labelKey": "modules:programs.termNames.term2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    {
+      "id": "hkdse-best5",
+      "type": "ordinal_points_total",
+      "enabledByDefault": true,
+      "params": {
+        "bestN": 5,
+        "maxTotal": 35,
+        "pointTable": { "5**": 7, "5*": 6, "5": 5, "4": 4, "3": 3, "2": 2, "1": 1, "U": 0 }
+      }
+    },
+    { "id": "hkdse-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": []
+}
