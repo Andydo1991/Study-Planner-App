@@ -1,11 +1,13 @@
 import { useEffect, type ReactNode } from 'react';
 import { Button } from './Button';
+import { Icon } from './Icon';
 
 export interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
   closeLabel?: string;
+  size?: 'sm' | 'md' | 'lg';
   footer?: ReactNode;
   children: ReactNode;
 }
@@ -14,7 +16,8 @@ export function Modal({
   open,
   onClose,
   title,
-  closeLabel = '×',
+  closeLabel = 'Close',
+  size = 'sm',
   footer,
   children,
 }: ModalProps): JSX.Element | null {
@@ -31,6 +34,8 @@ export function Modal({
 
   if (!open) return null;
 
+  const sizeCls = size === 'sm' ? '' : `sp-modal-${size}`;
+
   return (
     <div
       className="sp-modal-backdrop"
@@ -41,11 +46,11 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="sp-modal sp-stack">
+      <div className={`sp-modal ${sizeCls} sp-stack`.trim()}>
         <header className="sp-card-header" style={{ marginBottom: 0 }}>
-          <h2 style={{ margin: 0, fontSize: 'var(--text-xl)' }}>{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label={closeLabel}>
-            {closeLabel}
+          <h2 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 600 }}>{title}</h2>
+          <Button variant="ghost" iconOnly onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+            <Icon name="close" size={18} />
           </Button>
         </header>
         <div>{children}</div>

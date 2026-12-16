@@ -1,8 +1,5 @@
-import {
-  SUBJECT_COLOR_PALETTE,
-  getContrastTextColor,
-  isValidHexColor,
-} from '../../shared/constants/subjectColors';
+import type { CSSProperties } from 'react';
+import { SUBJECT_COLOR_PALETTE, isValidHexColor } from '../../shared/constants/subjectColors';
 import type { SubjectLevel } from '../../shared/types/dto';
 
 export interface SubjectBadgeProps {
@@ -12,6 +9,7 @@ export interface SubjectBadgeProps {
   level?: SubjectLevel;
   compact?: boolean;
   showLevel?: boolean;
+  showDot?: boolean;
 }
 
 export function SubjectBadge({
@@ -21,29 +19,21 @@ export function SubjectBadge({
   level = 'NONE',
   compact = false,
   showLevel = false,
+  showDot = true,
 }: SubjectBadgeProps): JSX.Element {
-  const safeBg = isValidHexColor(color) ? color : SUBJECT_COLOR_PALETTE[0];
-  const fg = getContrastTextColor(safeBg);
+  const safeColor = isValidHexColor(color) ? color : SUBJECT_COLOR_PALETTE[0];
   const baseLabel = compact && shortName && shortName.trim().length > 0 ? shortName.trim() : name;
   const fullLabel = showLevel && level !== 'NONE' ? `${baseLabel} \u00b7 ${level}` : baseLabel;
 
   return (
     <span
+      className="subject-chip"
       title={name}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        padding: '2px var(--space-2)',
-        borderRadius: 'var(--radius-full)',
-        backgroundColor: safeBg,
-        color: fg,
-        fontSize: 'var(--text-xs)',
-        fontWeight: 600,
-        lineHeight: 1.4,
-        whiteSpace: 'nowrap',
-      }}
+      dir="auto"
+      style={{ '--subject-color': safeColor } as CSSProperties}
     >
-      {fullLabel}
+      {showDot ? <span className="subject-dot" /> : null}
+      <span className="subject-chip-label">{fullLabel}</span>
     </span>
   );
 }
@@ -66,7 +56,7 @@ export function ColorSwatchPicker({
   return (
     <div className="sp-field">
       <span className="sp-label">{label}</span>
-      <div className="sp-row" style={{ flexWrap: 'wrap', gap: 'var(--space-1)' }}>
+      <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
         {SUBJECT_COLOR_PALETTE.map((hex) => {
           const selected = hex.toLowerCase() === value.trim().toLowerCase();
           return (
@@ -79,31 +69,31 @@ export function ColorSwatchPicker({
               style={{
                 width: 24,
                 height: 24,
-                borderRadius: 'var(--radius-full)',
+                borderRadius: 'var(--radius-pill)',
                 backgroundColor: hex,
-                border: selected ? '3px solid var(--text-primary)' : '1px solid var(--border-subtle)',
+                border: selected ? '3px solid var(--text)' : '1px solid var(--border-strong)',
                 cursor: 'pointer',
                 padding: 0,
               }}
             />
           );
         })}
-        <label className="sp-row" style={{ gap: 'var(--space-1)', marginLeft: 'var(--space-1)' }}>
+        <label className="sp-row" style={{ gap: 'var(--space-1)' }}>
           <input
             type="color"
             value={normalizedValue}
             onChange={(e) => onChange(e.target.value)}
             aria-label={customHexLabel}
-            style={{ width: 28, height: 24, padding: 0, border: 'none', background: 'transparent' }}
+            style={{ width: 28, height: 28, padding: 0, border: 'none', background: 'transparent' }}
           />
           <input
             type="text"
-            className="sp-input"
+            className="sp-input num"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             aria-label={customHexLabel}
             maxLength={7}
-            style={{ width: 88, fontFamily: 'monospace', fontSize: 'var(--text-xs)' }}
+            style={{ width: 92, fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)' }}
           />
         </label>
       </div>

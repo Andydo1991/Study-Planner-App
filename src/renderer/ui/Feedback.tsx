@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Button } from './Button';
+import { Icon, type IconName } from './Icon';
 
 export interface BadgeProps {
-  tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'accent';
+  tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'accent' | 'info';
   children: ReactNode;
 }
 
@@ -16,27 +17,153 @@ export interface TabItem {
   label: string;
 }
 
-export interface TabsProps {
+export function Tabs({
+  items,
+  activeId,
+  onChange,
+}: {
   items: TabItem[];
   activeId: string;
   onChange: (id: string) => void;
-}
-
-export function Tabs({ items, activeId, onChange }: TabsProps): JSX.Element {
+}): JSX.Element {
   return (
     <div className="sp-tabs" role="tablist">
       {items.map((item) => (
-        <Button
+        <button
           key={item.id}
+          type="button"
           role="tab"
           aria-selected={item.id === activeId}
-          variant={item.id === activeId ? 'primary' : 'ghost'}
-          size="sm"
+          className={`sp-tab-btn ${item.id === activeId ? 'is-active' : ''}`}
           onClick={() => onChange(item.id)}
         >
           {item.label}
-        </Button>
+        </button>
       ))}
+    </div>
+  );
+}
+
+export function SegmentedControl({
+  items,
+  activeId,
+  onChange,
+}: {
+  items: TabItem[];
+  activeId: string;
+  onChange: (id: string) => void;
+}): JSX.Element {
+  return (
+    <div className="sp-segmented" role="tablist">
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="tab"
+          aria-selected={item.id === activeId}
+          className={`sp-seg-btn ${item.id === activeId ? 'is-active' : ''}`}
+          onClick={() => onChange(item.id)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ProgressBar({
+  percent,
+  label,
+}: {
+  percent: number;
+  label?: string;
+}): JSX.Element {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  return (
+    <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+      <div
+        className="sp-progress-track"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={clamped}
+      >
+        <div
+          className={`sp-progress-fill ${clamped === 100 ? 'is-complete' : ''}`}
+          style={{ width: `${clamped}%` }}
+        />
+      </div>
+      {label ? <span className="sp-caption num">{label}</span> : null}
+    </div>
+  );
+}
+
+export function ProgressRing({
+  percent,
+  size = 76,
+  strokeWidth = 7,
+  children,
+}: {
+  percent: number;
+  size?: number;
+  strokeWidth?: number;
+  children?: ReactNode;
+}): JSX.Element {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const radius = (size - strokeWidth) / 2;
+  const circ = 2 * Math.PI * radius;
+  const offset = circ * (1 - clamped / 100);
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: size,
+        height: size,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(clamped)}
+    >
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--surface-2)"
+          strokeWidth={strokeWidth}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={clamped >= 100 ? 'var(--success)' : 'var(--primary)'}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset var(--dur-base) var(--ease)' }}
+        />
+      </svg>
+      {children ? (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {children}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -44,22 +171,68 @@ export function Tabs({ items, activeId, onChange }: TabsProps): JSX.Element {
 export interface EmptyStateProps {
   title: string;
   description?: string;
+  icon?: IconName;
   action?: ReactNode;
 }
 
-export function EmptyState({ title, description, action }: EmptyStateProps): JSX.Element {
+export function EmptyState({
+  title,
+  description,
+  icon = 'empty',
+  action,
+}: EmptyStateProps): JSX.Element {
   return (
     <div
       className="sp-stack"
-      style={{ padding: 'var(--space-6)', textAlign: 'center', alignItems: 'center' }}
+      style={{
+        padding: 'var(--space-6)',
+        textAlign: 'center',
+        alignItems: 'center',
+        gap: 'var(--space-2)',
+      }}
     >
-      <p style={{ margin: 0, fontWeight: 600 }}>{title}</p>
+      <span style={{ color: 'var(--text-faint)' }}>
+        <Icon name={icon} size={40} />
+      </span>
+      <p style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 600 }}>{title}</p>
       {description ? (
-        <p className="sp-muted" style={{ margin: 0 }}>
+        <p className="sp-muted" style={{ margin: 0, maxWidth: 420 }}>
           {description}
         </p>
       ) : null}
-      {action}
+      {action ? <div style={{ marginTop: 'var(--space-2)' }}>{action}</div> : null}
+    </div>
+  );
+}
+
+export function SkeletonList({ count = 3 }: { count?: number }): JSX.Element {
+  return (
+    <div className="sp-stack" aria-busy="true">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div key={idx} className="sp-skeleton" />
+      ))}
+    </div>
+  );
+}
+
+export function ErrorBanner({
+  message,
+  retryLabel,
+  onRetry,
+}: {
+  message: string;
+  retryLabel: string;
+  onRetry: () => void;
+}): JSX.Element {
+  return (
+    <div className="sp-error-banner" role="alert">
+      <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+        <Icon name="warning" size={18} />
+        <span>{message}</span>
+      </span>
+      <Button size="sm" variant="danger-outline" onClick={onRetry}>
+        {retryLabel}
+      </Button>
     </div>
   );
 }
@@ -74,31 +247,27 @@ export interface ToastProps {
 export function Toast({
   message,
   tone = 'info',
-  dismissLabel = '×',
+  dismissLabel = 'Close',
   onDismiss,
 }: ToastProps): JSX.Element {
+  useEffect(() => {
+    const id = setTimeout(onDismiss, 5000);
+    return () => clearTimeout(id);
+  }, [onDismiss]);
+
   const borderColor =
-    tone === 'danger'
-      ? 'var(--status-danger)'
-      : tone === 'success'
-        ? 'var(--status-success)'
-        : 'var(--accent-primary)';
+    tone === 'danger' ? 'var(--danger)' : tone === 'success' ? 'var(--success)' : 'var(--primary)';
+
   return (
     <div
       role="status"
-      className="sp-card sp-row"
-      style={{
-        position: 'fixed',
-        right: 'var(--space-4)',
-        bottom: 'var(--space-4)',
-        zIndex: 60,
-        borderLeft: `4px solid ${borderColor}`,
-        maxWidth: '420px',
-      }}
+      aria-live="polite"
+      className="sp-toast"
+      style={{ borderLeft: `4px solid ${borderColor}` }}
     >
       <span style={{ flex: 1 }}>{message}</span>
-      <Button variant="ghost" size="sm" onClick={onDismiss} aria-label={dismissLabel}>
-        {dismissLabel}
+      <Button variant="ghost" iconOnly onClick={onDismiss} aria-label={dismissLabel}>
+        <Icon name="close" size={16} />
       </Button>
     </div>
   );

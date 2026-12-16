@@ -1,8 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-outline';
+  size?: 'sm' | 'md' | 'lg';
+  iconOnly?: boolean;
   loading?: boolean;
   children: ReactNode;
 }
@@ -10,6 +11,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({
   variant = 'secondary',
   size = 'md',
+  iconOnly = false,
   loading = false,
   disabled,
   className = '',
@@ -18,12 +20,13 @@ export function Button({
   ...rest
 }: ButtonProps): JSX.Element {
   const variantCls = variant === 'secondary' ? '' : `sp-btn-${variant}`;
-  const sizeCls = size === 'sm' ? 'sp-btn-sm' : '';
+  const sizeCls = size === 'md' ? '' : `sp-btn-${size}`;
+  const iconCls = iconOnly ? 'sp-btn-icon' : '';
   return (
     <button
       type={type}
       disabled={Boolean(disabled || loading)}
-      className={`sp-btn ${variantCls} ${sizeCls} ${className}`.trim()}
+      className={`sp-btn ${variantCls} ${sizeCls} ${iconCls} ${className}`.trim()}
       {...rest}
     >
       {children}
