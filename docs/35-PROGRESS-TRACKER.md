@@ -12,14 +12,14 @@
 | `T-M0-01` |    M0     | Create `package.json`, `tsconfig.json`, `electron.vite.config.ts`, `vitest.config.ts` | [x] Done | AI Agent | 2026-12-16 | Pinned Electron 33.4.11 & Vite 6.4.6 |
 | `T-M0-02` |    M0     | Configure ESLint, Prettier, and `scripts/check-offline.mjs`                           | [x] Done | AI Agent | 2026-12-16 | Passed `pnpm lint` & `pnpm check:offline` |
 | `T-M0-03` |    M0     | Implement `scripts/check-boundaries.mjs`                                              | [x] Done | AI Agent | 2026-12-16 | Passed `pnpm check:boundaries` |
-| `T-M1-01` |    M1     | Write `migrations/0001_initial.sql` and `connection.ts`                               | [ ] Pending |   —   |  —   |       |
-| `T-M1-02` |    M1     | Implement `migrator.ts` with pre-migration backup                                     | [ ] Pending |   —   |  —   |       |
-| `T-M1-03` |    M1     | Implement SQLite repositories & core CRUD services                                    | [ ] Pending |   —   |  —   |       |
-| `T-M1-04` |    M1     | Implement pure Week A/B rotation calculator                                           | [ ] Pending |   —   |  —   |       |
-| `T-M1-05` |    M1     | Implement pure IB 1–7 & 45-pt EE/TOK bonus calculator                                 | [ ] Pending |   —   |  —   |       |
-| `T-M1-06` |    M1     | Implement locale-aware IB sample seed generator                                       | [ ] Pending |   —   |  —   |       |
-| `T-M1-07` |    M1     | Implement pure `computeDueNotifications` scheduler engine                             | [ ] Pending |   —   |  —   |       |
-| `T-M1-08` |    M1     | Write M1 Vitest unit & migration integration tests                                    | [ ] Pending |   —   |  —   |       |
+| `T-M1-01` |    M1     | Write `migrations/0001_initial.sql` and `connection.ts`                               | [x] Done | AI Agent | 2026-12-16 | WAL + foreign_keys=ON |
+| `T-M1-02` |    M1     | Implement `migrator.ts` with pre-migration backup                                     | [x] Done | AI Agent | 2026-12-16 | Forward-only transactional runner |
+| `T-M1-03` |    M1     | Implement SQLite repositories & core CRUD services                                    | [x] Done | AI Agent | 2026-12-16 | Split repo files under 350 lines |
+| `T-M1-04` |    M1     | Implement pure Week A/B rotation calculator                                           | [x] Done | AI Agent | 2026-12-16 | UTC-midnight DST-safe math |
+| `T-M1-05` |    M1     | Implement pure IB 1–7 & 45-pt EE/TOK bonus calculator                                 | [x] Done | AI Agent | 2026-12-16 | Includes E-grade failing flag |
+| `T-M1-06` |    M1     | Implement locale-aware IB sample seed generator                                       | [x] Done | AI Agent | 2026-12-16 | Localized en/vi/zh-CN seed data |
+| `T-M1-07` |    M1     | Implement pure `computeDueNotifications` scheduler engine                             | [x] Done | AI Agent | 2026-12-16 | Quiet hours, dedupe, catch-up summary |
+| `T-M1-08` |    M1     | Write M1 Vitest unit & migration integration tests                                    | [x] Done | AI Agent | 2026-12-16 | 5 suites, 17 tests via Electron Node ABI |
 | `T-M2-01` |    M2     | Implement `singleInstance.ts`, `window.ts`, and `csp.ts`                              | [ ] Pending |   —   |  —   |       |
 | `T-M2-02` |    M2     | Implement `shared/schemas/`, `preload/`, and `main/ipc/`                              | [ ] Pending |   —   |  —   |       |
 | `T-M2-03` |    M2     | Implement `rotatingLogger.ts` in `userData/logs/`                                     | [ ] Pending |   —   |  —   |       |
