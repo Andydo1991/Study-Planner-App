@@ -5,6 +5,7 @@ import type {
   SubjectLevel,
   SubjectLinkedCountsDto,
 } from '../../../shared/types/dto';
+import type { ProgramRecordDto } from '../../../shared/types/programs';
 import { Button, ColorSwatchPicker, Icon, Input, Modal, Select } from '../../ui';
 
 export interface SubjectFormState {
@@ -17,12 +18,16 @@ export interface SubjectFormState {
   countsTowardTotal: boolean;
   teacher: string;
   room: string;
+  programId: string;
+  scaleOverrideId: string;
+  creditWeight: string;
 }
 
 interface SubjectFormModalProps {
   open: boolean;
   form: SubjectFormState;
   setForm: React.Dispatch<React.SetStateAction<SubjectFormState>>;
+  programs: ProgramRecordDto[];
   formError: string | null;
   onClose: () => void;
   onSave: () => Promise<void>;
@@ -32,11 +37,12 @@ export function SubjectFormModal({
   open,
   form,
   setForm,
+  programs,
   formError,
   onClose,
   onSave,
 }: SubjectFormModalProps): JSX.Element {
-  const { t } = useTranslation(['modules', 'common']);
+  const { t } = useTranslation(['modules', 'common', 'settings']);
 
   const ibGroupOptions: Array<{ value: IbGroup; label: string }> = [
     { value: 'NONE', label: t('modules:subjects.ibGroupNone') },
@@ -105,6 +111,44 @@ export function SubjectFormModal({
             label={t('modules:subjects.room')}
             value={form.room}
             onChange={(e) => setForm((f) => ({ ...f, room: e.target.value }))}
+          />
+          {programs.length > 1 ? (
+            <Select
+              label={t('settings:programs.primaryProgram')}
+              value={form.programId}
+              onChange={(e) => setForm((f) => ({ ...f, programId: e.target.value, scaleOverrideId: '' }))}
+              options={programs.map((p) => ({
+                value: p.id,
+                label: p.isCustom ? p.name : t(p.definition.nameKey),
+              }))}
+            />
+          ) : null}
+          {(() => {
+            const activeProg = programs.find((p) => p.id === form.programId) ?? programs[0];
+            if (!activeProg || activeProg.definition.gradeScales.length <= 1) return null;
+            return (
+              <Select
+                label={t('modules:programs.gradesMulti.scaleLabel')}
+                value={form.scaleOverrideId}
+                onChange={(e) => setForm((f) => ({ ...f, scaleOverrideId: e.target.value }))}
+                options={[
+                  { value: '', label: t(activeProg.definition.gradeScales[0]!.nameKey) },
+                  ...activeProg.definition.gradeScales.map((sc) => ({
+                    value: sc.id,
+                    label: t(sc.nameKey),
+                  })),
+                ]}
+              />
+            );
+          })()}
+          <Input
+            label={t('modules:programs.gradesMulti.creditWeightLabel')}
+            type="number"
+            step="0.5"
+            min={0.5}
+            max={20}
+            value={form.creditWeight}
+            onChange={(e) => setForm((f) => ({ ...f, creditWeight: e.target.value }))}
           />
         </div>
 

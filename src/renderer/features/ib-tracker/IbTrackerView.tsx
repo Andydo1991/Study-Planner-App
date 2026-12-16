@@ -8,6 +8,7 @@ import type {
   IbItemStatus,
   SubjectDto,
 } from '../../../shared/types/dto';
+import type { ProgramRecordDto } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
 import {
   Badge,
@@ -24,6 +25,7 @@ import {
   Tabs,
 } from '../../ui';
 import { IbCasLogModal, IbCoreItemModal } from './IbTrackerModals';
+import { ProgramTrackerView } from './ProgramTrackerView';
 
 export function IbTrackerView(): JSX.Element {
   const { t } = useTranslation(['modules', 'common']);
@@ -31,6 +33,8 @@ export function IbTrackerView(): JSX.Element {
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
 
+  const [installedPrograms, setInstalledPrograms] = useState<ProgramRecordDto[]>([]);
+  const [selectedProgramId, setSelectedProgramId] = useState<string>('');
   const [tab, setTab] = useState<'IA' | 'EE' | 'TOK' | 'CAS'>('IA');
   const [coreItems, setCoreItems] = useState<IbCoreItemWithMilestonesDto[]>([]);
   const [casSummary, setCasSummary] = useState<CasSummaryDto | null>(null);
@@ -60,17 +64,24 @@ export function IbTrackerView(): JSX.Element {
   const effectiveTab = visibleTabs.some((x) => x.id === tab) ? tab : 'IA';
 
   const load = useCallback(async () => {
-    const [itemsRes, casRes, subjRes] = await Promise.all([
+    const [itemsRes, casRes, subjRes, progRes] = await Promise.all([
       window.studyPlanner.ib.listCoreItems(
         effectiveTab === 'CAS' ? undefined : { category: effectiveTab },
       ),
       window.studyPlanner.ib.listCasLogs(),
       window.studyPlanner.subjects.list({ includeArchived: false }),
+      window.studyPlanner.programs.listInstalled({ enabledOnly: true }),
     ]);
     if (itemsRes.ok) setCoreItems(itemsRes.data);
     if (casRes.ok) setCasSummary(casRes.data);
     if (subjRes.ok) setSubjects(subjRes.data);
-  }, [effectiveTab]);
+    if (progRes.ok) {
+      setInstalledPrograms(progRes.data);
+      const primary =
+        progRes.data.find((p) => p.id === settings?.profile.primaryProgramId) ?? progRes.data[0];
+      if (!selectedProgramId && primary) setSelectedProgramId(primary.id);
+    }
+  }, [effectiveTab, selectedProgramId, settings?.profile.primaryProgramId]);
 
   useEffect(() => {
     void load();
@@ -116,8 +127,51 @@ export function IbTrackerView(): JSX.Element {
     }
   };
 
+  const activeProg =
+    installedPrograms.find((p) => p.id === selectedProgramId) ??
+    installedPrograms.find((p) => p.id === settings?.profile.primaryProgramId) ??
+    installedPrograms[0];
+
+  const isIbProgram = !activeProg || activeProg.presetId === 'ib-dp';
+
+  if (activeProg && !isIbProgram) {
+    return (
+      <div className="sp-stack">
+        {installedPrograms.length > 1 ? (
+          <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+            {installedPrograms.map((p) => (
+              <Button
+                key={p.id}
+                size="sm"
+                variant={p.id === activeProg.id ? 'primary' : 'secondary'}
+                onClick={() => setSelectedProgramId(p.id)}
+              >
+                {p.isCustom ? p.name : t(p.definition.nameKey)}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+        <ProgramTrackerView program={activeProg} />
+      </div>
+    );
+  }
+
   return (
     <div className="sp-stack">
+      {installedPrograms.length > 1 ? (
+        <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+          {installedPrograms.map((p) => (
+            <Button
+              key={p.id}
+              size="sm"
+              variant={p.id === (activeProg?.id ?? 'ib-dp') ? 'primary' : 'secondary'}
+              onClick={() => setSelectedProgramId(p.id)}
+            >
+              {p.isCustom ? p.name : t(p.definition.nameKey)}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
         <Tabs
           activeId={effectiveTab}

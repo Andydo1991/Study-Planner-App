@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { GradeDto } from './dto';
 
 export const ProgramKindSchema = z.enum(['national', 'international', 'exam-board', 'generic']);
 export type ProgramKind = z.infer<typeof ProgramKindSchema>;
@@ -296,6 +297,7 @@ export interface ProgramSubjectSummary {
   target: TargetDto | null;
   targetGap: number | null;
   entryCount: number;
+  entries: GradeDto[];
 }
 
 export interface ProgramAggregateMetric {

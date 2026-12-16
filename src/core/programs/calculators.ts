@@ -413,6 +413,7 @@ export function computeProgramGradesSummary(
       target,
       targetGap: gap,
       entryCount: entries.length,
+      entries,
     };
   });
 

@@ -2,10 +2,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal } from '../../shared/i18n/formatters';
 import type { SubjectDto, SupportedLocale } from '../../shared/types/dto';
+import type { ProgramRecordDto } from '../../shared/types/programs';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useAppStore } from '../store/useAppStore';
 import { useTimerStore } from '../store/useTimerStore';
-import { Card, Toast, finishSplash, startSplashSlowTimer, updateSplashStatus, useMotion } from '../ui';
+import {
+  Card,
+  Toast,
+  finishSplash,
+  startSplashSlowTimer,
+  updateSplashStatus,
+  useMotion,
+  type IconName,
+} from '../ui';
 import { RouterShell, type NavItem } from './RouterShell';
 import { ExamsView } from '../features/exams/ExamsView';
 import { FocusView } from '../features/focus/FocusView';
@@ -55,6 +64,8 @@ export function App(): JSX.Element {
   } = useAppStore();
 
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [programs, setPrograms] = useState<ProgramRecordDto[]>([]);
+  const [hasTrackerItems, setHasTrackerItems] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadBootstrap = useCallback(async () => {
@@ -73,6 +84,7 @@ export function App(): JSX.Element {
     applyTheme(res.data.settings.general?.theme ?? 'system');
     const subRes = await window.studyPlanner.subjects.list({ includeArchived: false });
     if (subRes.ok) setSubjects(subRes.data);
+    if (res.data.programs) setPrograms(res.data.programs);
     stopSlow();
     updateSplashStatus(i18n.t('common:splash.status.ready'));
     finishSplash(res.data.dbHealth === 'corrupted');
@@ -100,6 +112,12 @@ export function App(): JSX.Element {
     if (!bootstrap) return;
     void window.studyPlanner.subjects.list({ includeArchived: false }).then((subRes) => {
       if (subRes.ok) setSubjects(subRes.data);
+    });
+    void window.studyPlanner.programs.listInstalled({ enabledOnly: true }).then((pRes) => {
+      if (pRes.ok) setPrograms(pRes.data);
+    });
+    void window.studyPlanner.programs.listTrackerItems().then((trRes) => {
+      if (trRes.ok) setHasTrackerItems(trRes.data.length > 0);
     });
   }, [bootstrap, dataRevision]);
 
@@ -197,6 +215,19 @@ export function App(): JSX.Element {
 
   const modKey = bootstrap.osPlatform === 'darwin' ? '⌘' : 'Ctrl+';
 
+  const primaryProgram =
+    programs.find((p) => p.id === settings?.profile.primaryProgramId) ?? programs[0] ?? null;
+  const showProgramTracker =
+    !primaryProgram ||
+    primaryProgram.presetId === 'ib-dp' ||
+    primaryProgram.definition.trackerTemplates.length > 0 ||
+    hasTrackerItems;
+  const trackerLabel = primaryProgram
+    ? t(primaryProgram.definition.terminology.trackerTitleKey)
+    : t('common:nav.ibTracker');
+  const trackerIcon = ((primaryProgram?.definition.terminology.trackerIcon as IconName) ||
+    'ib-tracker');
+
   const navItems: NavItem[] = [
     { id: 'today', label: t('common:nav.today'), icon: 'today', shortcut: `${modKey}1` },
     {
@@ -215,12 +246,16 @@ export function App(): JSX.Element {
     { id: 'exams', label: t('common:nav.exams'), icon: 'exams', shortcut: `${modKey}4` },
     { id: 'grades', label: t('common:nav.grades'), icon: 'grades', shortcut: `${modKey}5` },
     { id: 'focus', label: t('common:nav.focus'), icon: 'focus', shortcut: `${modKey}6` },
-    {
-      id: 'ib-tracker',
-      label: t('common:nav.ibTracker'),
-      icon: 'ib-tracker',
-      shortcut: `${modKey}7`,
-    },
+    ...(showProgramTracker
+      ? [
+          {
+            id: 'ib-tracker' as const,
+            label: trackerLabel,
+            icon: trackerIcon,
+            shortcut: `${modKey}7`,
+          },
+        ]
+      : []),
     { id: 'settings', label: t('common:nav.settings'), icon: 'settings', shortcut: `${modKey},` },
   ];
 

@@ -7,6 +7,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useMotion } from '../../ui/motion';
 import { SubjectsManager } from '../subjects/SubjectsManager';
 import { DataSettingsTab } from './DataSettingsTab';
+import { ProgramSettingsTab } from './ProgramSettingsTab';
 import {
   GeneralSettingsTab,
   NotificationsSettingsTab,
@@ -22,6 +23,7 @@ import {
 
 type SettingsGroup =
   | 'general'
+  | 'programs'
   | 'subjects'
   | 'startup'
   | 'notifications'
@@ -34,6 +36,7 @@ type SettingsGroup =
 
 const GROUPS: SettingsGroup[] = [
   'general',
+  'programs',
   'subjects',
   'startup',
   'notifications',
@@ -240,6 +243,9 @@ export function SettingsView(): JSX.Element {
               onPatch={handlePatch}
               onTestNotification={handleTestNotification}
             />
+          ) : null}
+          {activeGroup === 'programs' ? (
+            <ProgramSettingsTab settings={settings} onPatch={handlePatch} />
           ) : null}
           {activeGroup === 'subjects' ? <SubjectsManager /> : null}
           {activeGroup === 'startup' ? (

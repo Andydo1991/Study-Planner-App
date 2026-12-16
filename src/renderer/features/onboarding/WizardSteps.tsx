@@ -5,6 +5,7 @@ import {
   pickNextSubjectColor,
 } from '../../../shared/constants/subjectColors';
 import type { SubjectLevel } from '../../../shared/types/dto';
+import type { ProgramPreset } from '../../../shared/types/programs';
 import { Button, ColorSwatchPicker, Input, Select, SubjectBadge } from '../../ui';
 import { deriveShortNameLocal, type WizardSubjectDraft } from './wizardTypes';
 
@@ -102,21 +103,31 @@ export function WizardIbPresetStep({ drafts, onChange }: IbPresetStepProps): JSX
 interface BlankAddStepProps {
   drafts: WizardSubjectDraft[];
   onChange: (next: WizardSubjectDraft[]) => void;
+  activePreset?: ProgramPreset | undefined;
+  programOptions?: Array<{ id: string; label: string }>;
+  defaultProgramId?: string;
 }
 
-export function WizardBlankAddStep({ drafts, onChange }: BlankAddStepProps): JSX.Element {
-  const { t } = useTranslation(['modules', 'common', 'errors']);
+export function WizardBlankAddStep({
+  drafts,
+  onChange,
+  activePreset,
+  programOptions,
+  defaultProgramId,
+}: BlankAddStepProps): JSX.Element {
+  const { t } = useTranslation(['modules', 'common', 'errors', 'settings']);
   const [name, setName] = useState('');
   const [shortName, setShortName] = useState('');
   const [color, setColor] = useState(() => pickNextSubjectColor(drafts.map((d) => d.color)));
   const [level, setLevel] = useState<SubjectLevel>('NONE');
   const [teacher, setTeacher] = useState('');
   const [room, setRoom] = useState('');
-  const [countsTowardTotal, setCountsTowardTotal] = useState(false);
+  const [programId, setProgramId] = useState(defaultProgramId ?? activePreset?.id ?? '');
+  const [countsTowardTotal, setCountsTowardTotal] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const handleAdd = (): void => {
-    const trimmed = name.trim();
+  const addDraftByName = (rawName: string): void => {
+    const trimmed = rawName.trim();
     if (!trimmed) {
       setError(t('errors:validation.required'));
       return;
@@ -130,15 +141,16 @@ export function WizardBlankAddStep({ drafts, onChange }: BlankAddStepProps): JSX
     const nextList: WizardSubjectDraft[] = [
       ...drafts,
       {
-        tempId: `blank-${Date.now()}-${drafts.length}`,
+        tempId: `blank-${Date.now()}-${drafts.length}-${Math.random().toString(36).slice(2, 6)}`,
         name: trimmed,
-        shortName: shortName.trim().slice(0, 6),
+        shortName: (shortName.trim() || deriveShortNameLocal(trimmed)).slice(0, 6),
         color: nextColor,
         level,
         ibGroup: 'NONE',
         countsTowardTotal,
         teacher: teacher.trim(),
         room: room.trim(),
+        ...(programId ? { programId } : {}),
       },
     ];
     onChange(nextList);
@@ -150,11 +162,48 @@ export function WizardBlankAddStep({ drafts, onChange }: BlankAddStepProps): JSX
     setError(null);
   };
 
+  const handleAdd = (): void => {
+    addDraftByName(name);
+  };
+
+  const suggestions = activePreset?.subjectSuggestions ?? [];
+
   return (
     <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
       <p className="sp-muted" style={{ margin: 0 }}>
-        {t('modules:wizard.blankHint')}
+        {suggestions.length > 0
+          ? t('modules:programs.picker.suggestionsHint')
+          : t('modules:wizard.blankHint')}
       </p>
+
+      {suggestions.length > 0 ? (
+        <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+          {suggestions.map((grp) => (
+            <div key={grp.groupKey} className="sp-stack" style={{ gap: 4 }}>
+              <span className="sp-caption">{t(grp.groupKey)}</span>
+              <div className="sp-row" style={{ flexWrap: 'wrap', gap: 'var(--space-1)' }}>
+                {grp.items.map((item) => {
+                  const alreadyAdded = drafts.some(
+                    (d) => d.name.trim().toLowerCase() === item.toLowerCase(),
+                  );
+                  return (
+                    <Button
+                      key={item}
+                      size="sm"
+                      variant={alreadyAdded ? 'primary' : 'secondary'}
+                      disabled={alreadyAdded}
+                      onClick={() => addDraftByName(item)}
+                    >
+                      {alreadyAdded ? `✓ ${item}` : `+ ${item}`}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       <div className="sp-grid-2">
         <Input
           label={t('modules:subjects.name')}
@@ -187,6 +236,14 @@ export function WizardBlankAddStep({ drafts, onChange }: BlankAddStepProps): JSX
           value={room}
           onChange={(e) => setRoom(e.target.value)}
         />
+        {programOptions && programOptions.length > 1 ? (
+          <Select
+            label={t('settings:programs.primaryProgram')}
+            value={programId}
+            onChange={(e) => setProgramId(e.target.value)}
+            options={programOptions.map((o) => ({ value: o.id, label: o.label }))}
+          />
+        ) : null}
       </div>
       <ColorSwatchPicker
         label={t('modules:subjects.color')}

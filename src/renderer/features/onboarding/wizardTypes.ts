@@ -16,6 +16,7 @@ export interface WizardSubjectDraft {
   countsTowardTotal: boolean;
   teacher: string;
   room: string;
+  programId?: string;
 }
 
 export function createInitialIbGroupDrafts(): WizardSubjectDraft[] {

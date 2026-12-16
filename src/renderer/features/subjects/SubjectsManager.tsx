@@ -6,6 +6,7 @@ import {
   pickNextSubjectColor,
 } from '../../../shared/constants/subjectColors';
 import type { SubjectDto, SubjectLinkedCountsDto } from '../../../shared/types/dto';
+import type { ProgramRecordDto } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
 import { Badge, Button, Card, EmptyState, Icon, SubjectBadge } from '../../ui';
 import {
@@ -16,13 +17,15 @@ import {
 
 export function SubjectsManager(): JSX.Element {
   const { t } = useTranslation(['modules', 'common', 'errors']);
-  const { bumpDataRevision, setWizardOpen, showToast } = useAppStore();
+  const { settings, bumpDataRevision, setWizardOpen, showToast } = useAppStore();
 
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [programs, setPrograms] = useState<ProgramRecordDto[]>([]);
   const [includeArchived, setIncludeArchived] = useState(false);
   const [countsMap, setCountsMap] = useState<Record<string, SubjectLinkedCountsDto>>({});
   const [formOpen, setFormOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const defaultProgramId = settings?.profile.primaryProgramId ?? 'ib-dp';
   const [form, setForm] = useState<SubjectFormState>({
     name: '',
     shortName: '',
@@ -32,6 +35,9 @@ export function SubjectsManager(): JSX.Element {
     countsTowardTotal: true,
     teacher: '',
     room: '',
+    programId: defaultProgramId,
+    scaleOverrideId: '',
+    creditWeight: '1',
   });
   const [deleteTarget, setDeleteTarget] = useState<{
     subject: SubjectDto;
@@ -39,7 +45,11 @@ export function SubjectsManager(): JSX.Element {
   } | null>(null);
 
   const load = useCallback(async () => {
-    const res = await window.studyPlanner.subjects.list({ includeArchived });
+    const [res, pRes] = await Promise.all([
+      window.studyPlanner.subjects.list({ includeArchived }),
+      window.studyPlanner.programs.listInstalled({ enabledOnly: true }),
+    ]);
+    if (pRes.ok) setPrograms(pRes.data);
     if (!res.ok) return;
     setSubjects(res.data);
     const entries = await Promise.all(
@@ -73,6 +83,9 @@ export function SubjectsManager(): JSX.Element {
       countsTowardTotal: true,
       teacher: '',
       room: '',
+      programId: programs[0]?.id ?? defaultProgramId,
+      scaleOverrideId: '',
+      creditWeight: '1',
     });
     setFormOpen(true);
   };
@@ -89,6 +102,9 @@ export function SubjectsManager(): JSX.Element {
       countsTowardTotal: s.countsTowardTotal,
       teacher: s.teacher ?? '',
       room: s.room ?? '',
+      programId: s.programId ?? programs[0]?.id ?? defaultProgramId,
+      scaleOverrideId: s.scaleOverrideId ?? '',
+      creditWeight: String(s.creditWeight ?? 1),
     });
     setFormOpen(true);
   };
@@ -116,6 +132,9 @@ export function SubjectsManager(): JSX.Element {
       countsTowardTotal: form.countsTowardTotal,
       teacher: form.teacher.trim() || null,
       room: form.room.trim() || null,
+      programId: form.programId || null,
+      scaleOverrideId: form.scaleOverrideId || null,
+      creditWeight: Math.max(0.1, Number(form.creditWeight) || 1),
       sortOrder: form.id
         ? subjects.find((s) => s.id === form.id)?.sortOrder ?? activeSubjects.length
         : activeSubjects.length,
@@ -221,6 +240,12 @@ export function SubjectsManager(): JSX.Element {
                         showLevel
                       />
                       {s.shortName ? <Badge>{s.shortName}</Badge> : null}
+                      {programs.length > 1 && s.programId ? (
+                        <Badge tone="neutral">
+                          {programs.find((p) => p.id === s.programId)?.definition.shortName ??
+                            s.programId}
+                        </Badge>
+                      ) : null}
                       {s.ibGroup !== 'NONE' ? (
                         <Badge tone="accent">
                           {s.ibGroup === 'OTHER'
@@ -332,6 +357,7 @@ export function SubjectsManager(): JSX.Element {
         open={formOpen}
         form={form}
         setForm={setForm}
+        programs={programs}
         formError={formError}
         onClose={() => setFormOpen(false)}
         onSave={handleSave}
