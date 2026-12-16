@@ -104,7 +104,7 @@ export function FocusView(): JSX.Element {
       <section className="sp-chapter-night">
         <div className="sp-stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <span className="sp-eyebrow">{t('modules:focus.title')}</span>
-          <h2 className="sp-display" style={{ color: 'var(--night-title)' }}>
+          <h2 key={timer.mode} className="sp-display anim-fade-up" style={{ color: 'var(--night-title)' }}>
             {timer.mode === 'work'
               ? t('modules:focus.work')
               : timer.mode === 'short_break'

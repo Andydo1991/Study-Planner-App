@@ -76,11 +76,18 @@
     transform calc(260ms * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
     height calc(180ms * var(--motion-scale)) var(--ease-out);
 }
+.sp-seg-thumb.is-animated {
+  transition:
+    transform calc(240ms * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+    width calc(240ms * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+    height calc(180ms * var(--motion-scale)) var(--ease-out);
+}
 
 :root[data-motion='off'] .sp-sidebar,
 :root[data-motion='off'] .sp-brand,
 :root[data-motion='off'] .sp-brand-bar,
 :root[data-motion='off'] .sp-nav-indicator,
+:root[data-motion='off'] .sp-seg-thumb,
 :root[data-motion='off'] .sp-nav-btn {
   transition-duration: 0.01ms !important;
 }

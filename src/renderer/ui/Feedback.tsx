@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
@@ -53,11 +53,61 @@ export function SegmentedControl({
   activeId: string;
   onChange: (id: string) => void;
 }): JSX.Element {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const btnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [thumb, setThumb] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
+  const [canAnimate, setCanAnimate] = useState(false);
+
+  const measure = useCallback(() => {
+    const btn = btnRefs.current.get(activeId);
+    if (!btn) return;
+    setThumb({
+      left: btn.offsetLeft,
+      top: btn.offsetTop,
+      width: btn.offsetWidth,
+      height: btn.offsetHeight,
+      ready: true,
+    });
+  }, [activeId]);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure, items.length]);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  useEffect(() => {
+    if (!thumb.ready || canAnimate) return;
+    const id = requestAnimationFrame(() => setCanAnimate(true));
+    return () => cancelAnimationFrame(id);
+  }, [thumb.ready, canAnimate]);
+
   return (
-    <div className="sp-segmented" role="tablist">
+    <div ref={trackRef} className="sp-segmented" role="tablist">
+      {thumb.ready ? (
+        <span
+          className={`sp-seg-thumb ${canAnimate ? 'is-animated' : ''}`.trim()}
+          aria-hidden="true"
+          style={{
+            transform: `translate3d(${thumb.left}px, ${thumb.top}px, 0)`,
+            width: thumb.width,
+            height: thumb.height,
+          }}
+        />
+      ) : null}
       {items.map((item) => (
         <button
           key={item.id}
+          ref={(el) => {
+            if (el) btnRefs.current.set(item.id, el);
+            else btnRefs.current.delete(item.id);
+          }}
           type="button"
           role="tab"
           aria-selected={item.id === activeId}
