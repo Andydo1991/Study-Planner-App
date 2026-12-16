@@ -29,6 +29,11 @@ export class GradeService {
       settings.grades.eeGrade,
       settings.grades.tokGrade,
       settings.grades.targetTotal,
+      {
+        gradingScale: settings.grades.gradingScale,
+        customMaxGrade: settings.grades.customMaxGrade,
+        showIbTotal: settings.grades.showIbTotal,
+      },
     );
   }
 

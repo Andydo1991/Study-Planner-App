@@ -1,26 +1,51 @@
 import { z } from 'zod';
+import { normalizeSubjectColor } from '../constants/subjectColors';
+
+const SubjectExportSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    shortName: z.string().optional(),
+    shortCode: z.string().optional(),
+    level: z.enum(['SL', 'HL', 'NONE']).default('NONE'),
+    color: z.string().optional(),
+    colorToken: z.string().optional(),
+    ibGroup: z.enum(['1', '2', '3', '4', '5', '6', 'OTHER', 'NONE']).default('NONE'),
+    countsTowardTotal: z.boolean().default(true),
+    teacher: z.string().nullable(),
+    room: z.string().nullable(),
+    sortOrder: z.number(),
+    isSample: z.boolean().default(false),
+    archivedAt: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .transform((s) => ({
+    id: s.id,
+    name: s.name,
+    shortName: (s.shortName ?? s.shortCode ?? '').slice(0, 6),
+    level: s.level,
+    color: normalizeSubjectColor(s.color ?? s.colorToken),
+    ibGroup: s.ibGroup,
+    countsTowardTotal: s.countsTowardTotal,
+    teacher: s.teacher,
+    room: s.room,
+    sortOrder: s.sortOrder,
+    isSample: s.isSample,
+    archivedAt: s.archivedAt,
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt,
+  }));
 
 export const ExportBundleSchema = z.object({
   schemaVersion: z.number().int().min(1),
   exportedAt: z.string().min(10),
   appVersion: z.string().min(1),
   data: z.object({
-    settings: z.array(z.object({ key: z.string(), valueJson: z.string(), updatedAt: z.string() })),
-    subjects: z.array(
-      z.object({
-        id: z.string(),
-        name: z.string(),
-        shortCode: z.string(),
-        level: z.enum(['SL', 'HL']),
-        colorToken: z.string(),
-        teacher: z.string().nullable(),
-        room: z.string().nullable(),
-        sortOrder: z.number(),
-        archivedAt: z.string().nullable(),
-        createdAt: z.string(),
-        updatedAt: z.string(),
-      }),
+    settings: z.array(
+      z.object({ key: z.string(), valueJson: z.string(), updatedAt: z.string() }),
     ),
+    subjects: z.array(SubjectExportSchema),
     timetableSlots: z.array(
       z.object({
         id: z.string(),

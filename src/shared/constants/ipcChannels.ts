@@ -2,11 +2,16 @@ export const IPC_CHANNELS = {
   APP_GET_BOOTSTRAP: 'app:getBootstrap',
   APP_COMPLETE_ONBOARDING: 'app:completeOnboarding',
   APP_LOAD_SEED_DATA: 'app:loadSeedData',
+  APP_REMOVE_SAMPLE_DATA: 'app:removeSampleData',
+  APP_HAS_SAMPLE_DATA: 'app:hasSampleData',
   APP_RECOVER_DB: 'app:recoverDb',
 
   SUBJECTS_LIST: 'subjects:list',
   SUBJECTS_UPSERT: 'subjects:upsert',
   SUBJECTS_ARCHIVE: 'subjects:archive',
+  SUBJECTS_REORDER: 'subjects:reorder',
+  SUBJECTS_GET_LINKED_COUNTS: 'subjects:getLinkedCounts',
+  SUBJECTS_DELETE_PERMANENT: 'subjects:deletePermanent',
 
   TIMETABLE_GET_WEEK: 'timetable:getWeek',
   TIMETABLE_UPSERT_SLOT: 'timetable:upsertSlot',

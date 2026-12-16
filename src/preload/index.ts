@@ -17,12 +17,17 @@ const api: StudyPlannerAPI = {
     getBootstrap: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_BOOTSTRAP),
     completeOnboarding: (input) => ipcRenderer.invoke(IPC_CHANNELS.APP_COMPLETE_ONBOARDING, input),
     loadSeedData: (input) => ipcRenderer.invoke(IPC_CHANNELS.APP_LOAD_SEED_DATA, input),
+    removeSampleData: () => ipcRenderer.invoke(IPC_CHANNELS.APP_REMOVE_SAMPLE_DATA),
+    hasSampleData: () => ipcRenderer.invoke(IPC_CHANNELS.APP_HAS_SAMPLE_DATA),
     recoverDb: (input) => ipcRenderer.invoke(IPC_CHANNELS.APP_RECOVER_DB, input),
   },
   subjects: {
     list: (input) => ipcRenderer.invoke(IPC_CHANNELS.SUBJECTS_LIST, input),
     upsert: (input) => ipcRenderer.invoke(IPC_CHANNELS.SUBJECTS_UPSERT, input),
     archive: (input) => ipcRenderer.invoke(IPC_CHANNELS.SUBJECTS_ARCHIVE, input),
+    reorder: (input) => ipcRenderer.invoke(IPC_CHANNELS.SUBJECTS_REORDER, input),
+    getLinkedCounts: (input) => ipcRenderer.invoke(IPC_CHANNELS.SUBJECTS_GET_LINKED_COUNTS, input),
+    deletePermanent: (input) => ipcRenderer.invoke(IPC_CHANNELS.SUBJECTS_DELETE_PERMANENT, input),
   },
   timetable: {
     getWeek: (input) => ipcRenderer.invoke(IPC_CHANNELS.TIMETABLE_GET_WEEK, input),

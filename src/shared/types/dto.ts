@@ -6,7 +6,9 @@ export type AppScreen =
   'today' | 'timetable' | 'homework' | 'exams' | 'grades' | 'focus' | 'ib-tracker';
 export type WeekType = 'A' | 'B';
 export type SlotWeekType = 'A' | 'B' | 'BOTH';
-export type SubjectLevel = 'SL' | 'HL';
+export type SubjectLevel = 'SL' | 'HL' | 'NONE';
+export type IbGroup = '1' | '2' | '3' | '4' | '5' | '6' | 'OTHER' | 'NONE';
+export type GradingScale = 'ib_1_7' | 'percentage' | 'custom_max';
 export type TaskStatus = 'pending' | 'completed';
 export type TaskPriority = 'low' | 'medium' | 'high';
 export type TaskSource = 'manual' | 'exam_prep' | 'ib_milestone';
@@ -75,6 +77,14 @@ export interface AppSettings {
     eeGrade: IbCoreGrade;
     tokGrade: IbCoreGrade;
     targetTotal: number;
+    gradingScale: GradingScale;
+    customMaxGrade: number;
+    showIbTotal: boolean;
+  };
+  ibCore: {
+    eeEnabled: boolean;
+    tokEnabled: boolean;
+    casEnabled: boolean;
   };
   data: {
     autoBackupEnabled: boolean;
@@ -90,15 +100,28 @@ export interface AppSettings {
 export interface SubjectDto {
   id: string;
   name: string;
-  shortCode: string;
+  shortName: string;
   level: SubjectLevel;
-  colorToken: string;
+  color: string;
+  ibGroup: IbGroup;
+  countsTowardTotal: boolean;
   teacher: string | null;
   room: string | null;
   sortOrder: number;
+  isSample: boolean;
   archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SubjectLinkedCountsDto {
+  tasks: number;
+  exams: number;
+  grades: number;
+  timetableSlots: number;
+  ibCoreItems: number;
+  focusSessions: number;
+  total: number;
 }
 
 export interface TimetableSlotDto {
@@ -194,18 +217,24 @@ export interface SubjectGradeSummaryDto {
   entries: GradeDto[];
   averagePercentage: number | null;
   predictedIbGrade: number | null;
+  convertedGrade: number | null;
 }
 
 export interface GradesSummaryDto {
   subjects: SubjectGradeSummaryDto[];
   subjectPointsTotal: number;
   enteredSubjectsCount: number;
+  countedSubjectsCount: number;
+  countedSubjectsWarning: boolean;
   eeGrade: IbCoreGrade;
   tokGrade: IbCoreGrade;
   coreBonusPoints: number;
   isCoreFailingCondition: boolean;
   predictedTotal: number;
   targetTotal: number;
+  gradingScale: GradingScale;
+  customMaxGrade: number;
+  showIbTotal: boolean;
 }
 
 export interface FocusSessionDto {

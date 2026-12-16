@@ -2,6 +2,7 @@ import { IB_CORE_BONUS_MATRIX } from '../../shared/constants/defaults';
 import type {
   GradeDto,
   GradesSummaryDto,
+  GradingScale,
   IbCoreGrade,
   SubjectDto,
   SubjectGradeSummaryDto,
@@ -33,13 +34,13 @@ export function computeEeTokBonus(
 }
 
 /**
- * Summarizes one subject's grades: weighted average percentage and predicted IB 1..7 grade.
- * If one or more entries have `isPredicted === true` (or `assessmentType === 'predicted'`),
- * the most recent predicted entry sets `predictedIbGrade` directly when it has an `ibGrade`.
+ * Summarizes one subject's grades across IB 1..7, percentage, or custom-max grading scales.
  */
 export function summarizeSubjectGrades(
   subject: SubjectDto,
   entries: GradeDto[],
+  gradingScale: GradingScale = 'ib_1_7',
+  customMaxGrade = 100,
 ): SubjectGradeSummaryDto {
   let weightedPctSum = 0;
   let pctWeightSum = 0;
@@ -78,17 +79,45 @@ export function summarizeSubjectGrades(
     predictedIbGrade = Math.min(7, Math.max(1, raw));
   }
 
+  let convertedGrade: number | null = null;
+  if (gradingScale === 'ib_1_7') {
+    convertedGrade = predictedIbGrade;
+  } else if (gradingScale === 'percentage') {
+    convertedGrade =
+      averagePercentage !== null
+        ? averagePercentage
+        : predictedIbGrade !== null
+          ? Math.round((predictedIbGrade / 7) * 1000) / 10
+          : null;
+  } else {
+    const pct =
+      averagePercentage !== null
+        ? averagePercentage
+        : predictedIbGrade !== null
+          ? (predictedIbGrade / 7) * 100
+          : null;
+    convertedGrade = pct !== null ? Math.round((pct / 100) * customMaxGrade * 10) / 10 : null;
+  }
+
   return {
     subject,
     entries,
     averagePercentage,
     predictedIbGrade,
+    convertedGrade,
   };
 }
 
+export interface ComputeGradesSummaryOptions {
+  gradingScale?: GradingScale;
+  customMaxGrade?: number;
+  showIbTotal?: boolean;
+}
+
 /**
- * Computes the complete IB Diploma 45-point predicted summary across active subjects (up to 6)
- * plus the EE/TOK bonus matrix (`0..3`).
+ * Computes the grade summary across any number of user-defined subjects.
+ * Subjects flagged `countsTowardTotal === true` contribute to the IB total (plus EE/TOK bonus).
+ * Sets `countedSubjectsWarning = true` when IB total is enabled and counted subjects !== 6.
  */
 export function computeGradesSummary(
   subjects: SubjectDto[],
@@ -96,7 +125,12 @@ export function computeGradesSummary(
   eeGrade: IbCoreGrade,
   tokGrade: IbCoreGrade,
   targetTotal: number,
+  options: ComputeGradesSummaryOptions = {},
 ): GradesSummaryDto {
+  const gradingScale = options.gradingScale ?? 'ib_1_7';
+  const customMaxGrade = options.customMaxGrade ?? 100;
+  const showIbTotal = options.showIbTotal ?? true;
+
   const activeSubjects = subjects
     .filter((s) => s.archivedAt === null)
     .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -109,25 +143,40 @@ export function computeGradesSummary(
   }
 
   const subjectSummaries = activeSubjects.map((subject) =>
-    summarizeSubjectGrades(subject, gradesBySubject.get(subject.id) ?? []),
+    summarizeSubjectGrades(
+      subject,
+      gradesBySubject.get(subject.id) ?? [],
+      gradingScale,
+      customMaxGrade,
+    ),
   );
 
-  // Diploma score counts up to 6 active subjects with a predicted grade.
-  const counted = subjectSummaries.filter((s) => s.predictedIbGrade !== null).slice(0, 6);
+  const countedSubjects = subjectSummaries.filter((s) => s.subject.countsTowardTotal);
+  const countedWithGrades = countedSubjects.filter((s) => s.predictedIbGrade !== null);
 
-  const subjectPointsTotal = counted.reduce((acc, s) => acc + (s.predictedIbGrade ?? 0), 0);
+  const subjectPointsTotal = countedWithGrades.reduce(
+    (acc, s) => acc + (s.predictedIbGrade ?? 0),
+    0,
+  );
   const { bonusPoints, isFailingCondition } = computeEeTokBonus(eeGrade, tokGrade);
   const predictedTotal = subjectPointsTotal + bonusPoints;
+  const countedSubjectsCount = countedSubjects.length;
+  const countedSubjectsWarning = showIbTotal && gradingScale === 'ib_1_7' && countedSubjectsCount !== 6;
 
   return {
     subjects: subjectSummaries,
     subjectPointsTotal,
-    enteredSubjectsCount: counted.length,
+    enteredSubjectsCount: countedWithGrades.length,
+    countedSubjectsCount,
+    countedSubjectsWarning,
     eeGrade,
     tokGrade,
     coreBonusPoints: bonusPoints,
     isCoreFailingCondition: isFailingCondition,
     predictedTotal,
     targetTotal,
+    gradingScale,
+    customMaxGrade,
+    showIbTotal,
   };
 }

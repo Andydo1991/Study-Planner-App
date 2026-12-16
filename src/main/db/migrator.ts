@@ -64,11 +64,29 @@ export async function runMigrations(
   );
 
   for (const migration of pending) {
-    const applyOne = db.transaction(() => {
-      db.exec(migration.sql);
-      insertRecord.run(migration.version, migration.name, new Date().toISOString());
-    });
-    applyOne();
+    const disableFk = migration.sql.includes('-- pragma:disable-fk');
+    if (disableFk) {
+      db.pragma('foreign_keys = OFF');
+    }
+    try {
+      const applyOne = db.transaction(() => {
+        db.exec(migration.sql);
+        insertRecord.run(migration.version, migration.name, new Date().toISOString());
+      });
+      applyOne();
+    } finally {
+      if (disableFk) {
+        db.pragma('foreign_keys = ON');
+      }
+    }
+    if (disableFk) {
+      const fkViolations = db.pragma('foreign_key_check') as unknown[];
+      if (fkViolations.length > 0) {
+        throw new Error(
+          `Foreign key integrity check failed after ${migration.name}: ${JSON.stringify(fkViolations)}`,
+        );
+      }
+    }
     appliedNow.push(migration.version);
   }
 

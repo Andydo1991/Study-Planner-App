@@ -17,6 +17,7 @@ import type {
   IbMilestoneDto,
   SearchResultDto,
   SubjectDto,
+  SubjectLinkedCountsDto,
   SubtaskDto,
   SupportedLocale,
   TaskWithSubtasksDto,
@@ -61,6 +62,13 @@ export interface OnboardingInput {
   weekAbStartType: WeekType;
   launchAtLogin: boolean;
   loadSeedData: boolean;
+  subjects?: UpsertSubjectData[] | undefined;
+  ibCore?: {
+    eeEnabled: boolean;
+    tokEnabled: boolean;
+    casEnabled: boolean;
+  } | undefined;
+  showIbTotal?: boolean | undefined;
 }
 
 export interface NotificationStatusDto {
@@ -81,6 +89,8 @@ export interface StudyPlannerAPI {
     getBootstrap(): Promise<Result<BootstrapState>>;
     completeOnboarding(input: OnboardingInput): Promise<Result<void>>;
     loadSeedData(input: { resetExisting: boolean }): Promise<Result<void>>;
+    removeSampleData(): Promise<Result<void>>;
+    hasSampleData(): Promise<Result<boolean>>;
     recoverDb(input: {
       action: 'restore_backup' | 'reset_empty';
       backupFileName?: string;
@@ -90,6 +100,9 @@ export interface StudyPlannerAPI {
     list(input?: { includeArchived?: boolean }): Promise<Result<SubjectDto[]>>;
     upsert(input: UpsertSubjectData): Promise<Result<SubjectDto>>;
     archive(input: { id: string; archived: boolean }): Promise<Result<void>>;
+    reorder(input: { orderedIds: string[] }): Promise<Result<void>>;
+    getLinkedCounts(input: { id: string }): Promise<Result<SubjectLinkedCountsDto>>;
+    deletePermanent(input: { id: string }): Promise<Result<void>>;
   };
   timetable: {
     getWeek(input: { dateIso: string }): Promise<Result<WeekScheduleDto>>;

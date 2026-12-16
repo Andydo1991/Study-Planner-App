@@ -19,12 +19,39 @@ export const AppScreenSchema = z.enum([
   'ib-tracker',
 ]);
 
+export const UpsertSubjectSchema = z.object({
+  id: idStr.optional(),
+  name: z.string().trim().min(1).max(120),
+  shortName: z.string().trim().max(6).optional(),
+  level: z.enum(['SL', 'HL', 'NONE']).optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  ibGroup: z.enum(['1', '2', '3', '4', '5', '6', 'OTHER', 'NONE']).optional(),
+  countsTowardTotal: z.boolean().optional(),
+  teacher: z.string().max(120).nullable().optional(),
+  room: z.string().max(60).nullable().optional(),
+  sortOrder: z.number().int().min(0).max(1000).optional(),
+  isSample: z.boolean().optional(),
+});
+
+export const ReorderSubjectsSchema = z.object({
+  orderedIds: z.array(idStr).min(1),
+});
+
 export const OnboardingInputSchema = z.object({
   language: LocaleSchema,
   weekAbStartDate: dateOnlyStr,
   weekAbStartType: WeekTypeSchema,
   launchAtLogin: z.boolean(),
   loadSeedData: z.boolean(),
+  subjects: z.array(UpsertSubjectSchema).optional(),
+  ibCore: z
+    .object({
+      eeEnabled: z.boolean(),
+      tokEnabled: z.boolean(),
+      casEnabled: z.boolean(),
+    })
+    .optional(),
+  showIbTotal: z.boolean().optional(),
 });
 
 export const LoadSeedSchema = z.object({ resetExisting: z.boolean() });
@@ -34,17 +61,6 @@ export const RecoverDbSchema = z.object({
 });
 
 export const SubjectsListSchema = z.object({ includeArchived: z.boolean().optional() }).optional();
-
-export const UpsertSubjectSchema = z.object({
-  id: idStr.optional(),
-  name: z.string().trim().min(1).max(120),
-  shortCode: z.string().trim().min(1).max(12),
-  level: z.enum(['SL', 'HL']),
-  colorToken: z.string().min(1).max(40),
-  teacher: z.string().max(120).nullable().optional(),
-  room: z.string().max(60).nullable().optional(),
-  sortOrder: z.number().int().min(0).max(100).optional(),
-});
 
 export const ArchiveSubjectSchema = z.object({ id: idStr, archived: z.boolean() });
 
@@ -261,6 +277,16 @@ export const PartialSettingsSchema = z
         eeGrade: z.enum(['A', 'B', 'C', 'D', 'E']).optional(),
         tokGrade: z.enum(['A', 'B', 'C', 'D', 'E']).optional(),
         targetTotal: z.number().int().min(24).max(45).optional(),
+        gradingScale: z.enum(['ib_1_7', 'percentage', 'custom_max']).optional(),
+        customMaxGrade: z.number().min(1).max(1000).optional(),
+        showIbTotal: z.boolean().optional(),
+      })
+      .optional(),
+    ibCore: z
+      .object({
+        eeEnabled: z.boolean().optional(),
+        tokEnabled: z.boolean().optional(),
+        casEnabled: z.boolean().optional(),
       })
       .optional(),
     data: z

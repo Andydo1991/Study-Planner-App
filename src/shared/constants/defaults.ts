@@ -10,16 +10,7 @@ export const IB_CORE_BONUS_MATRIX: Record<IbCoreGrade, Record<IbCoreGrade, numbe
   E: { A: 0, B: 0, C: 0, D: 0, E: 0 },
 };
 
-export const SUBJECT_COLOR_TOKENS = [
-  'subject-blue',
-  'subject-green',
-  'subject-purple',
-  'subject-amber',
-  'subject-rose',
-  'subject-teal',
-] as const;
-
-export const CURRENT_EXPORT_SCHEMA_VERSION = 1;
+export const CURRENT_EXPORT_SCHEMA_VERSION = 2;
 
 export function createDefaultSettings(todayMondayIso: string): AppSettings {
   return {
@@ -73,6 +64,14 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
       eeGrade: 'B',
       tokGrade: 'B',
       targetTotal: 38,
+      gradingScale: 'ib_1_7',
+      customMaxGrade: 100,
+      showIbTotal: true,
+    },
+    ibCore: {
+      eeEnabled: true,
+      tokEnabled: true,
+      casEnabled: true,
     },
     data: {
       autoBackupEnabled: true,

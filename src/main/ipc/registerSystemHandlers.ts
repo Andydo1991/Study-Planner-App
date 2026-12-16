@@ -87,8 +87,31 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
           weekAbStartType: input.weekAbStartType,
         },
         startup: { ...current.startup, launchAtLogin: input.launchAtLogin },
+        grades: {
+          ...current.grades,
+          ...(input.showIbTotal !== undefined ? { showIbTotal: input.showIbTotal } : {}),
+        },
+        ibCore: input.ibCore ? { ...current.ibCore, ...input.ibCore } : current.ibCore,
         onboardingCompleted: true,
       });
+      if (input.subjects && input.subjects.length > 0) {
+        input.subjects.forEach((subj, idx) => {
+          const clean = {
+            name: subj.name,
+            ...(subj.shortName !== undefined ? { shortName: subj.shortName } : {}),
+            ...(subj.level !== undefined ? { level: subj.level } : {}),
+            ...(subj.color !== undefined ? { color: subj.color } : {}),
+            ...(subj.ibGroup !== undefined ? { ibGroup: subj.ibGroup } : {}),
+            ...(subj.countsTowardTotal !== undefined
+              ? { countsTowardTotal: subj.countsTowardTotal }
+              : {}),
+            ...(subj.teacher !== undefined ? { teacher: subj.teacher } : {}),
+            ...(subj.room !== undefined ? { room: subj.room } : {}),
+            sortOrder: subj.sortOrder ?? idx,
+          };
+          deps.services!.subjects.upsert(clean);
+        });
+      }
       if (input.loadSeedData) {
         deps.services.seed.seedSampleData(input.language, false);
       }
@@ -101,6 +124,17 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
     if (!deps.services) return err('DB_CORRUPTED', 'errors:db.corrupted');
     deps.services.seed.seedSampleData(deps.getLocale(), input.resetExisting);
     return ok(undefined);
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.APP_REMOVE_SAMPLE_DATA, VoidInputSchema, logger, () => {
+    if (!deps.services) return err('DB_CORRUPTED', 'errors:db.corrupted');
+    deps.services.seed.removeSampleData();
+    return ok(undefined);
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.APP_HAS_SAMPLE_DATA, VoidInputSchema, logger, () => {
+    if (!deps.services) return ok(false);
+    return ok(deps.services.seed.hasSampleData());
   });
 
   registerValidatedHandler(IPC_CHANNELS.APP_RECOVER_DB, RecoverDbSchema, logger, async (input) => {

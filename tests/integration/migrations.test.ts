@@ -7,13 +7,13 @@ import { runMigrations } from '../../src/main/db/migrator';
 import { createAppServices } from '../../src/main/db/sqliteRepositories';
 
 describe('SQLite migrations & seed data', () => {
-  it('applies 0001_initial.sql idempotently and passes quick_check', async () => {
+  it('applies migrations idempotently and passes quick_check', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'sp-mig-'));
     const dbPath = join(dir, 'test.db');
     const db = openDatabase(dbPath);
     try {
       const first = await runMigrations(db, resolve('migrations'), join(dir, 'backups'));
-      expect(first).toEqual([1]);
+      expect(first).toEqual([1, 2]);
       expect(runQuickCheck(db)).toBe(true);
 
       const second = await runMigrations(db, resolve('migrations'), join(dir, 'backups'));
@@ -27,7 +27,7 @@ describe('SQLite migrations & seed data', () => {
     }
   });
 
-  it('seeds localized IB sample data and computes dashboard & grades', async () => {
+  it('seeds generic sample data when no subjects exist and computes dashboard & grades', async () => {
     const db = openDatabase(':memory:');
     try {
       await runMigrations(db, resolve('migrations'));
@@ -38,15 +38,15 @@ describe('SQLite migrations & seed data', () => {
 
       services.seed.seedSampleData('vi', false);
       const subjects = services.subjects.list();
-      expect(subjects).toHaveLength(6);
-      expect(subjects[0]?.name).toBe('Toán học AA');
+      expect(subjects).toHaveLength(3);
+      expect(subjects.every((s) => s.isSample)).toBe(true);
 
       const summary = services.grades.getSummary();
-      expect(summary.enteredSubjectsCount).toBe(6);
-      expect(summary.predictedTotal).toBeGreaterThan(30);
+      expect(summary.enteredSubjectsCount).toBe(3);
+      expect(summary.predictedTotal).toBeGreaterThan(15);
 
       const cas = services.ibCore.listCasLogs();
-      expect(cas.totalsByStrand.service).toBe(2.5);
+      expect(cas.totalsByStrand.service).toBe(2);
     } finally {
       db.close();
     }

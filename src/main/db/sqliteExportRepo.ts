@@ -3,11 +3,21 @@ import type { ExportBundleData, ExportRepository } from '../../core/types/reposi
 import {
   createExamRepo,
   createGradeRepo,
-  createSubjectRepo,
   createTaskRepo,
   createTimetableRepo,
 } from './sqliteCoreRepos';
 import { createFocusRepo, createIbCoreRepo, createSettingsRepo } from './sqliteExtraRepos';
+import { createSubjectRepo } from './sqliteSubjectRepo';
+
+const SAMPLE_TABLES = [
+  'cas_logs',
+  'ib_core_items',
+  'grades',
+  'exams',
+  'tasks',
+  'timetable_slots',
+  'subjects',
+] as const;
 
 export function createExportRepo(db: Database.Database): ExportRepository {
   const subjectsRepo = createSubjectRepo(db);
@@ -26,7 +36,9 @@ export function createExportRepo(db: Database.Database): ExportRepository {
       const subtasks = tasksFull.flatMap((t) => t.subtasks);
 
       const examsFull = examRepo.list(true);
-      const exams = examsFull.map(({ revisionItems: _r, readinessPercent: _p, ...rest }) => rest);
+      const exams = examsFull.map(
+        ({ revisionItems: _r, readinessPercent: _p, ...rest }) => rest,
+      );
       const examRevisionItems = examsFull.flatMap((e) => e.revisionItems);
 
       const ibFull = ibRepo.listCoreItems();
@@ -47,6 +59,22 @@ export function createExportRepo(db: Database.Database): ExportRepository {
         casLogs: ibRepo.listCasLogs(),
         focusSessions: focusRepo.list(10_000),
       };
+    },
+    hasSampleData(): boolean {
+      for (const table of SAMPLE_TABLES) {
+        const row = db
+          .prepare(`SELECT 1 AS found FROM ${table} WHERE is_sample = 1 LIMIT 1`)
+          .get() as { found: number } | undefined;
+        if (row) return true;
+      }
+      return false;
+    },
+    removeSampleData(): void {
+      db.transaction(() => {
+        for (const table of SAMPLE_TABLES) {
+          db.prepare(`DELETE FROM ${table} WHERE is_sample = 1`).run();
+        }
+      })();
     },
     clearAllData() {
       db.transaction(() => {
@@ -86,25 +114,26 @@ export function createExportRepo(db: Database.Database): ExportRepository {
           DELETE FROM settings;
         `);
 
-        const insSet = db.prepare(
-          'INSERT INTO settings (key, value_json, updated_at) VALUES (?, ?, ?)',
-        );
+        const insSet = db.prepare('INSERT INTO settings (key, value_json, updated_at) VALUES (?, ?, ?)');
         for (const s of bundle.settings) insSet.run(s.key, s.valueJson, s.updatedAt);
 
         const insSub = db.prepare(
-          `INSERT INTO subjects (id, name, short_code, level, color_token, teacher, room, sort_order, archived_at, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO subjects (id, name, short_code, level, color, ib_group, counts_toward_total, teacher, room, sort_order, is_sample, archived_at, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const s of bundle.subjects) {
           insSub.run(
             s.id,
             s.name,
-            s.shortCode,
+            s.shortName,
             s.level,
-            s.colorToken,
+            s.color,
+            s.ibGroup,
+            s.countsTowardTotal ? 1 : 0,
             s.teacher,
             s.room,
             s.sortOrder,
+            s.isSample ? 1 : 0,
             s.archivedAt,
             s.createdAt,
             s.updatedAt,
@@ -116,19 +145,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const sl of bundle.timetableSlots) {
-          insSlot.run(
-            sl.id,
-            sl.subjectId,
-            sl.weekType,
-            sl.dayOfWeek,
-            sl.periodIndex,
-            sl.startTime,
-            sl.endTime,
-            sl.roomOverride,
-            sl.notes,
-            sl.createdAt,
-            sl.updatedAt,
-          );
+          insSlot.run(sl.id, sl.subjectId, sl.weekType, sl.dayOfWeek, sl.periodIndex, sl.startTime, sl.endTime, sl.roomOverride, sl.notes, sl.createdAt, sl.updatedAt);
         }
 
         const insTask = db.prepare(
@@ -136,20 +153,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const t of bundle.tasks) {
-          insTask.run(
-            t.id,
-            t.subjectId,
-            t.title,
-            t.description,
-            t.dueAt,
-            t.status,
-            t.priority,
-            t.estimatedMinutes,
-            t.source,
-            t.completedAt,
-            t.createdAt,
-            t.updatedAt,
-          );
+          insTask.run(t.id, t.subjectId, t.title, t.description, t.dueAt, t.status, t.priority, t.estimatedMinutes, t.source, t.completedAt, t.createdAt, t.updatedAt);
         }
 
         const insSubtask = db.prepare(
@@ -157,15 +161,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const st of bundle.subtasks) {
-          insSubtask.run(
-            st.id,
-            st.taskId,
-            st.title,
-            st.isCompleted ? 1 : 0,
-            st.sortOrder,
-            st.createdAt,
-            st.updatedAt,
-          );
+          insSubtask.run(st.id, st.taskId, st.title, st.isCompleted ? 1 : 0, st.sortOrder, st.createdAt, st.updatedAt);
         }
 
         const insExam = db.prepare(
@@ -173,19 +169,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const e of bundle.exams) {
-          insExam.run(
-            e.id,
-            e.subjectId,
-            e.title,
-            e.paperName,
-            e.examAt,
-            e.durationMinutes,
-            e.location,
-            e.syllabusNotes,
-            e.status,
-            e.createdAt,
-            e.updatedAt,
-          );
+          insExam.run(e.id, e.subjectId, e.title, e.paperName, e.examAt, e.durationMinutes, e.location, e.syllabusNotes, e.status, e.createdAt, e.updatedAt);
         }
 
         const insRev = db.prepare(
@@ -193,15 +177,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const r of bundle.examRevisionItems) {
-          insRev.run(
-            r.id,
-            r.examId,
-            r.title,
-            r.isCompleted ? 1 : 0,
-            r.sortOrder,
-            r.createdAt,
-            r.updatedAt,
-          );
+          insRev.run(r.id, r.examId, r.title, r.isCompleted ? 1 : 0, r.sortOrder, r.createdAt, r.updatedAt);
         }
 
         const insGrade = db.prepare(
@@ -209,20 +185,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const g of bundle.grades) {
-          insGrade.run(
-            g.id,
-            g.subjectId,
-            g.title,
-            g.assessmentType,
-            g.score,
-            g.maxScore,
-            g.ibGrade,
-            g.weight,
-            g.isPredicted ? 1 : 0,
-            g.recordedAt,
-            g.createdAt,
-            g.updatedAt,
-          );
+          insGrade.run(g.id, g.subjectId, g.title, g.assessmentType, g.score, g.maxScore, g.ibGrade, g.weight, g.isPredicted ? 1 : 0, g.recordedAt, g.createdAt, g.updatedAt);
         }
 
         const insIb = db.prepare(
@@ -230,17 +193,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const item of bundle.ibCoreItems) {
-          insIb.run(
-            item.id,
-            item.category,
-            item.subjectId,
-            item.title,
-            item.description,
-            item.targetDate,
-            item.status,
-            item.createdAt,
-            item.updatedAt,
-          );
+          insIb.run(item.id, item.category, item.subjectId, item.title, item.description, item.targetDate, item.status, item.createdAt, item.updatedAt);
         }
 
         const insMs = db.prepare(
@@ -248,17 +201,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const m of bundle.ibMilestones) {
-          insMs.run(
-            m.id,
-            m.ibCoreItemId,
-            m.title,
-            m.dueAt,
-            m.isCompleted ? 1 : 0,
-            m.completedAt,
-            m.sortOrder,
-            m.createdAt,
-            m.updatedAt,
-          );
+          insMs.run(m.id, m.ibCoreItemId, m.title, m.dueAt, m.isCompleted ? 1 : 0, m.completedAt, m.sortOrder, m.createdAt, m.updatedAt);
         }
 
         const insCas = db.prepare(
@@ -266,17 +209,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const c of bundle.casLogs) {
-          insCas.run(
-            c.id,
-            c.strand,
-            c.title,
-            c.activityDate,
-            c.hours,
-            c.reflection,
-            c.supervisorName,
-            c.createdAt,
-            c.updatedAt,
-          );
+          insCas.run(c.id, c.strand, c.title, c.activityDate, c.hours, c.reflection, c.supervisorName, c.createdAt, c.updatedAt);
         }
 
         const insFocus = db.prepare(
@@ -284,18 +217,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         );
         for (const f of bundle.focusSessions) {
-          insFocus.run(
-            f.id,
-            f.taskId,
-            f.subjectId,
-            f.mode,
-            f.plannedMinutes,
-            f.actualMinutes,
-            f.startedAt,
-            f.endedAt,
-            f.status,
-            f.createdAt,
-          );
+          insFocus.run(f.id, f.taskId, f.subjectId, f.mode, f.plannedMinutes, f.actualMinutes, f.startedAt, f.endedAt, f.status, f.createdAt);
         }
 
         return {

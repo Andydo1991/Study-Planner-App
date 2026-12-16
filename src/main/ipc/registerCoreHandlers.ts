@@ -8,6 +8,7 @@ import {
   ListIbCoreSchema,
   LogFocusSessionSchema,
   NotifyFocusCompleteSchema,
+  ReorderSubjectsSchema,
   SearchQuerySchema,
   SetCoreBonusSchema,
   SubjectsListSchema,
@@ -55,6 +56,21 @@ export function registerCoreHandlers(
   );
   registerValidatedHandler(IPC_CHANNELS.SUBJECTS_ARCHIVE, ArchiveSubjectSchema, logger, (input) =>
     services.subjects.setArchived(input.id, input.archived),
+  );
+  registerValidatedHandler(IPC_CHANNELS.SUBJECTS_REORDER, ReorderSubjectsSchema, logger, (input) =>
+    services.subjects.reorder(input.orderedIds),
+  );
+  registerValidatedHandler(
+    IPC_CHANNELS.SUBJECTS_GET_LINKED_COUNTS,
+    IdParamSchema,
+    logger,
+    (input) => services.subjects.getLinkedCounts(input.id),
+  );
+  registerValidatedHandler(
+    IPC_CHANNELS.SUBJECTS_DELETE_PERMANENT,
+    IdParamSchema,
+    logger,
+    (input) => services.subjects.deletePermanent(input.id),
   );
 
   registerValidatedHandler(IPC_CHANNELS.TIMETABLE_GET_WEEK, GetWeekSchema, logger, (input) =>

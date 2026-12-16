@@ -14,6 +14,7 @@ import type {
   ReminderStatus,
   SearchResultDto,
   SubjectDto,
+  SubjectLinkedCountsDto,
   SubtaskDto,
   TaskStatus,
   TaskWithSubtasksDto,
@@ -78,20 +79,25 @@ export interface SubjectRepository {
   findById(id: string): SubjectDto | null;
   upsert(data: UpsertSubjectData & { id: string; nowIso: string }): SubjectDto;
   setArchived(id: string, archivedAt: string | null, nowIso: string): void;
+  reorder(orderedIds: string[], nowIso: string): void;
+  getLinkedCounts(id: string): SubjectLinkedCountsDto;
+  deletePermanent(id: string): void;
 }
 
 export interface TimetableRepository {
   listAll(): TimetableSlotDto[];
   listForWeekType(weekType: 'A' | 'B'): TimetableSlotDto[];
   findById(id: string): TimetableSlotDto | null;
-  upsert(data: UpsertTimetableSlotData & { id: string; nowIso: string }): TimetableSlotDto;
+  upsert(
+    data: UpsertTimetableSlotData & { id: string; nowIso: string; isSample?: boolean },
+  ): TimetableSlotDto;
   delete(id: string): void;
 }
 
 export interface TaskRepository {
   list(filter: TaskFilter): TaskWithSubtasksDto[];
   findById(id: string): TaskWithSubtasksDto | null;
-  upsert(data: UpsertTaskData & { id: string; nowIso: string }): TaskWithSubtasksDto;
+  upsert(data: UpsertTaskData & { id: string; nowIso: string; isSample?: boolean }): TaskWithSubtasksDto;
   toggleStatus(id: string, status: TaskStatus, nowIso: string): TaskWithSubtasksDto | null;
   delete(id: string): void;
   upsertSubtask(data: UpsertSubtaskData & { id: string; nowIso: string }): SubtaskDto;
@@ -101,7 +107,7 @@ export interface TaskRepository {
 export interface ExamRepository {
   list(includeCompleted: boolean): ExamWithChecklistDto[];
   findById(id: string): ExamWithChecklistDto | null;
-  upsert(data: UpsertExamData & { id: string; nowIso: string }): ExamWithChecklistDto;
+  upsert(data: UpsertExamData & { id: string; nowIso: string; isSample?: boolean }): ExamWithChecklistDto;
   delete(id: string): void;
   upsertRevisionItem(
     data: UpsertRevisionItemData & { id: string; nowIso: string },
@@ -112,7 +118,7 @@ export interface ExamRepository {
 export interface GradeRepository {
   listAll(): GradeDto[];
   findById(id: string): GradeDto | null;
-  upsert(data: UpsertGradeData & { id: string; nowIso: string }): GradeDto;
+  upsert(data: UpsertGradeData & { id: string; nowIso: string; isSample?: boolean }): GradeDto;
   delete(id: string): void;
 }
 
@@ -125,13 +131,15 @@ export interface IbCoreRepository {
   listCoreItems(category?: IbCategory): IbCoreItemWithMilestonesDto[];
   findCoreItemById(id: string): IbCoreItemWithMilestonesDto | null;
   upsertCoreItem(
-    data: UpsertIbCoreItemData & { id: string; nowIso: string },
+    data: UpsertIbCoreItemData & { id: string; nowIso: string; isSample?: boolean },
   ): IbCoreItemWithMilestonesDto;
   findMilestoneById(id: string): IbMilestoneDto | null;
   upsertMilestone(data: UpsertIbMilestoneData & { id: string; nowIso: string }): IbMilestoneDto;
   listCasLogs(): CasLogDto[];
   findCasLogById(id: string): CasLogDto | null;
-  upsertCasLog(data: UpsertCasLogData & { id: string; nowIso: string }): CasLogDto;
+  upsertCasLog(
+    data: UpsertCasLogData & { id: string; nowIso: string; isSample?: boolean },
+  ): CasLogDto;
   deleteCasLog(id: string): void;
 }
 
@@ -173,4 +181,6 @@ export interface ExportRepository {
   exportAll(): ExportBundleData;
   replaceAllInTransaction(bundle: ExportBundleData): Record<string, number>;
   clearAllData(): void;
+  removeSampleData(): void;
+  hasSampleData(): boolean;
 }

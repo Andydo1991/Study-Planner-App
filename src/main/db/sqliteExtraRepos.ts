@@ -187,8 +187,8 @@ export function createIbCoreRepo(db: Database.Database): IbCoreRepository {
     },
     upsertCoreItem(data) {
       db.prepare(
-        `INSERT INTO ib_core_items (id, category, subject_id, title, description, target_date, status, created_at, updated_at)
-         VALUES (@id, @category, @subjectId, @title, @description, @targetDate, @status, @nowIso, @nowIso)
+        `INSERT INTO ib_core_items (id, category, subject_id, title, description, target_date, status, is_sample, created_at, updated_at)
+         VALUES (@id, @category, @subjectId, @title, @description, @targetDate, @status, @isSample, @nowIso, @nowIso)
          ON CONFLICT(id) DO UPDATE SET
            category = excluded.category,
            subject_id = excluded.subject_id,
@@ -205,6 +205,7 @@ export function createIbCoreRepo(db: Database.Database): IbCoreRepository {
         description: data.description ?? null,
         targetDate: data.targetDate ?? null,
         status: data.status ?? 'not_started',
+        isSample: data.isSample ? 1 : 0,
         nowIso: data.nowIso,
       });
       return this.findCoreItemById(data.id)!;
@@ -251,8 +252,8 @@ export function createIbCoreRepo(db: Database.Database): IbCoreRepository {
     },
     upsertCasLog(data) {
       db.prepare(
-        `INSERT INTO cas_logs (id, strand, title, activity_date, hours, reflection, supervisor_name, created_at, updated_at)
-         VALUES (@id, @strand, @title, @activityDate, @hours, @reflection, @supervisorName, @nowIso, @nowIso)
+        `INSERT INTO cas_logs (id, strand, title, activity_date, hours, reflection, supervisor_name, is_sample, created_at, updated_at)
+         VALUES (@id, @strand, @title, @activityDate, @hours, @reflection, @supervisorName, @isSample, @nowIso, @nowIso)
          ON CONFLICT(id) DO UPDATE SET
            strand = excluded.strand,
            title = excluded.title,
@@ -269,6 +270,7 @@ export function createIbCoreRepo(db: Database.Database): IbCoreRepository {
         hours: data.hours,
         reflection: data.reflection ?? null,
         supervisorName: data.supervisorName ?? null,
+        isSample: data.isSample ? 1 : 0,
         nowIso: data.nowIso,
       });
       return this.findCasLogById(data.id)!;
@@ -438,11 +440,12 @@ export function createSearchRepo(db: Database.Database): SearchRepository {
         level: string;
       }>;
       for (const s of subjects) {
+        const parts = [s.short_code.trim(), s.level !== 'NONE' ? s.level : ''].filter(Boolean);
         results.push({
           type: 'subject',
           id: s.id,
           title: s.name,
-          subtitle: `${s.short_code} Â· ${s.level}`,
+          subtitle: parts.join(' \u00b7 '),
           route: 'timetable',
         });
       }

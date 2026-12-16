@@ -5,6 +5,7 @@ import type {
   FocusMode,
   FocusSessionStatus,
   IbCategory,
+  IbGroup,
   IbItemStatus,
   SlotWeekType,
   SubjectLevel,
@@ -26,12 +27,15 @@ export interface TaskFilter {
 export interface UpsertSubjectData {
   id?: string | undefined;
   name: string;
-  shortCode: string;
-  level: SubjectLevel;
-  colorToken: string;
+  shortName?: string | undefined;
+  level?: SubjectLevel | undefined;
+  color?: string | undefined;
+  ibGroup?: IbGroup | undefined;
+  countsTowardTotal?: boolean | undefined;
   teacher?: string | null | undefined;
   room?: string | null | undefined;
   sortOrder?: number | undefined;
+  isSample?: boolean | undefined;
 }
 
 export interface UpsertTimetableSlotData {

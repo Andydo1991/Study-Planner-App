@@ -19,9 +19,9 @@ describe('TaskService & SQLite TaskRepository', () => {
     const { db, services } = await makeServices();
     const subj = services.subjects.upsert({
       name: 'Physics',
-      shortCode: 'PHYS',
+      shortName: 'PHYS',
       level: 'HL',
-      colorToken: 'subject-purple',
+      color: '#7c3aed',
     });
     expect(subj.ok).toBe(true);
     if (!subj.ok) return;
@@ -68,9 +68,9 @@ describe('TaskService & SQLite TaskRepository', () => {
     const { db, services } = await makeServices();
     const subj = services.subjects.upsert({
       name: 'Chemistry',
-      shortCode: 'CHEM',
+      shortName: 'CHEM',
       level: 'SL',
-      colorToken: 'subject-teal',
+      color: '#0d9488',
     });
     if (!subj.ok) return;
     const t = services.tasks.upsert({ subjectId: subj.data.id, title: 'Lab Report' });

@@ -30,7 +30,7 @@ describe('JSON export/import, auto-backup & corrupted-DB recovery', () => {
 
     const impRes = services.export.importBundle(validated.data);
     expect(impRes.ok).toBe(true);
-    expect(services.subjects.list()).toHaveLength(6);
+    expect(services.subjects.list()).toHaveLength(3);
     expect(services.tasks.list({ status: 'all' })).toHaveLength(3);
     db.close();
   });
@@ -46,9 +46,9 @@ describe('JSON export/import, auto-backup & corrupted-DB recovery', () => {
       const services = createAppServices(db);
       services.subjects.upsert({
         name: 'Economics',
-        shortCode: 'ECON',
+        shortName: 'ECON',
         level: 'HL',
-        colorToken: 'subject-green',
+        color: '#16a34a',
       });
 
       const created = await runAutoBackupIfDue(db, backupsDir, 2);
@@ -81,11 +81,14 @@ describe('JSON export/import, auto-backup & corrupted-DB recovery', () => {
       expect(restored.ok).toBe(true);
 
       const reopened = openDatabase(dbPath);
-      expect(runQuickCheck(reopened)).toBe(true);
-      const recoveredSubjects = createAppServices(reopened).subjects.list();
-      expect(recoveredSubjects).toHaveLength(1);
-      expect(recoveredSubjects[0]?.shortCode).toBe('ECON');
-      reopened.close();
+      try {
+        expect(runQuickCheck(reopened)).toBe(true);
+        const recoveredSubjects = createAppServices(reopened).subjects.list();
+        expect(recoveredSubjects).toHaveLength(1);
+        expect(recoveredSubjects[0]?.shortName).toBe('ECON');
+      } finally {
+        reopened.close();
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
     }

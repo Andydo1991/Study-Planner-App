@@ -16,10 +16,10 @@ import type { Clock, IdGenerator } from '../../core/types/repositories';
 import {
   createExamRepo,
   createGradeRepo,
-  createSubjectRepo,
   createTaskRepo,
   createTimetableRepo,
 } from './sqliteCoreRepos';
+import { createSubjectRepo } from './sqliteSubjectRepo';
 import {
   createFocusRepo,
   createIbCoreRepo,
