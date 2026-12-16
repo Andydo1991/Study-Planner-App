@@ -154,13 +154,13 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 .sp-chapter-night, .sp-chapter-wine, .sp-chapter-pine {
   position: relative; border-radius: var(--radius-xl); padding: 28px; overflow: hidden;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 16px 16px;
 }
 .sp-chapter-night {
-  background-color: var(--night); border: 1px solid var(--night-control); color: var(--night-title);
-  background-image: var(--aurora), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 100% 100%, 18px 18px;
+  background-color: var(--night); border: 1px solid rgba(218, 208, 255, 0.14); color: var(--night-title);
+  background-image:
+    radial-gradient(65% 75% at 82% 20%, rgba(176, 92, 224, 0.42), transparent 65%),
+    radial-gradient(55% 65% at 18% 85%, rgba(79, 70, 229, 0.28), transparent 65%),
+    linear-gradient(155deg, #1b1445 0%, #140f33 55%, #1c1342 100%);
 }
 .sp-chapter-night .sp-eyebrow,
 .sp-chapter-night .sp-muted,
@@ -172,8 +172,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   background: var(--night-control); color: var(--night-title); box-shadow: none;
 }
 .sp-chapter-night .sp-select {
-  background: rgba(18, 16, 27, 0.55); border-color: rgba(255, 255, 255, 0.16); color: #f2efe8;
+  background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.16); color: #f2efe8;
 }
+.sp-chapter-night .sp-select option { background-color: #1a1240; color: #f2efe8; }
 .sp-chapter-night .sp-btn:not(.sp-btn-primary):not(.sp-btn-ghost) {
   background: var(--night-control); color: var(--night-title);
 }
@@ -184,11 +185,17 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 .sp-chapter-night .sp-btn-ghost:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12); color: #f2efe8;
 }
-.sp-chapter-night circle:first-of-type { stroke: rgba(255, 255, 255, 0.08) !important; }
+.sp-chapter-night circle:first-of-type { stroke: rgba(255, 255, 255, 0.1) !important; }
 .sp-chapter-night circle:last-of-type { stroke: var(--night-title) !important; }
+:is(.sp-chapter-night, .sp-chapter-wine, .sp-chapter-pine) .sp-progress-track {
+  background: rgba(255, 255, 255, 0.12);
+}
 
 .sp-chapter-wine {
   background-color: var(--wine); border: 1px solid var(--wine-control); color: var(--wine-title);
+  background-image:
+    radial-gradient(60% 80% at 88% 20%, rgba(242, 107, 74, 0.22), transparent 65%),
+    linear-gradient(155deg, #2b0f22 0%, #220b1b 100%);
 }
 .sp-chapter-wine .sp-muted,
 .sp-chapter-wine .sp-caption { color: rgba(255, 198, 176, 0.8); }
@@ -200,6 +207,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 }
 .sp-chapter-pine {
   background-color: var(--pine); border: 1px solid var(--pine-control); color: var(--pine-title);
+  background-image:
+    radial-gradient(60% 80% at 88% 20%, rgba(31, 138, 101, 0.28), transparent 65%),
+    linear-gradient(155deg, #0e3a31 0%, #0a2c25 100%);
 }
 .sp-chapter-pine .sp-muted,
 .sp-chapter-pine .sp-caption { color: rgba(196, 241, 227, 0.8); }
