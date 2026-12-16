@@ -36,6 +36,7 @@ export function FocusView(): JSX.Element {
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
 
   const timer = useTimerStore();
+  const [livePct, setLivePct] = useState<number | null>(null);
   const [history, setHistory] = useState<FocusSessionDto[]>([]);
   const [tasks, setTasks] = useState<TaskWithSubtasksDto[]>([]);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
@@ -55,6 +56,30 @@ export function FocusView(): JSX.Element {
     void load();
   }, [load, dataRevision]);
 
+  useEffect(() => {
+    if (
+      !timer.running ||
+      timer.targetEndMs === null ||
+      document.documentElement.dataset['motion'] === 'off'
+    ) {
+      setLivePct(null);
+      return;
+    }
+    const endMs = timer.targetEndMs;
+    const totalMs = Math.max(1000, timer.plannedMinutes * 60 * 1000);
+    let rafId = 0;
+    const frame = (): void => {
+      const remainingMs = Math.max(0, endMs - Date.now());
+      const pct = Math.max(0, Math.min(100, ((totalMs - remainingMs) / totalMs) * 100));
+      setLivePct(pct);
+      if (remainingMs > 0) {
+        rafId = requestAnimationFrame(frame);
+      }
+    };
+    rafId = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(rafId);
+  }, [timer.running, timer.targetEndMs, timer.plannedMinutes]);
+
   const cfg = settings?.focus ?? {
     workMinutes: 25,
     shortBreakMinutes: 5,
@@ -71,6 +96,8 @@ export function FocusView(): JSX.Element {
 
   const totalSec = Math.max(1, timer.plannedMinutes * 60);
   const elapsedPct = Math.max(0, Math.min(100, ((totalSec - timer.remainingSeconds) / totalSec) * 100));
+  const isSmoothLive = timer.running && livePct !== null;
+  const displayPct = isSmoothLive ? livePct : elapsedPct;
 
   return (
     <div className="sp-stack" style={{ maxWidth: 720, margin: '0 auto' }}>
@@ -98,7 +125,7 @@ export function FocusView(): JSX.Element {
             className={timer.remainingSeconds === 0 ? 'anim-pulse-once' : undefined}
             style={{ margin: 'var(--space-2) 0' }}
           >
-            <ProgressRing percent={elapsedPct} size={280} strokeWidth={10}>
+            <ProgressRing percent={displayPct} size={280} strokeWidth={10} smooth={isSmoothLive}>
               <div
                 className="num"
                 aria-live="off"
@@ -116,7 +143,7 @@ export function FocusView(): JSX.Element {
           </div>
 
           <div style={{ width: '100%', maxWidth: 320 }}>
-            <ProgressBar variant="stripe" percent={elapsedPct} />
+            <ProgressBar variant="stripe" percent={displayPct} smooth={isSmoothLive} />
           </div>
 
           <div className="sp-row" style={{ justifyContent: 'center' }}>

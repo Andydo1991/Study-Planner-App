@@ -75,12 +75,15 @@ export function ProgressBar({
   percent,
   label,
   variant = 'solid',
+  smooth = false,
 }: {
   percent: number;
   label?: string;
   variant?: 'solid' | 'stripe';
+  smooth?: boolean;
 }): JSX.Element {
-  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  const clamped = Math.max(0, Math.min(100, percent));
+  const rounded = Math.round(clamped);
   const isStripe = variant === 'stripe';
   return (
     <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
@@ -89,11 +92,11 @@ export function ProgressBar({
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={clamped}
+        aria-valuenow={rounded}
       >
         <div
-          className={`sp-progress-fill ${isStripe ? 'is-stripe' : clamped === 100 ? 'is-complete' : ''}`.trim()}
-          style={{ width: `${clamped}%` }}
+          className={`sp-progress-fill ${isStripe ? 'is-stripe' : rounded === 100 ? 'is-complete' : ''}`.trim()}
+          style={{ width: `${clamped}%`, ...(smooth ? { transition: 'none' } : {}) }}
         />
       </div>
       {label ? <span className="sp-caption num">{label}</span> : null}
@@ -105,11 +108,13 @@ export function ProgressRing({
   percent,
   size = 76,
   strokeWidth = 7,
+  smooth = false,
   children,
 }: {
   percent: number;
   size?: number;
   strokeWidth?: number;
+  smooth?: boolean;
   children?: ReactNode;
 }): JSX.Element {
   const clamped = Math.max(0, Math.min(100, percent));
@@ -151,7 +156,9 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={circ}
           strokeDashoffset={offset}
-          style={{ transition: 'stroke-dashoffset var(--dur-base) var(--ease)' }}
+          style={{
+            transition: smooth ? 'none' : 'stroke-dashoffset var(--dur-slow) var(--ease-out)',
+          }}
         />
       </svg>
       {children ? (
