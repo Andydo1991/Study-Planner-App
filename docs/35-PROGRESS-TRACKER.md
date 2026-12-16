@@ -1,0 +1,55 @@
+# 35 — Progress Tracker
+
+- **Purpose**: Living checklist of all milestones (`M0`–`M8`) and tasks (`T-Mx-xx`) updated after every task during implementation.
+- **Audience**: Developers and AI coding agents.
+- **Prerequisites**: [30-EXECUTION-PLAN.md](30-EXECUTION-PLAN.md)
+- **Related Docs**: [31-MILESTONE-PROMPTS.md](31-MILESTONE-PROMPTS.md) · [32-QA-CHECKLISTS.md](32-QA-CHECKLISTS.md)
+
+---
+
+| Task ID | Milestone | Task Description | Status | Owner | Date | Notes |
+| :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| `T-M0-01` | M0 | Create `package.json`, `tsconfig.json`, `electron.vite.config.ts`, `vitest.config.ts` | [ ] Pending | — | — | |
+| `T-M0-02` | M0 | Configure ESLint, Prettier, and `scripts/check-offline.mjs` | [ ] Pending | — | — | |
+| `T-M0-03` | M0 | Implement `scripts/check-boundaries.mjs` | [ ] Pending | — | — | |
+| `T-M1-01` | M1 | Write `migrations/0001_initial.sql` and `connection.ts` | [ ] Pending | — | — | |
+| `T-M1-02` | M1 | Implement `migrator.ts` with pre-migration backup | [ ] Pending | — | — | |
+| `T-M1-03` | M1 | Implement SQLite repositories & core CRUD services | [ ] Pending | — | — | |
+| `T-M1-04` | M1 | Implement pure Week A/B rotation calculator | [ ] Pending | — | — | |
+| `T-M1-05` | M1 | Implement pure IB 1–7 & 45-pt EE/TOK bonus calculator | [ ] Pending | — | — | |
+| `T-M1-06` | M1 | Implement locale-aware IB sample seed generator | [ ] Pending | — | — | |
+| `T-M1-07` | M1 | Implement pure `computeDueNotifications` scheduler engine | [ ] Pending | — | — | |
+| `T-M1-08` | M1 | Write M1 Vitest unit & migration integration tests | [ ] Pending | — | — | |
+| `T-M2-01` | M2 | Implement `singleInstance.ts`, `window.ts`, and `csp.ts` | [ ] Pending | — | — | |
+| `T-M2-02` | M2 | Implement `shared/schemas/`, `preload/`, and `main/ipc/` | [ ] Pending | — | — | |
+| `T-M2-03` | M2 | Implement `rotatingLogger.ts` in `userData/logs/` | [ ] Pending | — | — | |
+| `T-M2-04` | M2 | Create theme tokens, `ui/` primitives, `RouterShell`, `ErrorBoundary` | [ ] Pending | — | — | |
+| `T-M3-01` | M3 | Build Today Dashboard (`today/`) | [ ] Pending | — | — | |
+| `T-M3-02` | M3 | Build Timetable & Subject Manager (`timetable/`) | [ ] Pending | — | — | |
+| `T-M3-03` | M3 | Build Homework/Tasks & Subtasks (`homework/`) | [ ] Pending | — | — | |
+| `T-M3-04` | M3 | Build Exams & Revision Checklist (`exams/`) | [ ] Pending | — | — | |
+| `T-M3-05` | M3 | Build Grades & 45-pt Summary (`grades/`) | [ ] Pending | — | — | |
+| `T-M3-06` | M3 | Build Focus Pomodoro Timer (`focus/`) | [ ] Pending | — | — | |
+| `T-M3-07` | M3 | Build IB Tracker (IA/EE/TOK milestones + CAS hours) (`ib-tracker/`) | [ ] Pending | — | — | |
+| `T-M3-08` | M3 | Build Global Quick Search (`Ctrl/Cmd+K`) & shortcuts | [ ] Pending | — | — | |
+| `T-M3-09` | M3 | Build First-run Onboarding Wizard & Seed trigger | [ ] Pending | — | — | |
+| `T-M4-01` | M4 | Implement `shared/i18n/` detection & `i18next` setup | [ ] Pending | — | — | |
+| `T-M4-02` | M4 | Implement runtime language switching across main & renderer | [ ] Pending | — | — | |
+| `T-M4-03` | M4 | Populate 5 JSON namespaces for `en`, `vi`, `zh-CN` + `Intl` | [ ] Pending | — | — | |
+| `T-M4-04` | M4 | Implement `check-i18n-parity.mjs` & `i18nParity.test.ts` | [ ] Pending | — | — | |
+| `T-M5-01` | M5 | Wire `schedulerRunner.ts` (30s tick, `powerMonitor`, `notification_log`) | [ ] Pending | — | — | |
+| `T-M5-02` | M5 | Implement `nativeNotifier.ts` (per-OS, catch-up, actions, test) | [ ] Pending | — | — | |
+| `T-M5-03` | M5 | Implement `trayManager.ts` (translated menu, Linux no-tray fallback) | [ ] Pending | — | — | |
+| `T-M5-04` | M5 | Implement `autostartManager.ts` (Win/macOS/Linux `--minimized`) | [ ] Pending | — | — | |
+| `T-M6-01` | M6 | Build all 9 Settings tabs with immediate persistence | [ ] Pending | — | — | |
+| `T-M6-02` | M6 | Implement versioned JSON export & zod-validated import | [ ] Pending | — | — | |
+| `T-M6-03` | M6 | Implement automatic rolling `db.backup()` & manual restore | [ ] Pending | — | — | |
+| `T-M6-04` | M6 | Implement startup `quick_check`, quarantine, & Recovery screen | [ ] Pending | — | — | |
+| `T-M7-01` | M7 | Configure `electron-builder.yml` for Win `x64`/`arm64` `.exe` | [ ] Pending | — | — | |
+| `T-M7-02` | M7 | Configure macOS `x64`/`arm64`/`universal` `.dmg` | [ ] Pending | — | — | |
+| `T-M7-03` | M7 | Configure Linux `x64` `.deb` with `libnotify4` & tray deps | [ ] Pending | — | — | |
+| `T-M7-04` | M7 | Implement `verify-arch.mjs` and `check-offline.mjs` | [ ] Pending | — | — | |
+| `T-M7-05` | M7 | Create GitHub Actions CI & release workflows | [ ] Pending | — | — | |
+| `T-M8-01` | M8 | Execute `32-QA-CHECKLISTS.md` across all 6 targets | [ ] Pending | — | — | |
+| `T-M8-02` | M8 | Run offline firewall, CSP, and IPC security audit | [ ] Pending | — | — | |
+| `T-M8-03` | M8 | Verify performance, `vi`/`zh-CN` overflow, `CHANGELOG.md`, RC tag | [ ] Pending | — | — | |
