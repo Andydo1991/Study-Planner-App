@@ -121,6 +121,12 @@ export interface AppSettings {
   shortcuts: {
     globalQuickAdd: string | null;
   };
+  profile: {
+    primaryProgramId: string;
+    enabledProgramIds: string[];
+    stageByProgram: Record<string, string>;
+    academicYearStart: string;
+  };
   onboardingCompleted: boolean;
 }
 
@@ -139,6 +145,9 @@ export interface SubjectDto {
   archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  programId?: string | null | undefined;
+  scaleOverrideId?: string | null | undefined;
+  creditWeight?: number | undefined;
 }
 
 export interface SubjectLinkedCountsDto {
@@ -237,6 +246,9 @@ export interface GradeDto {
   recordedAt: string;
   createdAt: string;
   updatedAt: string;
+  category?: string | null | undefined;
+  termId?: string | null | undefined;
+  creditWeight?: number | null | undefined;
 }
 
 export interface SubjectGradeSummaryDto {

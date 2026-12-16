@@ -22,7 +22,7 @@ export const IB_CORE_BONUS_MATRIX: Record<IbCoreGrade, Record<IbCoreGrade, numbe
   E: { A: 0, B: 0, C: 0, D: 0, E: 0 },
 };
 
-export const CURRENT_EXPORT_SCHEMA_VERSION = 2;
+export const CURRENT_EXPORT_SCHEMA_VERSION = 3;
 
 export function createDefaultSettings(todayMondayIso: string): AppSettings {
   return {
@@ -94,6 +94,12 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
     },
     shortcuts: {
       globalQuickAdd: null,
+    },
+    profile: {
+      primaryProgramId: 'ib-dp',
+      enabledProgramIds: ['ib-dp'],
+      stageByProgram: {},
+      academicYearStart: `${todayMondayIso.slice(0, 4)}-09-01`,
     },
     onboardingCompleted: false,
   };

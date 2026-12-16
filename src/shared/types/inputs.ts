@@ -36,6 +36,9 @@ export interface UpsertSubjectData {
   room?: string | null | undefined;
   sortOrder?: number | undefined;
   isSample?: boolean | undefined;
+  programId?: string | null | undefined;
+  scaleOverrideId?: string | null | undefined;
+  creditWeight?: number | undefined;
 }
 
 export interface UpsertTimetableSlotData {
@@ -101,6 +104,9 @@ export interface UpsertGradeData {
   weight?: number | undefined;
   isPredicted?: boolean | undefined;
   recordedAt?: string | undefined;
+  category?: string | null | undefined;
+  termId?: string | null | undefined;
+  creditWeight?: number | null | undefined;
 }
 
 export interface LogFocusSessionData {
