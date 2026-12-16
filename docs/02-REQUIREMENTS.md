@@ -14,8 +14,8 @@
 | ID         | Requirement                       | Priority | Acceptance Criteria                                                                                                                                                                                                              |
 | :--------- | :-------------------------------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **FR-001** | Single-instance lock              | Must     | Launching a second instance focuses/restores the existing window and exits the new process immediately.                                                                                                                          |
-| **FR-002** | First-run onboarding              | Must     | On empty DB, user is guided through language selection, Week A/B start date, launch-at-login opt-in (default OFF), and optional IB sample seed data.                                                                             |
-| **FR-003** | Seed / sample data                | Should   | User can load or reset realistic IB Diploma sample data (6 subjects, Week A/B slots, tasks, exams, grades, IA/EE/TOK/CAS) from onboarding or Settings.                                                                           |
+| **FR-002** | First-run Subject Setup Wizard    | Must     | On empty DB (or when re-opened from Settings), user chooses IB Diploma preset (6 groups w/ suggestion chips + free text), Blank list, or Skip; configures review/order/colors, IB Core toggles (`EE`/`TOK`/`CAS`), and optional generic sample data. |
+| **FR-003** | Generic sample data & cleanup     | Should   | Sample data is generated from the user's current subjects (or 3 generic sample subjects if none), tagged `is_sample = 1`, and removable in one click without touching real data. |
 | **FR-004** | Close-to-tray behavior            | Must     | When enabled (default ON) and a system tray exists, closing the main window hides it to tray instead of quitting; "Quit" in tray menu exits cleanly.                                                                             |
 | **FR-005** | Linux no-tray safe fallback       | Must     | When running on Linux without a status-notifier/tray host (e.g., stock GNOME without AppIndicator), closing the window quits or minimizes safely rather than stranding an unreachable background process, and informs the user.  |
 | **FR-006** | Launch at login & start minimized | Must     | User can toggle launch at login (default OFF) and "start minimized to tray" (default ON when autostart enabled). Windows/macOS use `app.setLoginItemSettings`; Linux writes/removes `~/.config/autostart/study-planner.desktop`. |
@@ -25,7 +25,7 @@
 | ID         | Requirement                 | Priority | Acceptance Criteria                                                                                                                                                      |
 | :--------- | :-------------------------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **FR-007** | Today dashboard             | Must     | Displays today's date, active Week A/B badge, today's classes, tasks due today + overdue tasks, next upcoming exams, nearest IB milestones, and quick-add actions.       |
-| **FR-008** | IB Subject management       | Must     | Create, edit, archive subjects with name, short code, level (`SL` or `HL`), color token, teacher, and room.                                                              |
+| **FR-008** | User-defined subject management | Must     | Create, edit, reorder, archive/restore, and permanently delete (with linked record counts confirmation) subjects with free-text name, optional short name (<= 6), level (`SL`/`HL`/`NONE`), IB group, hex color, teacher, room, and `countsTowardTotal`. |
 | **FR-009** | Timetable Week A/B rotation | Must     | Given a configured `week_ab_start_date` and `week_ab_start_type` (`A` or `B`), pure core logic deterministically computes whether any calendar date is Week A or Week B. |
 | **FR-010** | Timetable slot CRUD         | Must     | Add/edit/delete class slots assigned to Week `A`, `B`, or `BOTH`, school day (`1..7`), period index, `start_time`, `end_time`, and optional room override.               |
 
@@ -42,7 +42,7 @@
 | ID         | Requirement                 | Priority | Acceptance Criteria                                                                                                                                                               |
 | :--------- | :-------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **FR-014** | Assessment & grade entry    | Must     | Record assessments per subject with score/max_score or direct IB grade (`1..7`), assessment type (`ia`, `test`, `mock`, `predicted`, `other`), and weight.                        |
-| **FR-015** | IB 45-point predicted total | Must     | Pure core calculator sums up to 6 subjects' predicted/latest IB grades (max 42) + EE/TOK bonus matrix (`0..3` points) to display total out of 45.                                 |
+| **FR-015** | Flexible grading & IB total | Must     | Computes IB predicted total across any count of `countsTowardTotal` subjects (with a non-blocking warning if `!== 6`), plus non-IB `percentage` and `custom_max` grading scales and toggleable IB total display. |
 | **FR-016** | Pomodoro focus timer        | Must     | Configurable work/short-break/long-break durations, optional link to a task or subject, start/pause/reset/skip controls, and automatic logging to `focus_sessions` on completion. |
 
 ### 1.5 IB Tracker & Quick Search
@@ -76,6 +76,9 @@
 | **FR-031** | JSON export & import                       | Must     | Export entire planner database to a versioned JSON file; import validates schema via `zod` and restores atomically inside a SQLite transaction.                                                               |
 | **FR-032** | Automatic DB backup & manual restore       | Must     | Automatically creates rolling backups of `study-planner.db` (configurable retention, default 7) on startup/daily; user can trigger manual backup or restore from a backup file.                               |
 | **FR-033** | Corrupted-DB recovery                      | Must     | If SQLite `PRAGMA quick_check` fails on startup, app quarantines the corrupt file, offers restore from latest valid backup or clean reset, and never silently deletes user data.                              |
+
+| **FR-034** | Zero-subject empty states         | Must     | Every subject-dependent module remains functional with 0 subjects and renders a clear empty state with a 1-click "Set Up Your Subjects" action launching the wizard.                                                                         |
+| **FR-035** | Legacy v1 export/DB migration     | Must     | Migration `0002_user_subjects.sql` upgrades v1 DBs preserving all linked rows and mapping legacy color tokens to hex; v2 JSON importer upgrades legacy v1 bundles seamlessly.                                                               |
 
 ---
 

@@ -38,7 +38,11 @@ The Settings screen (`src/renderer/features/settings/`) uses a two-column layout
 | `general.dateFormat`     | `string` | `'auto'`           | `'auto' \| 'YYYY-MM-DD' \| 'DD/MM/YYYY' \| 'MM/DD/YYYY'`                                 | Date formatter helper                             | No              |
 | `general.defaultScreen`  | `string` | `'today'`          | `'today' \| 'timetable' \| 'homework' \| 'exams' \| 'grades' \| 'focus' \| 'ib-tracker'` | Initial route on cold start                       | No              |
 
-### Group 2: Startup & Background (`startup.*`)
+### Group 2: Subjects (UI Management Tab)
+
+Displays `SubjectsManager` (in Settings right after General): add, edit, Up/Down reorder, pick 12-color palette or custom hex, toggle `countsTowardTotal`, archive/restore, permanently delete (showing linked counts), and re-open the 4-step Subject Setup Wizard anytime.
+
+### Group 3: Startup & Background (`startup.*`)
 
 | Key                      | Type      | Default | Allowed Values  | Where Applied                                                                 | Restart Needed? |
 | :----------------------- | :-------- | :------ | :-------------- | :---------------------------------------------------------------------------- | :-------------- |
@@ -88,13 +92,19 @@ _Action Controls in Group 3_: **"Send Test Notification"** button (`notification
 | `focus.longBreakInterval` | `number`  | `4`     | `2..8`          | Work sessions before long break  | No              |
 | `focus.autoStartNext`     | `boolean` | `false` | `true \| false` | Auto-start break/work transition | No              |
 
-### Group 6: Grades (`grades.*`)
+### Group 7: Grades & IB Core (`grades.*`, `ibCore.*`)
 
-| Key                  | Type     | Default | Allowed Values                    | Where Applied                     | Restart Needed? |
-| :------------------- | :------- | :------ | :-------------------------------- | :-------------------------------- | :-------------- |
-| `grades.eeGrade`     | `string` | `'B'`   | `'A' \| 'B' \| 'C' \| 'D' \| 'E'` | Core IB 45-pt bonus matrix        | No              |
-| `grades.tokGrade`    | `string` | `'B'`   | `'A' \| 'B' \| 'C' \| 'D' \| 'E'` | Core IB 45-pt bonus matrix        | No              |
-| `grades.targetTotal` | `number` | `38`    | `24..45`                          | Grades dashboard target indicator | No              |
+| Key                      | Type      | Default     | Allowed Values                         | Where Applied                     | Restart Needed? |
+| :----------------------- | :-------- | :---------- | :------------------------------------- | :-------------------------------- | :-------------- |
+| `grades.gradingScale`    | `string`  | `'ib_1_7'`  | `'ib_1_7' \| 'percentage' \| 'custom_max'` | Core grade summary calculator     | No              |
+| `grades.customMaxGrade`  | `number`  | `100`       | `1..1000`                              | Custom scale conversion           | No              |
+| `grades.showIbTotal`     | `boolean` | `true`      | `true \| false`                        | Show/hide `/45` & EE/TOK summary  | No              |
+| `grades.eeGrade`         | `string`  | `'B'`       | `'A' \| 'B' \| 'C' \| 'D' \| 'E'`      | Core IB 45-pt bonus matrix        | No              |
+| `grades.tokGrade`        | `string`  | `'B'`       | `'A' \| 'B' \| 'C' \| 'D' \| 'E'`      | Core IB 45-pt bonus matrix        | No              |
+| `grades.targetTotal`     | `number`  | `38`        | `1..45`                                | Grades dashboard target indicator | No              |
+| `ibCore.eeEnabled`       | `boolean` | `true`      | `true \| false`                        | IB Tracker EE tab visibility      | No              |
+| `ibCore.tokEnabled`      | `boolean` | `true`      | `true \| false`                        | IB Tracker TOK tab visibility     | No              |
+| `ibCore.casEnabled`      | `boolean` | `true`      | `true \| false`                        | IB Tracker CAS tab visibility     | No              |
 
 ### Group 7: Data & Backup (`data.*`)
 
@@ -103,7 +113,7 @@ _Action Controls in Group 3_: **"Send Test Notification"** button (`notification
 | `data.autoBackupEnabled`    | `boolean` | `true`  | `true \| false` | Main DB startup backup routine | No              |
 | `data.backupRetentionCount` | `number`  | `7`     | `1..30`         | Main backup pruning            | No              |
 
-_Action Controls in Group 7_: **Export JSON** (`data:exportJson`), **Import JSON** (`data:importJson`), **Create Backup Now** (`data:createBackup`), **Restore from Backup** (`data:restoreBackup`), **Load Sample Data** (`app:loadSeedData`), and **Open Data Folder** (read-only path display).
+_Action Controls_: **Export JSON** (`data:exportJson`), **Import JSON** (`data:importJson`), **Create Backup Now** (`data:createBackup`), **Restore from Backup** (`data:restoreBackup`), **Load Sample Data** (`app:loadSeedData`), **Remove Sample Data** (`app:removeSampleData`, shown when `is_sample` rows exist), and **Open Data Folder** (read-only path display).
 
 ### Group 8: Shortcuts (`shortcuts.*`)
 

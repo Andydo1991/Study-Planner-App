@@ -40,17 +40,22 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
 | Channel                  | Request Type                                                         | Response `T`     | Description                                                                                    |
 | :----------------------- | :------------------------------------------------------------------- | :--------------- | :--------------------------------------------------------------------------------------------- |
 | `app:getBootstrap`       | `void`                                                               | `BootstrapState` | Returns `appVersion`, `locale`, `osPlatform`, `dbHealth`, `hasTray`, `isFirstRun`, `settings`. |
-| `app:completeOnboarding` | `OnboardingInput`                                                    | `void`           | Saves initial language, Week A/B, autostart, and optional seed data.                           |
-| `app:loadSeedData`       | `{ resetExisting: boolean }`                                         | `void`           | Populates sample IB Diploma data using current locale labels.                                  |
+| `app:completeOnboarding` | `OnboardingInput`                                                    | `void`           | Saves language, Week A/B, autostart, user subjects, IB Core toggles, and optional generic sample data. |
+| `app:loadSeedData`       | `{ resetExisting: boolean }`                                         | `void`           | Generates sample data from user's subjects (or 3 generic subjects if empty), tagged `is_sample = 1`.   |
+| `app:hasSampleData`      | `void`                                                               | `boolean`        | Returns `true` if any `is_sample = 1` record exists in the database.                                   |
+| `app:removeSampleData`   | `void`                                                               | `void`           | Deletes all `is_sample = 1` rows across tables while leaving real user data intact.                    |
 | `app:recoverDb`          | `{ action: 'restore_backup' \| 'reset_empty'; backupPath?: string }` | `void`           | Resolves DB corruption recovery mode.                                                          |
 
 ### 2.2 Subjects & Timetable (`subjects:*`, `timetable:*`)
 
 | Channel                | Request Type                        | Response `T`       | Description                                            |
 | :--------------------- | :---------------------------------- | :----------------- | :----------------------------------------------------- |
-| `subjects:list`        | `{ includeArchived?: boolean }`     | `SubjectDto[]`     | List IB subjects ordered by `sort_order`.              |
-| `subjects:upsert`      | `UpsertSubjectInput`                | `SubjectDto`       | Create or update a subject.                            |
-| `subjects:archive`     | `{ id: string; archived: boolean }` | `void`             | Archive or unarchive a subject.                        |
+| `subjects:list`            | `{ includeArchived?: boolean }`     | `SubjectDto[]`           | List user subjects ordered by `sort_order`.                    |
+| `subjects:upsert`          | `UpsertSubjectInput`                | `SubjectDto`             | Create or update a subject (duplicate active name -> CONFLICT).|
+| `subjects:archive`         | `{ id: string; archived: boolean }` | `void`                   | Archive or restore a subject cleanly.                          |
+| `subjects:reorder`         | `{ orderedIds: string[] }`          | `void`                   | Persist `sort_order` after Up/Down reordering.                 |
+| `subjects:getLinkedCounts` | `{ id: string }`                    | `SubjectLinkedCountsDto` | Return exact counts of linked tasks, exams, grades, slots, IB, focus. |
+| `subjects:deletePermanent` | `{ id: string }`                    | `void`                   | Permanently delete subject + linked tasks/exams/grades/slots/IB items. |
 | `timetable:getWeek`    | `{ dateIso: string }`               | `WeekScheduleDto`  | Returns computed Week `A`/`B` and slots for that week. |
 | `timetable:upsertSlot` | `UpsertTimetableSlotInput`          | `TimetableSlotDto` | Create or update a timetable slot.                     |
 | `timetable:deleteSlot` | `{ id: string }`                    | `void`             | Delete a timetable slot.                               |

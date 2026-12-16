@@ -39,26 +39,29 @@ Study Planner runs **100% offline**—no account or internet connection is requi
 
 ---
 
-## 2. First-Run Setup
+## 2. First-Run Setup & Subject Configuration
 
-When you open Study Planner for the first time, a 4-step setup wizard helps you:
+When you open Study Planner for the first time (or click **Run Setup Wizard** in **Settings -> Subjects**), a 4-step wizard guides you through setup:
 
-1. Choose your language: **English (`en`)**, **Tiếng Việt (`vi`)**, or **简体中文 (`zh-CN`)**.
-2. Set your school's **Week A/B start date** and whether that week is Week A or Week B.
-3. Choose whether to **Launch at login** (off by default).
-4. Optionally load **IB Sample Data** so you can explore the app right away.
+1. **Start Choice, Language & Week A/B**: Pick **English (`en`)**, **Tiếng Việt (`vi`)**, or **简体中文 (`zh-CN`)**, set your **Week A/B start date**, and choose:
+   - **IB Diploma Preset (6 groups)**: Quick-pick suggestion chips for each IB group or type any custom subject name, level (`HL`/`SL`), teacher, and room.
+   - **Start from a Blank List**: Add any subjects one by one (ideal for non-IB students).
+   - **Skip for Now**: Start with zero subjects and add them later (every screen stays usable with a "Set Up Your Subjects" button).
+2. **Review & Colors**: Reorder subjects with Up/Down arrows and pick from 12 high-contrast colors or enter a custom hex color.
+3. **IB Core & Sample Data**: Toggle **EE**, **TOK**, and **CAS** tabs on/off, optionally enable **Launch at login**, and optionally generate generic sample data using your own subjects (removable in one click from **Settings -> Data & Backup**).
 
 ---
 
 ## 3. Using Each Module
 
+- **Subjects Management (Settings -> Subjects)**: Add, edit, Up/Down reorder, recolor, **Archive** (hide from pickers while preserving history), **Restore**, or **Delete Permanently** (displays exact counts of linked tasks, exams, grades, classes, and IB items before deleting).
 - **Today**: See today's Week A/B badge, scheduled classes, overdue & due-today homework, upcoming exams, and nearest IB milestones.
-- **Timetable**: Manage your IB subjects (`SL`/`HL`) and assign classes to Week A, Week B, or Both weeks.
-- **Homework**: Track assignments with due dates, priority, estimated time, and subtasks.
+- **Timetable**: Build weekly schedules using your subjects across Week A, Week B, or Both weeks.
+- **Homework**: Track assignments with optional subject links, due dates, priority, estimated time, and subtasks.
 - **Exams**: Track exam dates, locations, paper names, and per-exam revision checklists.
-- **Grades**: Record test/mock/IA scores or IB 1–7 grades, set EE & TOK letter grades (`A`–`E`), and see your predicted total out of **45**.
+- **Grades**: Record assessments per subject. Supports **IB 1–7 (out of 45)** across any number of counted subjects (shows a helpful note if counted subjects `!== 6`), **Percentage (0–100%)**, or **Custom Max Score** (toggleable in **Settings -> Grades**).
 - **Focus**: Run a Pomodoro timer (25m work / 5m break by default) linked to any task or subject.
-- **IB Tracker**: Manage **IA**, **EE**, and **TOK** milestones and log **CAS** hours across Creativity, Activity, and Service.
+- **IB Tracker**: Track **IA** (linked to any subject) plus configurable **EE**, **TOK**, and **CAS** sections.
 - **Quick Search**: Press `Ctrl+K` (`Cmd+K` on Mac) anytime to jump to any task, exam, subject, or IB item.
 
 ---
@@ -73,7 +76,7 @@ When you open Study Planner for the first time, a 4-step setup wizard helps you:
 ## 5. Language, Backups, & Uninstalling
 
 - **Change Language**: Go to **Settings -> General -> Language** to switch between English, Tiếng Việt, and 简体中文 immediately without restarting.
-- **Backup & Export**: Study Planner automatically backs up your database daily. You can also export/import a `.json` file anytime in **Settings -> Data & Backup**.
+- **Backup, Export & Sample Cleanup**: Study Planner automatically backs up your database daily. Export/import a `.json` file or click **Remove Sample Data** anytime in **Settings -> Data & Backup** to remove sample records without touching your real coursework.
 - **Where Your Data Lives**:
   - Windows: `%APPDATA%\Study Planner\`
   - macOS: `~/Library/Application Support/Study Planner/`

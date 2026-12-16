@@ -91,6 +91,12 @@
 - **Decision**: Run Vitest via `scripts/run-vitest.mjs` spawning Electron with `ELECTRON_RUN_AS_NODE=1`.
 - **Consequences**: Integration tests exercise the exact `better-sqlite3` binary shipped in the app without rebuilding between dev and test runs.
 
+### ADR-014: User-Defined Subjects with Optional IB Preset (`CR-001`)
+
+- **Context**: Hardcoding a fixed set of school subjects in seed data, color tokens, or grade counts mismatched actual student timetables and alienated non-IB or 7-subject learners.
+- **Decision**: Replace fixed subject assumptions with user-configurable subjects (`0002_user_subjects.sql`), hex colors with contrast-safe badges, a 4-step Subject Setup Wizard (IB Diploma 6-group quick-pick preset / Blank list / Skip), Settings -> Subjects management (archive vs confirmed permanent deletion), flexible grading scales (`ib_1_7`, `percentage`, `custom_max`), and `is_sample`-tagged generic sample data derived from the user's subjects.
+- **Consequences**: Requires a forward-only schema migration (`0002_user_subjects.sql`) and v2 JSON export schema with automatic v1 backward-compatible import; keeps existing user databases intact.
+
 ---
 
 ## 2. Risk Register

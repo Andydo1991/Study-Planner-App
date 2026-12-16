@@ -23,7 +23,7 @@
 | **Text**             | `--text-primary`, `--text-secondary`, `--text-muted`, `--text-on-accent`                                                         | WCAG AA contrast (>= 4.5:1)                                    |
 | **Borders**          | `--border-subtle`, `--border-strong`, `--focus-ring`                                                                             | 2px visible focus ring for keyboard navigation                 |
 | **Brand & Semantic** | `--accent-primary`, `--accent-hover`, `--status-success`, `--status-warning`, `--status-danger`, `--status-info`                 | Used for overdue tasks, exam readiness, CAS strands            |
-| **Subject Tokens**   | `--subject-blue`, `--subject-green`, `--subject-purple`, `--subject-amber`, `--subject-rose`, `--subject-teal`                   | Referenced by `subjects.color_token`                           |
+| **Subject Palette**  | 12 curated hex colors (`SUBJECT_COLOR_PALETTE`) + custom hex; contrast via `getContrastTextColor`                              | Stored as hex in `subjects.color`; foreground `#ffffff` or `#0f172a` |
 | **Spacing**          | `--space-1` (`4px`), `--space-2` (`8px`), `--space-3` (`12px`), `--space-4` (`16px`), `--space-6` (`24px`), `--space-8` (`32px`) | 4px base grid                                                  |
 | **Radius**           | `--radius-sm` (`4px`), `--radius-md` (`8px`), `--radius-lg` (`12px`), `--radius-full` (`9999px`)                                 | —                                                              |
 | **Typography**       | `--font-sans`, `--font-mono`, `--text-xs`, `--text-sm`, `--text-base`, `--text-lg`, `--text-xl`, `--text-2xl`                    | System font stack (Latin + Vietnamese + CJK)                   |
@@ -41,6 +41,9 @@
 | `Select`             | `label`, `options[]`, `value`, `onChange`, `error?`                                                   | Accessible dropdown                         |
 | `Modal`              | `open`, `onClose`, `title`, `footer?`, `children`                                                     | Focus-trapped dialog with `Esc` close       |
 | `Badge`              | `tone ('neutral' \| 'success' \| 'warning' \| 'danger' \| 'accent')`, `children`                      | Week A/B, HL/SL, priority, and status pills |
+| `SubjectBadge`       | `name`, `shortName?`, `color`, `level?`, `compact?`, `showLevel?`                                     | Contrast-safe subject pill using hex color  |
+| `ColorSwatchPicker`  | `label`, `customHexLabel`, `value`, `onChange`                                                        | 12 curated swatches + native/hex input      |
+| `ZeroSubjectsEmptyState` | `titleKey?`, `descriptionKey?`                                                                    | Module CTA launching Setup Wizard / Settings|
 | `Tabs`               | `items[]`, `activeId`, `onChange`                                                                     | Used in IB Tracker and Settings             |
 | `EmptyState`         | `title`, `description?`, `action?`                                                                    | Consistent empty-list state                 |
 | `Toast`              | `message`, `tone`, `onDismiss`                                                                        | Ephemeral feedback banner                   |
@@ -49,8 +52,9 @@
 
 ## 4. Screen List
 
-1. `OnboardingWizard` (`src/renderer/features/onboarding/`)
+1. `OnboardingWizard` (`src/renderer/features/onboarding/` — 4-step Subject Setup Wizard, re-openable anytime)
 2. `RecoveryScreen` (`src/renderer/features/onboarding/`)
+3. `SubjectsManager` (`src/renderer/features/subjects/` — embedded in Settings -> Subjects)
 3. `TodayDashboard` (`src/renderer/features/today/`)
 4. `TimetableView` (`src/renderer/features/timetable/`)
 5. `HomeworkView` (`src/renderer/features/homework/`)

@@ -33,8 +33,9 @@
 - **Data**: `subjects:list`, `timetable:getWeek`, `timetable:upsertSlot`, `timetable:deleteSlot`.
 - **User Flows**:
   1. Toggle between Current Week, Week A, Week B, or navigate Prev/Next week.
-  2. Click empty cell or "+ Add Class" -> select Subject, Week (`A`/`B`/`BOTH`), Day (`1..7`), Period, Start/End time (`HH:mm`), optional room override -> save.
-  3. Manage IB Subjects (create/edit/archive up to 6+ subjects with `SL`/`HL`, color token, teacher, default room).
+  2. Click empty cell or "+ Add Class" -> select Subject (from active user subjects), Week (`A`/`B`/`BOTH`), Day (`1..7`), Period, Start/End time (`HH:mm`), optional room override -> save.
+  3. Open **Settings -> Subjects** ("Manage Subjects") to create, edit, Up/Down reorder, recolor (12 curated palette swatches + custom hex), archive/restore, or permanently delete subjects with linked-record confirmation (`SL`/`HL`/`NONE`, IB Group, `countsTowardTotal`, teacher, room).
+  4. With 0 subjects, Timetable renders `ZeroSubjectsEmptyState` linking directly to the Setup Wizard.
 - **Validation**: `end_time > start_time`; `short_code` 1–8 chars; `period_index >= 1`. Warn (do not block) on overlapping slot times in the same week/day.
 - **Edge Cases**: Crossing DST boundary between `week_ab_start_date` and target date must still compute exact calendar week parity using local calendar days (UTC midnight date-diff, never raw 7×86400s epoch division).
 - **Shortcuts**: `Ctrl/Cmd+2` navigate here; `Left`/`Right` arrow keys step weeks when grid is focused.
@@ -84,7 +85,7 @@
   2. Select EE letter grade (`A`–`E`) and TOK letter grade (`A`–`E`); pure core matrix computes `0..3` bonus (or `0` / failing condition warning if `E` in either).
   3. Add assessment per subject: Title, Type (`ia`/`test`/`mock`/`predicted`/`other`), IB Grade (`1..7`) and/or raw Score/Max Score, Weight.
 - **Validation**: `ib_grade` integer `1..7` if provided; `max_score > 0` if `score` provided; at least one of `ib_grade` or `score` required.
-- **Edge Cases**: More than 6 subjects: user marks which 6 count toward the diploma total (or top 6 non-archived by `sort_order`). Fewer than 6 subjects: displays partial total clearly (e.g., `24/30 (5 subjects)`).
+- **Edge Cases**: Any number of `countsTowardTotal` subjects is supported (warning shown when `showIbTotal` is true and counted subjects `!== 6`). Non-IB students can disable `showIbTotal` and switch `gradingScale` (`ib_1_7`, `percentage`, `custom_max`) in Settings -> Grades. Zero subjects renders `ZeroSubjectsEmptyState`.
 - **Shortcuts**: `Ctrl/Cmd+5` navigate here.
 - **i18n Keys**: `modules.grades.title`, `modules.grades.predictedTotal`, `modules.grades.coreBonus`, `modules.grades.addAssessment`, `modules.grades.eeGrade`, `modules.grades.tokGrade`, `modules.grades.empty`.
 
@@ -111,9 +112,10 @@
 - **Purpose**: Dedicated tracker for IB Core requirements: Internal Assessments (IA), Extended Essay (EE), Theory of Knowledge (TOK), and Creativity, Activity, Service (CAS).
 - **Data**: `ib:listCoreItems`, `ib:upsertCoreItem`, `ib:upsertMilestone`, `ib:listCasLogs`, `ib:upsertCasLog`, `ib:deleteCasLog`.
 - **User Flows**:
-  1. Tabs: `IA`, `EE`, `TOK`, `CAS`.
+  1. Tabs: `IA` (always shown) plus configurable Core tabs (`EE`, `TOK`, `CAS` toggled via `settings.ibCore`). Both `IA` and `EE` allow linking to any user subject from the live subjects table.
   2. In `IA`/`EE`/`TOK`: create items, set status (`not_started`, `in_progress`, `submitted`, `completed`), add dated milestones (which generate reminders).
   3. In `CAS`: log activities with Strand (`creativity`/`activity`/`service`), Date, Hours (`> 0`), Supervisor, Reflection; view strand hour totals.
+  4. No prebuilt subject-specific IA items are hardcoded.
 - **Validation**: `hours > 0` (max `24` per single entry warning); `activity_date` valid `YYYY-MM-DD`.
 - **Shortcuts**: `Ctrl/Cmd+7` navigate here.
 - **i18n Keys**: `modules.ibTracker.title`, `modules.ibTracker.tabs.ia`, `modules.ibTracker.tabs.ee`, `modules.ibTracker.tabs.tok`, `modules.ibTracker.tabs.cas`, `modules.ibTracker.cas.creativity`, `modules.ibTracker.cas.activity`, `modules.ibTracker.cas.service`, `modules.ibTracker.addMilestone`, `modules.ibTracker.logCas`.
@@ -144,7 +146,7 @@
 - **Requirements**: `FR-002`, `FR-003`, `FR-033`
 - **Purpose**: First-run setup wizard and DB corruption recovery screen.
 - **User Flows**:
-  - _First Run_: Step 1 Language (`en`/`vi`/`zh-CN`) -> Step 2 Week A/B Start Date & Type -> Step 3 Launch at Login opt-in (default OFF) -> Step 4 Load IB Sample Data or Start Empty.
+  - _First Run / Re-openable Setup Wizard_: Step 1 Language, Week A/B Start Date & Type, and start choice (**IB Diploma Preset** / **Start from Blank List** / **Skip for Now**) -> Step 2 (6 IB groups with translated quick-pick chips + free text, OR blank 1-by-1 add) -> Step 3 Review, Up/Down reorder, 12-color palette + custom hex -> Step 4 IB Core toggles (`EE`/`TOK`/`CAS`), Launch at Login opt-in, and optional generic sample data generated from the user's own subjects.
   - _Corrupted DB_: Displays quarantined file path, lists available valid backups with timestamps, plus "Import JSON" and "Start Fresh" options.
 - **i18n Keys**: `modules.onboarding.welcome`, `modules.onboarding.stepLanguage`, `modules.onboarding.stepTimetable`, `modules.onboarding.stepStartup`, `modules.onboarding.stepSeed`, `modules.recovery.title`, `modules.recovery.restoreBackup`, `modules.recovery.startFresh`.
 

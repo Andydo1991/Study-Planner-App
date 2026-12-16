@@ -53,3 +53,16 @@
 | `T-M8-01` |    M8     | Execute `32-QA-CHECKLISTS.md` across all 6 targets                                    | [x] Done | AI Agent | 2026-12-16 | win-x64 built & smoke-launched; interactive/cross-OS NOT VERIFIED |
 | `T-M8-02` |    M8     | Run offline firewall, CSP, and IPC security audit                                     | [x] Done | AI Agent | 2026-12-16 | check:offline, CSP headers, and IPC Zod tests passed |
 | `T-M8-03` |    M8     | Verify performance, `vi`/`zh-CN` overflow, `CHANGELOG.md`, RC tag                     | [x] Done | AI Agent | 2026-12-16 | CHANGELOG updated & tagged v1.0.0-rc.1; visual overflow NOT VERIFIED |
+
+---
+
+## Change Request CR-001: User-Configurable Subjects & Flexible Grading
+
+| Task ID    | Scope | Task Description                                                                                  |  Status  | Owner    | Date       | Notes / Evidence                                                                                 |
+| :--------- | :---: | :------------------------------------------------------------------------------------------------ | :------: | :------- | :--------- | :----------------------------------------------------------------------------------------------- |
+| `T-CR1-01` |  DB   | Migration `0002_user_subjects.sql`, `sqliteSubjectRepo`, `is_sample` columns, FK check            | [x] Done | AI Agent | 2026-12-16 | `3075e87`; v1->v2 migration test verified in `migrations.test.ts`                                |
+| `T-CR1-02` | Core  | Pure `SubjectService`, flexible `gradeCalculator` (`0/4/6/7`, non-IB scales), generic `SeedService`| [x] Done | AI Agent | 2026-12-16 | `3075e87`; unit tests verified in `subjects.test.ts`, `grades.test.ts`, `seed.test.ts`           |
+| `T-CR1-03` |  IPC  | New `subjects:*` / `app:*` IPC channels, Zod schemas, v2 export + v1 import transform             | [x] Done | AI Agent | 2026-12-16 | `3075e87`; `backupRecovery.test.ts` & `ipcValidation.test.ts` pass                               |
+| `T-CR1-04` |  UI   | `SubjectBadge`, `ColorSwatchPicker`, 4-step Wizard, `SubjectsManager`, all module refactors       | [x] Done | AI Agent | 2026-12-16 | `dbffb27`; `pnpm typecheck` & `pnpm lint` pass with 0 errors                                     |
+| `T-CR1-05` | i18n  | `en`, `vi`, `zh-CN` translations for wizard, subjects manager, flexible grading, errors           | [x] Done | AI Agent | 2026-12-16 | `9c9746a`; `pnpm check:i18n` passes 100% parity across 5 namespaces                              |
+| `T-CR1-06` |  QA   | Vitest suite (11 files, 33 tests), `pnpm build`, `pnpm check:offline`, docs & `40-STITCH-PROMPT.md`| [x] Done | AI Agent | 2026-12-16 | `cfbb5c2` + docs commit; interactive GUI window click-through outside sandbox still needs manual run |

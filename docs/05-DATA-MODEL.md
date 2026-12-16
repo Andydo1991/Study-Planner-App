@@ -96,7 +96,10 @@ erDiagram
 
 ---
 
-## 3. Schema Specification (DDL for `0001_initial.sql`)
+## 3. Schema Specification (`0001_initial.sql` + `0002_user_subjects.sql`)
+
+> [!NOTE]
+> `migrations/0002_user_subjects.sql` rebuilds `subjects` (making `short_code` optional max 6 chars, `level IN ('SL', 'HL', 'NONE')`, replacing `color_token` with hex `color`, adding `ib_group`, `counts_toward_total`, `is_sample`, migrating legacy `subject-*` tokens to hex) and adds `is_sample` to `timetable_slots`, `tasks`, `exams`, `grades`, `ib_core_items`, and `cas_logs` while preserving all foreign-key links (`foreign_key_check`).
 
 ```sql
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -314,28 +317,44 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
   2. Import from a JSON export file.
   3. Start fresh with an empty database (quarantined file preserved).
 
-### Versioned JSON Export Format (`schemaVersion: 1`)
+### Versioned JSON Export Format (`schemaVersion: 2`, backward-compatible with v1)
 
 ```json
 {
-  "schemaVersion": 1,
-  "exportedAt": "2026-12-14T12:00:00.000Z",
-  "appVersion": "1.0.0",
+  "schemaVersion": 2,
+  "exportedAt": "2026-12-16T12:00:00.000Z",
+  "appVersion": "1.0.0-rc.1",
   "data": {
     "settings": [],
-    "subjects": [],
-    "timetable_slots": [],
+    "subjects": [
+      {
+        "id": "...",
+        "name": "...",
+        "shortName": "...",
+        "level": "SL | HL | NONE",
+        "color": "#2563eb",
+        "ibGroup": "1..6 | OTHER | NONE",
+        "countsTowardTotal": true,
+        "teacher": null,
+        "room": null,
+        "sortOrder": 0,
+        "isSample": false,
+        "archivedAt": null
+      }
+    ],
+    "timetableSlots": [],
     "tasks": [],
     "subtasks": [],
     "exams": [],
-    "exam_revision_items": [],
+    "examRevisionItems": [],
     "grades": [],
-    "ib_core_items": [],
-    "ib_milestones": [],
-    "cas_logs": [],
-    "focus_sessions": []
+    "focusSessions": [],
+    "ibCoreItems": [],
+    "ibMilestones": [],
+    "casLogs": [],
+    "reminders": []
   }
 }
 ```
 
-Import validates the entire JSON payload with `zod` (`ExportBundleSchema`), checks `schemaVersion <= CURRENT_EXPORT_VERSION`, and replaces all tables inside a single SQLite transaction.
+Import validates the JSON payload with `zod` (`ExportBundleSchema`), transforms legacy `schemaVersion: 1` (`shortCode`/`colorToken`) subjects automatically with hex/default values, checks `schemaVersion <= CURRENT_EXPORT_SCHEMA_VERSION`, and replaces all tables inside a single SQLite transaction.

@@ -26,7 +26,7 @@
 2. **`tasks.test.ts`**:
    - Task creation, subtask completion count (`2/5`), filtering by status/subject/priority/due range, and `ON DELETE SET NULL` when subject archived/deleted.
 3. **`grades.test.ts`**:
-   - Weighted average calculation, IB 1–7 clamping, EE/TOK bonus matrix (`A+A=3`, `B+C=2`, `D+D=0`, `E=failing/0`), and 45-point predicted total.
+   - Weighted average calculation, IB 1–7 clamping, EE/TOK bonus matrix (`A+A=3`, `B+C=2`, `D+D=0`, `E=failing/0`), predicted total with `0`, `4`, `6`, and `7` counted subjects (`countedSubjectsWarning`), `countsTowardTotal` filtering, and non-IB scales (`percentage`, `custom_max`, `showIbTotal: false`).
 4. **`scheduler.test.ts`**:
    - Exact lead-time firing (`1440m`, `60m`), **no duplicate delivery** when `dedupe_key` exists in `notification_log`.
    - **Catch-up grouping**: 3 missed reminders during sleep produce 1 `catchup_summary` notification.
@@ -34,8 +34,10 @@
    - **DST fall-back**: repeated `01:30` local time does not fire daily summary or class reminder twice.
    - **Snooze**: snoozed reminder re-triggers only after `snoozed_until`.
 5. **`migrations.test.ts`**:
-   - Fresh DB applies `0001_initial.sql` cleanly; re-running migrator is idempotent; foreign keys enforced.
+   - Fresh DB applies `0001_initial.sql` and `0002_user_subjects.sql` cleanly; re-running migrator is idempotent; foreign keys enforced; upgrading an existing v1 DB preserves all linked tasks/grades/slots and maps legacy color tokens to hex.
 6. **`backupRecovery.test.ts`**:
-   - JSON export/import round-trip preserves all 12 data tables; corrupt DB triggers quarantine + restore from valid backup.
+   - JSON export/import round-trip preserves all tables (including legacy v1 export bundle import); corrupt DB triggers quarantine + restore from valid backup.
 7. **`i18nParity.test.ts`**:
    - 100% key and `{{placeholder}}` parity across `en`, `vi`, and `zh-CN`.
+8. **`subjects.test.ts` & `seed.test.ts`**:
+   - User-defined subject CRUD, duplicate active-name conflict check, `shortName <= 6` & hex color validation, Up/Down reorder, archive/restore, `getLinkedCounts`, `deletePermanent` confirmation cleanup, generic sample data generation from user subjects, and clean `removeSampleData()` preserving real user data.
