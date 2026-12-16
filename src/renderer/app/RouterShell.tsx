@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { AppScreen, WeekType } from '../../shared/types/dto';
 import { Badge, Button, Icon, type IconName } from '../ui';
 
@@ -91,6 +91,15 @@ export function RouterShell({
 
   const shellAnimCls = window.boot?.splash === false ? 'sp-shell-restore' : 'sp-shell-enter';
 
+  // Slide direction follows the sidebar order: lower items enter from the right.
+  const activeIdx = navItems.findIndex((item) => item.id === activeRoute);
+  const prevIdx = useRef(activeIdx);
+  const pageAnim = useRef('anim-page-enter');
+  if (prevIdx.current !== activeIdx) {
+    pageAnim.current = activeIdx > prevIdx.current ? 'anim-page-next' : 'anim-page-back';
+    prevIdx.current = activeIdx;
+  }
+
   return (
     <div className={`sp-shell ${shellAnimCls} ${collapsed ? 'is-collapsed' : ''}`.trim()}>
       <aside className="sp-sidebar" aria-label={appTitle}>
@@ -167,7 +176,7 @@ export function RouterShell({
         </header>
 
         <main className="sp-content">
-          <div key={activeRoute} className="sp-page-container anim-page-enter">
+          <div key={activeRoute} className={`sp-page-container ${pageAnim.current}`}>
             {children}
           </div>
         </main>

@@ -118,7 +118,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 }
 .sp-search-trigger:hover { background: var(--surface-hover); color: var(--text); }
 
-.sp-content { flex: 1; overflow-y: auto; padding: var(--space-6); min-width: 0; }
+.sp-content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--space-6); min-width: 0; }
 .sp-page-container { max-width: 1280px; margin: 0 auto; }
 
 /* Cards & lists */
