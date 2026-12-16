@@ -1,17 +1,11 @@
 import type {
-  AssessmentType,
   CasLogDto,
-  CasStrand,
   ExamRevisionItemDto,
-  ExamStatus,
   ExamWithChecklistDto,
-  FocusMode,
   FocusSessionDto,
-  FocusSessionStatus,
   GradeDto,
   IbCategory,
   IbCoreItemWithMilestonesDto,
-  IbItemStatus,
   IbMilestoneDto,
   NotificationActionTaken,
   NotificationLogRecord,
@@ -19,16 +13,41 @@ import type {
   ReminderRecord,
   ReminderStatus,
   SearchResultDto,
-  SlotWeekType,
   SubjectDto,
-  SubjectLevel,
   SubtaskDto,
-  TaskPriority,
-  TaskSource,
   TaskStatus,
   TaskWithSubtasksDto,
   TimetableSlotDto,
 } from '../../shared/types/dto';
+import type {
+  LogFocusSessionData,
+  TaskFilter,
+  UpsertCasLogData,
+  UpsertExamData,
+  UpsertGradeData,
+  UpsertIbCoreItemData,
+  UpsertIbMilestoneData,
+  UpsertRevisionItemData,
+  UpsertSubjectData,
+  UpsertSubtaskData,
+  UpsertTaskData,
+  UpsertTimetableSlotData,
+} from '../../shared/types/inputs';
+
+export type {
+  LogFocusSessionData,
+  TaskFilter,
+  UpsertCasLogData,
+  UpsertExamData,
+  UpsertGradeData,
+  UpsertIbCoreItemData,
+  UpsertIbMilestoneData,
+  UpsertRevisionItemData,
+  UpsertSubjectData,
+  UpsertSubtaskData,
+  UpsertTaskData,
+  UpsertTimetableSlotData,
+};
 
 export interface Clock {
   nowIso(): string;
@@ -37,132 +56,6 @@ export interface Clock {
 
 export interface IdGenerator {
   nextId(): string;
-}
-
-export interface TaskFilter {
-  status?: TaskStatus | 'all';
-  subjectId?: string;
-  priority?: TaskPriority;
-  dueRange?: 'overdue' | 'today' | 'this_week' | 'all';
-  nowIso?: string;
-  todayEndIso?: string;
-  weekEndIso?: string;
-}
-
-export interface UpsertSubjectData {
-  id?: string;
-  name: string;
-  shortCode: string;
-  level: SubjectLevel;
-  colorToken: string;
-  teacher?: string | null;
-  room?: string | null;
-  sortOrder?: number;
-}
-
-export interface UpsertTimetableSlotData {
-  id?: string;
-  subjectId: string;
-  weekType: SlotWeekType;
-  dayOfWeek: number;
-  periodIndex: number;
-  startTime: string;
-  endTime: string;
-  roomOverride?: string | null;
-  notes?: string | null;
-}
-
-export interface UpsertTaskData {
-  id?: string;
-  subjectId?: string | null;
-  title: string;
-  description?: string | null;
-  dueAt?: string | null;
-  status?: TaskStatus;
-  priority?: TaskPriority;
-  estimatedMinutes?: number | null;
-  source?: TaskSource;
-}
-
-export interface UpsertSubtaskData {
-  id?: string;
-  taskId: string;
-  title: string;
-  isCompleted?: boolean;
-  sortOrder?: number;
-}
-
-export interface UpsertExamData {
-  id?: string;
-  subjectId: string;
-  title: string;
-  paperName?: string | null;
-  examAt: string;
-  durationMinutes?: number;
-  location?: string | null;
-  syllabusNotes?: string | null;
-  status?: ExamStatus;
-}
-
-export interface UpsertRevisionItemData {
-  id?: string;
-  examId: string;
-  title: string;
-  isCompleted?: boolean;
-  sortOrder?: number;
-}
-
-export interface UpsertGradeData {
-  id?: string;
-  subjectId: string;
-  title: string;
-  assessmentType: AssessmentType;
-  score?: number | null;
-  maxScore?: number | null;
-  ibGrade?: number | null;
-  weight?: number;
-  isPredicted?: boolean;
-  recordedAt?: string;
-}
-
-export interface LogFocusSessionData {
-  taskId?: string | null;
-  subjectId?: string | null;
-  mode: FocusMode;
-  plannedMinutes: number;
-  actualMinutes: number;
-  startedAt: string;
-  endedAt: string;
-  status: FocusSessionStatus;
-}
-
-export interface UpsertIbCoreItemData {
-  id?: string;
-  category: IbCategory;
-  subjectId?: string | null;
-  title: string;
-  description?: string | null;
-  targetDate?: string | null;
-  status?: IbItemStatus;
-}
-
-export interface UpsertIbMilestoneData {
-  id?: string;
-  ibCoreItemId: string;
-  title: string;
-  dueAt?: string | null;
-  isCompleted?: boolean;
-  sortOrder?: number;
-}
-
-export interface UpsertCasLogData {
-  id?: string;
-  strand: CasStrand;
-  title: string;
-  activityDate: string;
-  hours: number;
-  reflection?: string | null;
-  supervisorName?: string | null;
 }
 
 export interface ExportBundleData {

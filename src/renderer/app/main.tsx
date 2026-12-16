@@ -1,15 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-
-function PlaceholderApp(): JSX.Element {
-  return <main>Study Planner</main>;
-}
+import '../theme/tokens.css';
+import '../theme/light.css';
+import '../theme/dark.css';
+import '../theme/fonts.css';
+import '../theme/global.css';
+import { App } from './App';
+import { ErrorBoundary } from './ErrorBoundary';
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
-      <PlaceholderApp />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </StrictMode>,
   );
 }

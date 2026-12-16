@@ -1,0 +1,172 @@
+import type { Result } from './common';
+import type {
+  AppScreen,
+  AppSettings,
+  BackupFileInfo,
+  CasLogDto,
+  CasSummaryDto,
+  ExamRevisionItemDto,
+  ExamWithChecklistDto,
+  FocusMode,
+  FocusSessionDto,
+  GradeDto,
+  GradesSummaryDto,
+  IbCategory,
+  IbCoreGrade,
+  IbCoreItemWithMilestonesDto,
+  IbMilestoneDto,
+  SearchResultDto,
+  SubjectDto,
+  SubtaskDto,
+  SupportedLocale,
+  TaskWithSubtasksDto,
+  TimetableSlotDto,
+  TodayDashboardDto,
+  WeekScheduleDto,
+  WeekType,
+} from './dto';
+import type {
+  LogFocusSessionData,
+  TaskFilter,
+  UpsertCasLogData,
+  UpsertExamData,
+  UpsertGradeData,
+  UpsertIbCoreItemData,
+  UpsertIbMilestoneData,
+  UpsertRevisionItemData,
+  UpsertSubjectData,
+  UpsertSubtaskData,
+  UpsertTaskData,
+  UpsertTimetableSlotData,
+} from './inputs';
+
+export interface BootstrapState {
+  appVersion: string;
+  electronVersion: string;
+  nodeVersion: string;
+  locale: SupportedLocale;
+  osPlatform: NodeJS.Platform;
+  dbHealth: 'ok' | 'corrupted';
+  quarantinedDbPath: string | null;
+  hasTray: boolean;
+  isFirstRun: boolean;
+  settings: AppSettings;
+  weekType: WeekType;
+  todayIso: string;
+}
+
+export interface OnboardingInput {
+  language: SupportedLocale;
+  weekAbStartDate: string;
+  weekAbStartType: WeekType;
+  launchAtLogin: boolean;
+  loadSeedData: boolean;
+}
+
+export interface NotificationStatusDto {
+  supported: boolean;
+  permissionStatus: 'granted' | 'denied' | 'unknown';
+  hasTray: boolean;
+}
+
+export interface DataPathsDto {
+  userDataPath: string;
+  dbPath: string;
+  backupsDir: string;
+  logsDir: string;
+}
+
+export interface StudyPlannerAPI {
+  app: {
+    getBootstrap(): Promise<Result<BootstrapState>>;
+    completeOnboarding(input: OnboardingInput): Promise<Result<void>>;
+    loadSeedData(input: { resetExisting: boolean }): Promise<Result<void>>;
+    recoverDb(input: {
+      action: 'restore_backup' | 'reset_empty';
+      backupFileName?: string;
+    }): Promise<Result<void>>;
+  };
+  subjects: {
+    list(input?: { includeArchived?: boolean }): Promise<Result<SubjectDto[]>>;
+    upsert(input: UpsertSubjectData): Promise<Result<SubjectDto>>;
+    archive(input: { id: string; archived: boolean }): Promise<Result<void>>;
+  };
+  timetable: {
+    getWeek(input: { dateIso: string }): Promise<Result<WeekScheduleDto>>;
+    upsertSlot(input: UpsertTimetableSlotData): Promise<Result<TimetableSlotDto>>;
+    deleteSlot(input: { id: string }): Promise<Result<void>>;
+  };
+  tasks: {
+    list(input?: TaskFilter): Promise<Result<TaskWithSubtasksDto[]>>;
+    upsert(input: UpsertTaskData): Promise<Result<TaskWithSubtasksDto>>;
+    toggleStatus(input: {
+      id: string;
+      status: 'pending' | 'completed';
+    }): Promise<Result<TaskWithSubtasksDto>>;
+    delete(input: { id: string }): Promise<Result<void>>;
+    upsertSubtask(input: UpsertSubtaskData): Promise<Result<SubtaskDto>>;
+    deleteSubtask(input: { id: string }): Promise<Result<void>>;
+  };
+  exams: {
+    list(input?: { includeCompleted?: boolean }): Promise<Result<ExamWithChecklistDto[]>>;
+    upsert(input: UpsertExamData): Promise<Result<ExamWithChecklistDto>>;
+    delete(input: { id: string }): Promise<Result<void>>;
+    upsertRevisionItem(input: UpsertRevisionItemData): Promise<Result<ExamRevisionItemDto>>;
+    deleteRevisionItem(input: { id: string }): Promise<Result<void>>;
+  };
+  grades: {
+    getSummary(): Promise<Result<GradesSummaryDto>>;
+    upsert(input: UpsertGradeData): Promise<Result<GradeDto>>;
+    delete(input: { id: string }): Promise<Result<void>>;
+    setCoreBonus(input: {
+      eeGrade: IbCoreGrade;
+      tokGrade: IbCoreGrade;
+    }): Promise<Result<GradesSummaryDto>>;
+  };
+  focus: {
+    logSession(input: LogFocusSessionData): Promise<Result<FocusSessionDto>>;
+    listHistory(input?: { limit?: number; subjectId?: string }): Promise<Result<FocusSessionDto[]>>;
+    notifyComplete(input: { mode: FocusMode }): Promise<Result<void>>;
+  };
+  ib: {
+    listCoreItems(input?: {
+      category?: IbCategory;
+    }): Promise<Result<IbCoreItemWithMilestonesDto[]>>;
+    upsertCoreItem(input: UpsertIbCoreItemData): Promise<Result<IbCoreItemWithMilestonesDto>>;
+    upsertMilestone(input: UpsertIbMilestoneData): Promise<Result<IbMilestoneDto>>;
+    listCasLogs(): Promise<Result<CasSummaryDto>>;
+    upsertCasLog(input: UpsertCasLogData): Promise<Result<CasLogDto>>;
+    deleteCasLog(input: { id: string }): Promise<Result<void>>;
+  };
+  today: {
+    getDashboard(input: { dateIso: string }): Promise<Result<TodayDashboardDto>>;
+  };
+  search: {
+    query(input: { query: string; limit?: number }): Promise<Result<SearchResultDto[]>>;
+  };
+  notifications: {
+    sendTest(): Promise<Result<{ delivered: boolean; permissionStatus: string }>>;
+    getStatus(): Promise<Result<NotificationStatusDto>>;
+  };
+  settings: {
+    getAll(): Promise<Result<AppSettings>>;
+    update(input: Partial<AppSettings>): Promise<Result<AppSettings>>;
+  };
+  data: {
+    exportJson(): Promise<Result<{ canceled: boolean; filePath?: string }>>;
+    importJson(): Promise<Result<{ canceled: boolean; counts?: Record<string, number> }>>;
+    listBackups(): Promise<Result<BackupFileInfo[]>>;
+    createBackup(): Promise<Result<BackupFileInfo>>;
+    restoreBackup(input: { fileName: string }): Promise<Result<void>>;
+    getPaths(): Promise<Result<DataPathsDto>>;
+  };
+  log: {
+    error(input: { scope: string; message: string }): Promise<Result<void>>;
+  };
+  events: {
+    onNavigate(cb: (payload: { route: AppScreen; entityId?: string }) => void): () => void;
+    onOpenQuickAdd(cb: () => void): () => void;
+    onDataChanged(cb: (payload: { scopes: string[] }) => void): () => void;
+    onLocaleChanged(cb: (payload: { locale: SupportedLocale }) => void): () => void;
+  };
+}

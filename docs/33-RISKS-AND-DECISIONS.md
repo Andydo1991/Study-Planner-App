@@ -85,6 +85,12 @@
 - **Decision**: Build M0–M8 with token-driven CSS variables and stateless UI primitives (`11-UI-LAYER-AND-THEMING.md`).
 - **Consequences**: Full app functionality verified early; Stitch integration becomes a clean presentation swap.
 
+### ADR-013: Vitest Executed via Electron Node ABI (`ELECTRON_RUN_AS_NODE=1`)
+
+- **Context**: `electron-builder install-app-deps` installs `better-sqlite3` prebuilt for Electron's ABI (NODE_MODULE_VERSION 130), differing from system Node 20 (115).
+- **Decision**: Run Vitest via `scripts/run-vitest.mjs` spawning Electron with `ELECTRON_RUN_AS_NODE=1`.
+- **Consequences**: Integration tests exercise the exact `better-sqlite3` binary shipped in the app without rebuilding between dev and test runs.
+
 ---
 
 ## 2. Risk Register

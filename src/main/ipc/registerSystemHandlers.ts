@@ -1,0 +1,181 @@
+import { app } from 'electron';
+import { computeWeekType } from '../../core/timetable/weekAbCalculator';
+import { IPC_CHANNELS } from '../../shared/constants/ipcChannels';
+import {
+  LoadSeedSchema,
+  LogErrorSchema,
+  OnboardingInputSchema,
+  PartialSettingsSchema,
+  RecoverDbSchema,
+  RestoreBackupSchema,
+  VoidInputSchema,
+} from '../../shared/schemas/ipcSchemas';
+import { err, ok, type Result } from '../../shared/types/common';
+import type { AppSettings, BackupFileInfo, SupportedLocale } from '../../shared/types/dto';
+import type { BootstrapState, DataPathsDto, NotificationStatusDto } from '../../shared/types/api';
+import type { AppServices } from '../db/sqliteRepositories';
+import type { RotatingLogger } from '../logger/rotatingLogger';
+import { registerValidatedHandler } from './ipcHelpers';
+
+export interface SystemHandlerDeps {
+  services: AppServices | null;
+  logger: RotatingLogger;
+  dbHealth: 'ok' | 'corrupted';
+  quarantinedDbPath: string | null;
+  hasTray: boolean;
+  paths: DataPathsDto;
+  getLocale: () => SupportedLocale;
+  onSettingsUpdated?: (updated: AppSettings) => void;
+  onSendTestNotification?: () => Promise<{ delivered: boolean; permissionStatus: string }>;
+  onGetNotificationStatus?: () => NotificationStatusDto;
+  onExportJson?: () => Promise<Result<{ canceled: boolean; filePath?: string }>>;
+  onImportJson?: () => Promise<Result<{ canceled: boolean; counts?: Record<string, number> }>>;
+  onListBackups?: () => BackupFileInfo[];
+  onCreateBackup?: () => Promise<BackupFileInfo>;
+  onRestoreBackup?: (fileName: string) => Promise<Result<void>>;
+  onRecoverDb?: (
+    action: 'restore_backup' | 'reset_empty',
+    backupFileName?: string,
+  ) => Promise<Result<void>>;
+}
+
+export function registerSystemHandlers(deps: SystemHandlerDeps): void {
+  const { logger } = deps;
+
+  registerValidatedHandler(IPC_CHANNELS.APP_GET_BOOTSTRAP, VoidInputSchema, logger, () => {
+    const todayIso = deps.services
+      ? deps.services.clock.todayLocalDate()
+      : new Date().toISOString().slice(0, 10);
+    const settings = deps.services ? deps.services.settings.getAll() : ({} as AppSettings);
+    const weekType = deps.services
+      ? computeWeekType(
+          todayIso,
+          settings.timetable.weekAbStartDate,
+          settings.timetable.weekAbStartType,
+        )
+      : 'A';
+
+    const state: BootstrapState = {
+      appVersion: app.getVersion(),
+      electronVersion: process.versions.electron ?? 'unknown',
+      nodeVersion: process.versions.node,
+      locale: deps.getLocale(),
+      osPlatform: process.platform,
+      dbHealth: deps.dbHealth,
+      quarantinedDbPath: deps.quarantinedDbPath,
+      hasTray: deps.hasTray,
+      isFirstRun: deps.services ? !settings.onboardingCompleted : false,
+      settings,
+      weekType,
+      todayIso,
+    };
+    return ok(state);
+  });
+
+  registerValidatedHandler(
+    IPC_CHANNELS.APP_COMPLETE_ONBOARDING,
+    OnboardingInputSchema,
+    logger,
+    (input) => {
+      if (!deps.services) return err('DB_CORRUPTED', 'errors:db.corrupted');
+      const current = deps.services.settings.getAll();
+      const updated = deps.services.settings.update({
+        general: { ...current.general, language: input.language },
+        timetable: {
+          ...current.timetable,
+          weekAbStartDate: input.weekAbStartDate,
+          weekAbStartType: input.weekAbStartType,
+        },
+        startup: { ...current.startup, launchAtLogin: input.launchAtLogin },
+        onboardingCompleted: true,
+      });
+      if (input.loadSeedData) {
+        deps.services.seed.seedSampleData(input.language, false);
+      }
+      deps.onSettingsUpdated?.(updated);
+      return ok(undefined);
+    },
+  );
+
+  registerValidatedHandler(IPC_CHANNELS.APP_LOAD_SEED_DATA, LoadSeedSchema, logger, (input) => {
+    if (!deps.services) return err('DB_CORRUPTED', 'errors:db.corrupted');
+    deps.services.seed.seedSampleData(deps.getLocale(), input.resetExisting);
+    return ok(undefined);
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.APP_RECOVER_DB, RecoverDbSchema, logger, async (input) => {
+    if (!deps.onRecoverDb) {
+      return err('INTERNAL_ERROR', 'errors:common.internalError');
+    }
+    return deps.onRecoverDb(input.action, input.backupFileName);
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.SETTINGS_GET_ALL, VoidInputSchema, logger, () => {
+    if (!deps.services) return err('DB_CORRUPTED', 'errors:db.corrupted');
+    return ok(deps.services.settings.getAll());
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.SETTINGS_UPDATE, PartialSettingsSchema, logger, (input) => {
+    if (!deps.services) return err('DB_CORRUPTED', 'errors:db.corrupted');
+    const updated = deps.services.settings.update(input as Partial<AppSettings>);
+    deps.onSettingsUpdated?.(updated);
+    return ok(updated);
+  });
+
+  registerValidatedHandler(
+    IPC_CHANNELS.NOTIFICATIONS_SEND_TEST,
+    VoidInputSchema,
+    logger,
+    async () => {
+      if (!deps.onSendTestNotification) {
+        return ok({ delivered: false, permissionStatus: 'unknown' });
+      }
+      return ok(await deps.onSendTestNotification());
+    },
+  );
+
+  registerValidatedHandler(IPC_CHANNELS.NOTIFICATIONS_GET_STATUS, VoidInputSchema, logger, () => {
+    if (!deps.onGetNotificationStatus) {
+      return ok({ supported: false, permissionStatus: 'unknown', hasTray: deps.hasTray });
+    }
+    return ok(deps.onGetNotificationStatus());
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.DATA_EXPORT_JSON, VoidInputSchema, logger, async () => {
+    if (!deps.onExportJson) return ok({ canceled: true });
+    return deps.onExportJson();
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.DATA_IMPORT_JSON, VoidInputSchema, logger, async () => {
+    if (!deps.onImportJson) return ok({ canceled: true });
+    return deps.onImportJson();
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.DATA_LIST_BACKUPS, VoidInputSchema, logger, () => {
+    return ok(deps.onListBackups ? deps.onListBackups() : []);
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.DATA_CREATE_BACKUP, VoidInputSchema, logger, async () => {
+    if (!deps.onCreateBackup) return err('INTERNAL_ERROR', 'errors:common.internalError');
+    return ok(await deps.onCreateBackup());
+  });
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DATA_RESTORE_BACKUP,
+    RestoreBackupSchema,
+    logger,
+    async (input) => {
+      if (!deps.onRestoreBackup) return err('INTERNAL_ERROR', 'errors:common.internalError');
+      return deps.onRestoreBackup(input.fileName);
+    },
+  );
+
+  registerValidatedHandler(IPC_CHANNELS.DATA_GET_PATHS, VoidInputSchema, logger, () => {
+    return ok(deps.paths);
+  });
+
+  registerValidatedHandler(IPC_CHANNELS.LOG_ERROR, LogErrorSchema, logger, (input) => {
+    logger.error(`renderer:${input.scope}`, input.message);
+    return ok(undefined);
+  });
+}

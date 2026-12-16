@@ -20,10 +20,10 @@
 | `T-M1-06` |    M1     | Implement locale-aware IB sample seed generator                                       | [x] Done | AI Agent | 2026-12-16 | Localized en/vi/zh-CN seed data |
 | `T-M1-07` |    M1     | Implement pure `computeDueNotifications` scheduler engine                             | [x] Done | AI Agent | 2026-12-16 | Quiet hours, dedupe, catch-up summary |
 | `T-M1-08` |    M1     | Write M1 Vitest unit & migration integration tests                                    | [x] Done | AI Agent | 2026-12-16 | 5 suites, 17 tests via Electron Node ABI |
-| `T-M2-01` |    M2     | Implement `singleInstance.ts`, `window.ts`, and `csp.ts`                              | [ ] Pending |   —   |  —   |       |
-| `T-M2-02` |    M2     | Implement `shared/schemas/`, `preload/`, and `main/ipc/`                              | [ ] Pending |   —   |  —   |       |
-| `T-M2-03` |    M2     | Implement `rotatingLogger.ts` in `userData/logs/`                                     | [ ] Pending |   —   |  —   |       |
-| `T-M2-04` |    M2     | Create theme tokens, `ui/` primitives, `RouterShell`, `ErrorBoundary`                 | [ ] Pending |   —   |  —   |       |
+| `T-M2-01` |    M2     | Implement `singleInstance.ts`, `window.ts`, and `csp.ts`                              | [x] Done | AI Agent | 2026-12-16 | Context isolation, sandbox, bounds persistence |
+| `T-M2-02` |    M2     | Implement `shared/schemas/`, `preload/`, and `main/ipc/`                              | [x] Done | AI Agent | 2026-12-16 | Zod validation & ipcValidation test passed |
+| `T-M2-03` |    M2     | Implement `rotatingLogger.ts` in `userData/logs/`                                     | [x] Done | AI Agent | 2026-12-16 | 5MB x 3 local JSON-line log rotation |
+| `T-M2-04` |    M2     | Create theme tokens, `ui/` primitives, `RouterShell`, `ErrorBoundary`                 | [x] Done | AI Agent | 2026-12-16 | Token-driven UI primitives & shell |
 | `T-M3-01` |    M3     | Build Today Dashboard (`today/`)                                                      | [ ] Pending |   —   |  —   |       |
 | `T-M3-02` |    M3     | Build Timetable & Subject Manager (`timetable/`)                                      | [ ] Pending |   —   |  —   |       |
 | `T-M3-03` |    M3     | Build Homework/Tasks & Subtasks (`homework/`)                                         | [ ] Pending |   —   |  —   |       |
