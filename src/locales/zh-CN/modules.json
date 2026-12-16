@@ -342,5 +342,285 @@
     "quarantinedAt": "已隔离文件：{{path}}",
     "restoreBackup": "从最新有效备份恢复",
     "startFresh": "全新开始（新建空数据库）"
+  },
+  "programs": {
+    "estimateDisclaimer": "仅供参考估算，请以学校或考试局官方规定为准。",
+    "regions": {
+      "all": "全部",
+      "vn": "越南",
+      "cn": "中国大陆",
+      "intl": "国际课程",
+      "uk": "英国",
+      "us": "美国",
+      "fr": "法国",
+      "de": "德国",
+      "sg": "新加坡",
+      "hk": "中国香港",
+      "au": "澳大利亚",
+      "ca": "加拿大",
+      "custom": "自定义"
+    },
+    "picker": {
+      "title": "选择您的课程体系",
+      "subtitle": "评分制、学期划分、总分计算和追踪器将自动适配您的课程体系，也支持双轨并行学习。",
+      "searchPlaceholder": "搜索课程体系...",
+      "secondProgramLabel": "可选第二课程体系",
+      "secondProgramNone": "无（仅修读单一课程）",
+      "stageLabel": "当前年级 / 阶段",
+      "termsLabel": "学年学期设置（可编辑）",
+      "suggestionsHint": "本课程常见科目快捷选项（完全可选，您也可在下方自由输入任何科目名称）。"
+    },
+    "gradesMulti": {
+      "categoryLabel": "成绩类别",
+      "termLabel": "学期",
+      "letterOrGradeLabel": "等级 / 分档",
+      "creditWeightLabel": "学分",
+      "targetLabel": "目标分",
+      "targetGapLabel": "距目标差距",
+      "yearSummaryLabel": "学年平均",
+      "comboHelperTitle": "三科选考组合总分",
+      "comboHelperHint": "选择 3 个科目快速求和（如 A00 / D01）。",
+      "unweightedGpa": "未加权 GPA",
+      "weightedGpa": "加权 GPA",
+      "ucasPoints": "UCAS 换算分",
+      "subjectTotalLabel": "总分估算",
+      "classification": "参考等第",
+      "noProgramGrades": "该课程体系下暂未关联任何科目。",
+      "scaleLabel": "评分制"
+    },
+    "trackerUi": {
+      "addItem": "添加追踪项目",
+      "editItem": "编辑追踪项目",
+      "itemTitle": "标题",
+      "templateLabel": "模板",
+      "targetDate": "目标日期",
+      "statusLabel": "状态",
+      "milestones": "里程碑清单",
+      "addMilestonePlaceholder": "添加阶段步骤...",
+      "empty": "暂无追踪项目，可从上方模板添加。"
+    },
+    "presets": {
+      "vnThpt": {
+        "name": "越南国家高中课程 (THPT)",
+        "description": "10 分制（权重 1/2/3），学年按 (HK1 + 2×HK2)/3 计算，含 THPT 会考与三科组合。"
+      },
+      "cnGaokao": {
+        "name": "中国大陆高中课程（普通高中 / 高考）",
+        "description": "百分制（60 分及格），平时/期中/期末权重可调，含可选 750 分高考总分估算。"
+      },
+      "ibDp": {
+        "name": "IB 国际文凭课程 (DP)",
+        "description": "1–7 分制（6 门科目）+ EE/TOK 奖励分（满分 45），含 IA/EE/TOK/CAS 追踪。"
+      },
+      "ukGcse": {
+        "name": "英国 GCSE",
+        "description": "Ofqual 9–1 评分制，含 NEA 课程作业、模考与 Best-8 统计。"
+      },
+      "ukAlevel": {
+        "name": "英国 A-Level",
+        "description": "A*–E 等级制，支持 UCAS Tariff 积分换算（取最高 3 门）及 NEA 追踪。"
+      },
+      "cambridgeIgcse": {
+        "name": "剑桥 IGCSE (CAIE)",
+        "description": "同时支持 A*–G 与 9–1 两种可选评分制。"
+      },
+      "cambridgeIal": {
+        "name": "剑桥国际 AS & A Level",
+        "description": "分 AS 与 A2 阶段，A*–E 评分并支持可选 UCAS 积分。"
+      },
+      "edexcelIgcse": {
+        "name": "爱德思 Edexcel International GCSE",
+        "description": "采用 9–1 评分制与模块化考试记录。"
+      },
+      "edexcelIal": {
+        "name": "爱德思 Edexcel International A Level",
+        "description": "AS & A2 单元制，A*–E 评分与 UCAS 积分换算。"
+      },
+      "ukAqaOcr": {
+        "name": "英国 AQA / OCR A-Level",
+        "description": "A*–E 评分制、UCAS 积分及 NEA 作业追踪。"
+      },
+      "usHighschool": {
+        "name": "美国高中课程 (GPA / AP)",
+        "description": "A–F 字母等级、未加权/加权 4.0 GPA（Honors +0.5 / AP +1.0），含 AP 与 SAT/ACT 日期追踪。"
+      },
+      "custom": {
+        "name": "自定义课程体系",
+        "description": "从通用评分制（百分制、4.0 GPA、10 分、20 分、5 分、A–F）起步自由定制。"
+      },
+      "frBac": {
+        "name": "法国中学毕业会考 (Baccalauréat)",
+        "description": "0–20 分制与 Mention 等第。"
+      },
+      "deAbitur": {
+        "name": "德国高级中学 (Abitur)",
+        "description": "0–15 分制并对照 1.0–6.0 成绩。"
+      },
+      "sgAlevel": {
+        "name": "新加坡剑桥 GCE A-Level",
+        "description": "JC1/JC2 阶段 A–E 评分制。"
+      },
+      "hkDse": {
+        "name": "香港中学文凭试 (HKDSE)",
+        "description": "5** 至 1 评级制与 Best-5 积分统计。"
+      },
+      "auAtar": {
+        "name": "澳大利亚高中课程",
+        "description": "11–12 年级百分制及等第区间。"
+      },
+      "caHighschool": {
+        "name": "加拿大高中课程",
+        "description": "双学期百分制 (0–100%)。"
+      }
+    },
+    "stages": {
+      "grade9": "9 年级",
+      "grade10": "10 年级",
+      "grade11": "11 年级",
+      "grade12": "12 年级",
+      "gaoyi": "高一",
+      "gaoer": "高二",
+      "gaosan": "高三",
+      "dp1": "IB DP1（第一年）",
+      "dp2": "IB DP2（第二年）",
+      "year10": "Year 10",
+      "year11": "Year 11",
+      "year12": "Year 12",
+      "year13": "Year 13",
+      "asLevel": "AS 阶段",
+      "a2Level": "A2 阶段",
+      "year1": "第 1 学年",
+      "year2": "第 2 学年"
+    },
+    "termsUi": {
+      "vnSubject": "科目",
+      "vnAssessment": "成绩记录",
+      "vnTerm": "学期",
+      "cnSubject": "科目",
+      "cnAssessment": "成绩记录",
+      "cnTerm": "学期",
+      "subject": "科目",
+      "assessment": "考核",
+      "term": "学期",
+      "course": "课程",
+      "assignment": "作业/测评",
+      "semester": "学期"
+    },
+    "trackerTitles": {
+      "vnThpt": "THPT 考试与组合",
+      "cnGaokao": "高考与模考追踪",
+      "ukCoursework": "课程作业与模考",
+      "usTests": "AP 与 SAT/ACT",
+      "programTracker": "课程进度追踪"
+    },
+    "scales": {
+      "vn10": "越南 10 分制",
+      "cn100": "百分制",
+      "cn150": "150 分制（语数外）",
+      "ib17": "IB 1–7 分制",
+      "gcse91": "GCSE 9–1 分制",
+      "alevelAE": "A-Level A*–E 等级制",
+      "caieAG": "IGCSE A*–G 等级制",
+      "usLetter4": "字母等级 A–F (4.0 GPA)",
+      "pct100": "百分比 (0–100%)",
+      "scale10": "10 分制",
+      "scale20": "20 分制",
+      "scale5": "5 分制",
+      "de15": "德国 0–15 分制",
+      "hkdse": "HKDSE (5**–1)"
+    },
+    "bands": {
+      "vnTot": "优秀 (Tốt)",
+      "vnKha": "良好 (Khá)",
+      "vnDat": "达标 (Đạt)",
+      "vnChuaDat": "未达标 (Chưa đạt)"
+    },
+    "categories": {
+      "vnRegular": "平时 (权重 ×1)",
+      "vnMidterm": "期中 (权重 ×2)",
+      "vnFinal": "期末 (权重 ×3)",
+      "cnDaily": "平时成绩",
+      "cnMidterm": "期中考试",
+      "cnFinal": "期末考试",
+      "ukNea": "课程作业 / NEA",
+      "ukExam": "大考笔试",
+      "usClasswork": "课堂作业",
+      "usQuiz": "随堂小测 (Quiz)",
+      "usFinal": "期末考试",
+      "genericCoursework": "平时作业",
+      "genericMidterm": "期中测评",
+      "genericFinal": "期末考试"
+    },
+    "termNames": {
+      "hk1": "第一学期 (HK1)",
+      "hk2": "第二学期 (HK2)",
+      "sem1": "第一学期",
+      "sem2": "第二学期",
+      "autumn": "秋季学期",
+      "spring": "春季学期",
+      "summer": "夏季学期",
+      "fall": "秋季学期",
+      "term1": "第 1 学期",
+      "term2": "第 2 学期",
+      "term3": "第 3 学期",
+      "term4": "第 4 学期"
+    },
+    "trackers": {
+      "vnThptExam": {
+        "label": "越南高中毕业会考",
+        "desc": "记录模考分数与毕业考准备节点。"
+      },
+      "vnCombo": {
+        "label": "大学录取三科组合",
+        "desc": "追踪报考组合的 3 门科目总分目标。"
+      },
+      "cnGaokaoMocks": {
+        "label": "高考模考追踪",
+        "desc": "记录一模、二模、三模及高考关键日期。"
+      },
+      "cnXuekao": {
+        "label": "学业水平考试",
+        "desc": "追踪学业水平合格性/等级性考试节点。"
+      },
+      "ibIa": {
+        "desc": "各学科内部评估 (IA) 进度。"
+      },
+      "ibEe": {
+        "desc": "4,000 字拓展论文 (EE) 开题、初稿与定稿。"
+      },
+      "ibTok": {
+        "desc": "知识论 (TOK) 展览与论文。"
+      },
+      "ibCas": {
+        "desc": "创造、行动与服务 (CAS) 活动及反思。"
+      },
+      "ukNea": {
+        "label": "NEA / 课程作业",
+        "desc": "非考试评估初稿与提交截止节点。"
+      },
+      "ukMocks": {
+        "label": "模考系列",
+        "desc": "追踪校内模考与预估分准备情况。"
+      },
+      "usAp": {
+        "label": "AP 考试 (1–5)",
+        "desc": "追踪 AP 课程目标分与五月大考日期。"
+      },
+      "usSatAct": {
+        "label": "SAT / ACT 标化考试",
+        "desc": "记录目标分数与考试日期（不做跨体系分数换算）。"
+      }
+    },
+    "suggestions": {
+      "vnCore": "必修科目",
+      "vnElectives": "选修科目",
+      "cnCore": "主科（语文 / 数学 / 英语）",
+      "cnElectives": "选考科目",
+      "ukCore": "GCSE 核心科目",
+      "ukOptions": "GCSE 选修科目",
+      "alevelPopular": "常见 A-Level 科目",
+      "igcsePopular": "常见 IGCSE 科目",
+      "usCore": "常见高中与 AP 课程"
+    }
   }
 }

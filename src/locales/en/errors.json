@@ -26,5 +26,10 @@
   },
   "db": {
     "corrupted": "Database integrity check failed."
+  },
+  "programs": {
+    "cannotDisablePrimary": "Cannot disable or delete the primary program. Switch primary program first.",
+    "mustDuplicatePreset": "Built-in presets are read-only. Duplicate as a custom program to edit.",
+    "cannotDeletePreset": "Built-in presets cannot be deleted."
   }
 }

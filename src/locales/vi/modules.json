@@ -342,5 +342,285 @@
     "quarantinedAt": "Tệp đã cách ly: {{path}}",
     "restoreBackup": "Khôi phục bản sao lưu hợp lệ mới nhất",
     "startFresh": "Bắt đầu mới (Cơ sở dữ liệu trống)"
+  },
+  "programs": {
+    "estimateDisclaimer": "Ước tính tham khảo. Hãy kiểm tra quy định chính thức của trường hoặc hội đồng thi.",
+    "regions": {
+      "all": "Tất cả",
+      "vn": "Việt Nam",
+      "cn": "Trung Quốc",
+      "intl": "Quốc tế",
+      "uk": "Anh (UK)",
+      "us": "Hoa Kỳ",
+      "fr": "Pháp",
+      "de": "Đức",
+      "sg": "Singapore",
+      "hk": "Hồng Kông",
+      "au": "Úc",
+      "ca": "Canada",
+      "custom": "Tùy chỉnh"
+    },
+    "picker": {
+      "title": "Chọn chương trình học của bạn",
+      "subtitle": "Thang điểm, học kỳ, công thức và mục theo dõi sẽ tự thích ứng. Bạn có thể học song song 2 chương trình.",
+      "searchPlaceholder": "Tìm kiếm chương trình...",
+      "secondProgramLabel": "Chương trình phụ (tùy chọn)",
+      "secondProgramNone": "Không (chỉ 1 chương trình)",
+      "stageLabel": "Khối lớp / Giai đoạn hiện tại",
+      "termsLabel": "Học kỳ năm học (có thể chỉnh sửa)",
+      "suggestionsHint": "Gợi ý môn nhanh theo chương trình (tùy chọn — bạn luôn có thể gõ tự do tên bất kỳ môn nào)."
+    },
+    "gradesMulti": {
+      "categoryLabel": "Loại điểm",
+      "termLabel": "Học kỳ",
+      "letterOrGradeLabel": "Điểm chữ / Mức",
+      "creditWeightLabel": "Tín chỉ",
+      "targetLabel": "Mục tiêu",
+      "targetGapLabel": "So với mục tiêu",
+      "yearSummaryLabel": "Trung bình cả năm",
+      "comboHelperTitle": "Tổng tổ hợp 3 môn",
+      "comboHelperHint": "Chọn 3 môn để cộng điểm (vd: A00 / D01).",
+      "unweightedGpa": "GPA chưa trọng số",
+      "weightedGpa": "GPA có trọng số",
+      "ucasPoints": "Điểm UCAS Tariff",
+      "subjectTotalLabel": "Ước tính tổng điểm thi",
+      "classification": "Xếp loại tham khảo",
+      "noProgramGrades": "Chưa có môn học nào thuộc chương trình này.",
+      "scaleLabel": "Thang điểm"
+    },
+    "trackerUi": {
+      "addItem": "Thêm mục theo dõi",
+      "editItem": "Sửa mục theo dõi",
+      "itemTitle": "Tiêu đề",
+      "templateLabel": "Mẫu",
+      "targetDate": "Ngày mục tiêu",
+      "statusLabel": "Trạng thái",
+      "milestones": "Các bước hoàn thành",
+      "addMilestonePlaceholder": "Thêm bước nhỏ...",
+      "empty": "Chưa có mục nào được theo dõi. Hãy chọn mẫu phía trên để thêm."
+    },
+    "presets": {
+      "vnThpt": {
+        "name": "THPT Việt Nam (Chương trình GDPT)",
+        "description": "Thang 10 (hệ số 1/2/3), TB năm (HK1 + 2×HK2)/3, thi THPT & tổ hợp xét tuyển."
+      },
+      "cnGaokao": {
+        "name": "Trung học Phổ thông Trung Quốc",
+        "description": "Thang 100 (đạt 60), hệ số thường xuyên/giữa kỳ/cuối kỳ, ước tính tổng điểm Cao khảo 750."
+      },
+      "ibDp": {
+        "name": "Tú tài Quốc tế IB Diploma (DP)",
+        "description": "Thang 1–7 cho 6 môn + điểm thưởng EE/TOK (/45) kèm theo dõi IA/EE/TOK/CAS."
+      },
+      "ukGcse": {
+        "name": "UK GCSE",
+        "description": "Thang điểm 9–1 của Anh với bài tập lớn NEA, thi thử và tính Top 8."
+      },
+      "ukAlevel": {
+        "name": "UK A-Level",
+        "description": "Thang điểm A*–E quy đổi điểm UCAS Tariff (3 môn cao nhất) & NEA/thi thử."
+      },
+      "cambridgeIgcse": {
+        "name": "Cambridge IGCSE",
+        "description": "Hỗ trợ đồng thời 2 thang điểm A*–G và 9–1 (có thể chọn theo từng môn)."
+      },
+      "cambridgeIal": {
+        "name": "Cambridge International AS & A Level",
+        "description": "Chia giai đoạn AS & A2, thang A*–E kèm ước tính điểm UCAS Tariff."
+      },
+      "edexcelIgcse": {
+        "name": "Pearson Edexcel International GCSE",
+        "description": "Thang điểm 9–1 theo chuẩn Edexcel International GCSE."
+      },
+      "edexcelIal": {
+        "name": "Pearson Edexcel International A Level",
+        "description": "Hệ mô-đun AS & A2 thang A*–E kèm ước tính điểm UCAS Tariff."
+      },
+      "ukAqaOcr": {
+        "name": "UK AQA / OCR A-Level",
+        "description": "Thang A*–E với điểm UCAS Tariff và theo dõi NEA."
+      },
+      "usHighschool": {
+        "name": "Trung học Hoa Kỳ (GPA / AP)",
+        "description": "Điểm chữ A–F, GPA 4.0 thường & có trọng số (+0.5 Honors / +1.0 AP), lịch AP & SAT/ACT."
+      },
+      "custom": {
+        "name": "Chương trình Tự tạo",
+        "description": "Bắt đầu từ thang điểm chung (%, 4.0, 10, 20, 5, A–F) và tùy chỉnh mọi quy tắc."
+      },
+      "frBac": {
+        "name": "Tú tài Pháp (Baccalauréat)",
+        "description": "Thang điểm 0–20 kèm các mức xếp loại Mention."
+      },
+      "deAbitur": {
+        "name": "Abitur Đức (Oberstufe)",
+        "description": "Thang điểm 0–15 điểm quy chiếu sang bậc 1.0–6.0."
+      },
+      "sgAlevel": {
+        "name": "Singapore-Cambridge GCE A-Level",
+        "description": "Thang A–E cho bậc JC1/JC2."
+      },
+      "hkDse": {
+        "name": "Hồng Kông DSE (HKDSE)",
+        "description": "Thang điểm 5** xuống 1 với tổng điểm 5 môn cao nhất."
+      },
+      "auAtar": {
+        "name": "Trung học Úc",
+        "description": "Thang phần trăm 0–100% lớp 11–12 kèm mức Band."
+      },
+      "caHighschool": {
+        "name": "Trung học Canada",
+        "description": "Thang phần trăm 0–100% theo 2 học kỳ."
+      }
+    },
+    "stages": {
+      "grade9": "Lớp 9",
+      "grade10": "Lớp 10",
+      "grade11": "Lớp 11",
+      "grade12": "Lớp 12",
+      "gaoyi": "Lớp 10 (Cao Nhất)",
+      "gaoer": "Lớp 11 (Cao Nhị)",
+      "gaosan": "Lớp 12 (Cao Tam)",
+      "dp1": "IB DP1 (Năm 1)",
+      "dp2": "IB DP2 (Năm 2)",
+      "year10": "Lớp 10 (Year 10)",
+      "year11": "Lớp 11 (Year 11)",
+      "year12": "Lớp 12 (Year 12)",
+      "year13": "Lớp 13 (Year 13)",
+      "asLevel": "AS Level",
+      "a2Level": "A2 Level",
+      "year1": "Năm 1",
+      "year2": "Năm 2"
+    },
+    "termsUi": {
+      "vnSubject": "Môn học",
+      "vnAssessment": "Con điểm",
+      "vnTerm": "Học kỳ",
+      "cnSubject": "Môn học",
+      "cnAssessment": "Bài kiểm tra",
+      "cnTerm": "Học kỳ",
+      "subject": "Môn học",
+      "assessment": "Bài đánh giá",
+      "term": "Học kỳ",
+      "course": "Khóa học",
+      "assignment": "Bài tập / Điểm",
+      "semester": "Học kỳ"
+    },
+    "trackerTitles": {
+      "vnThpt": "Lịch thi THPT & Tổ hợp",
+      "cnGaokao": "Cao khảo & Thi thử",
+      "ukCoursework": "Coursework & Thi thử",
+      "usTests": "AP & SAT/ACT",
+      "programTracker": "Theo dõi lộ trình"
+    },
+    "scales": {
+      "vn10": "Thang điểm 10 Việt Nam",
+      "cn100": "Thang điểm 100",
+      "cn150": "Thang điểm 150 (Ngữ văn/Toán/Anh)",
+      "ib17": "Thang điểm IB 1–7",
+      "gcse91": "Thang điểm GCSE 9–1",
+      "alevelAE": "Thang A-Level A*–E",
+      "caieAG": "Thang IGCSE A*–G",
+      "usLetter4": "Điểm chữ A–F (GPA 4.0)",
+      "pct100": "Phần trăm (0–100%)",
+      "scale10": "Thang 10 điểm",
+      "scale20": "Thang 20 điểm",
+      "scale5": "Thang 5 điểm",
+      "de15": "Thang Đức 0–15 điểm",
+      "hkdse": "HKDSE (5**–1)"
+    },
+    "bands": {
+      "vnTot": "Tốt",
+      "vnKha": "Khá",
+      "vnDat": "Đạt",
+      "vnChuaDat": "Chưa đạt"
+    },
+    "categories": {
+      "vnRegular": "Thường xuyên (Hệ số 1)",
+      "vnMidterm": "Giữa kỳ (Hệ số 2)",
+      "vnFinal": "Cuối kỳ (Hệ số 3)",
+      "cnDaily": "Thường ngày",
+      "cnMidterm": "Giữa kỳ",
+      "cnFinal": "Cuối kỳ",
+      "ukNea": "Coursework / NEA",
+      "ukExam": "Bài thi chính thức",
+      "usClasswork": "Bài trên lớp / BTVN",
+      "usQuiz": "Kiểm tra ngắn (Quiz)",
+      "usFinal": "Thi cuối kỳ",
+      "genericCoursework": "Quá trình / Bài tập",
+      "genericMidterm": "Giữa kỳ",
+      "genericFinal": "Cuối kỳ"
+    },
+    "termNames": {
+      "hk1": "Học kỳ 1 (HK1)",
+      "hk2": "Học kỳ 2 (HK2)",
+      "sem1": "Học kỳ 1",
+      "sem2": "Học kỳ 2",
+      "autumn": "Kỳ Thu",
+      "spring": "Kỳ Xuân",
+      "summer": "Kỳ Hè",
+      "fall": "Kỳ Thu",
+      "term1": "Kỳ 1",
+      "term2": "Kỳ 2",
+      "term3": "Kỳ 3",
+      "term4": "Kỳ 4"
+    },
+    "trackers": {
+      "vnThptExam": {
+        "label": "Kỳ thi Tốt nghiệp THPT",
+        "desc": "Theo dõi điểm thi thử và các mốc ôn thi tốt nghiệp."
+      },
+      "vnCombo": {
+        "label": "Tổ hợp xét tuyển Đại học",
+        "desc": "Theo dõi tổ hợp 3 môn xét tuyển đại học của bạn."
+      },
+      "cnGaokaoMocks": {
+        "label": "Chuỗi thi thử Cao khảo",
+        "desc": "Theo dõi Nhất mô / Nhị mô / Tam mô và ngày thi chính thức."
+      },
+      "cnXuekao": {
+        "label": "Kỳ thi Trình độ Học vấn",
+        "desc": "Theo dõi các mốc thi đạt chuẩn cấp tỉnh."
+      },
+      "ibIa": {
+        "desc": "Bài đánh giá nội bộ (IA) của từng môn học."
+      },
+      "ibEe": {
+        "desc": "Tiểu luận mở rộng (EE) 4.000 từ & các mốc phản biện."
+      },
+      "ibTok": {
+        "desc": "Triển lãm TOK & Bài luận TOK."
+      },
+      "ibCas": {
+        "desc": "Hoạt động Sáng tạo, Thể chất, Phục vụ cộng đồng (CAS)."
+      },
+      "ukNea": {
+        "label": "NEA / Coursework",
+        "desc": "Hạn nộp bản nháp và kiểm duyệt bài tập lớn."
+      },
+      "ukMocks": {
+        "label": "Kỳ thi thử (Mocks)",
+        "desc": "Theo dõi các đợt thi thử và điểm dự kiến."
+      },
+      "usAp": {
+        "label": "Kỳ thi AP (thang 1–5)",
+        "desc": "Theo dõi mục tiêu và ngày thi AP tháng 5."
+      },
+      "usSatAct": {
+        "label": "Kỳ thi SAT / ACT",
+        "desc": "Theo dõi điểm mục tiêu và lịch thi (không quy đổi chéo)."
+      }
+    },
+    "suggestions": {
+      "vnCore": "Môn bắt buộc",
+      "vnElectives": "Môn tự chọn",
+      "cnCore": "Môn chính (Ngữ văn/Toán/Anh)",
+      "cnElectives": "Môn tự chọn",
+      "ukCore": "Môn chính GCSE",
+      "ukOptions": "Môn tự chọn GCSE",
+      "alevelPopular": "Các môn A-Level phổ biến",
+      "igcsePopular": "Các môn IGCSE phổ biến",
+      "usCore": "Môn phổ thông & AP"
+    }
   }
 }

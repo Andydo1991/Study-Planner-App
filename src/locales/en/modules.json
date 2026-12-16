@@ -342,5 +342,285 @@
     "quarantinedAt": "Quarantined file: {{path}}",
     "restoreBackup": "Restore Latest Valid Backup",
     "startFresh": "Start Fresh (Empty Database)"
+  },
+  "programs": {
+    "estimateDisclaimer": "Estimate. Check your school or exam board for official rules.",
+    "regions": {
+      "all": "All",
+      "vn": "Vietnam",
+      "cn": "China",
+      "intl": "International",
+      "uk": "UK",
+      "us": "United States",
+      "fr": "France",
+      "de": "Germany",
+      "sg": "Singapore",
+      "hk": "Hong Kong",
+      "au": "Australia",
+      "ca": "Canada",
+      "custom": "Custom"
+    },
+    "picker": {
+      "title": "Choose Your Education Program",
+      "subtitle": "Grades, terms, calculators, and trackers adapt to your curriculum. You can also study two programs at once.",
+      "searchPlaceholder": "Search programs...",
+      "secondProgramLabel": "Optional Second Program",
+      "secondProgramNone": "None (single program)",
+      "stageLabel": "Current Stage / Grade",
+      "termsLabel": "Academic Terms (editable)",
+      "suggestionsHint": "Quick-pick suggestions for your program (always optional — type any subject name below)."
+    },
+    "gradesMulti": {
+      "categoryLabel": "Category",
+      "termLabel": "Term",
+      "letterOrGradeLabel": "Grade / Band",
+      "creditWeightLabel": "Credits",
+      "targetLabel": "Target",
+      "targetGapLabel": "vs Target",
+      "yearSummaryLabel": "Year Average",
+      "comboHelperTitle": "3-Subject Combination Sum",
+      "comboHelperHint": "Select 3 subjects to sum (e.g., A00 / D01).",
+      "unweightedGpa": "Unweighted GPA",
+      "weightedGpa": "Weighted GPA",
+      "ucasPoints": "UCAS Tariff Points",
+      "subjectTotalLabel": "Exam Total Estimate",
+      "classification": "Band",
+      "noProgramGrades": "No subjects assigned to this program yet.",
+      "scaleLabel": "Scale"
+    },
+    "trackerUi": {
+      "addItem": "Add Milestone Item",
+      "editItem": "Edit Tracker Item",
+      "itemTitle": "Title",
+      "templateLabel": "Template",
+      "targetDate": "Target Date",
+      "statusLabel": "Status",
+      "milestones": "Checklist",
+      "addMilestonePlaceholder": "Add milestone step...",
+      "empty": "No items tracked yet. Add one from a template above."
+    },
+    "presets": {
+      "vnThpt": {
+        "name": "Vietnam National High School (THPT)",
+        "description": "10-point scale (1/2/3 weights), (HK1 + 2×HK2)/3 year roll-up, THPT exam & 3-subject combo."
+      },
+      "cnGaokao": {
+        "name": "China High School (Gaozhong / Gaokao)",
+        "description": "100-point scale (60 pass), daily/midterm/final weights, optional 750 Gaokao total estimator."
+      },
+      "ibDp": {
+        "name": "IB Diploma Programme (DP)",
+        "description": "1–7 scale across 6 subjects + EE/TOK bonus (/45) with IA/EE/TOK/CAS tracker."
+      },
+      "ukGcse": {
+        "name": "UK GCSE",
+        "description": "9–1 Ofqual grading with NEA/coursework, mocks, and best-8 estimator."
+      },
+      "ukAlevel": {
+        "name": "UK A-Level",
+        "description": "A*–E grading with UCAS Tariff points (best-3) and NEA/mock tracker."
+      },
+      "cambridgeIgcse": {
+        "name": "Cambridge IGCSE",
+        "description": "Supports both A*–G and 9–1 grading as selectable scales."
+      },
+      "cambridgeIal": {
+        "name": "Cambridge International AS & A Level",
+        "description": "AS & A2 stages with A*–E grading and optional UCAS Tariff points."
+      },
+      "edexcelIgcse": {
+        "name": "Pearson Edexcel International GCSE",
+        "description": "9–1 International GCSE grading scale and modular exam tracking."
+      },
+      "edexcelIal": {
+        "name": "Pearson Edexcel International A Level",
+        "description": "AS & A2 units with A*–E grading and UCAS Tariff points."
+      },
+      "ukAqaOcr": {
+        "name": "UK AQA / OCR A-Level",
+        "description": "A*–E grading with UCAS Tariff points and NEA coursework tracking."
+      },
+      "usHighschool": {
+        "name": "US High School (GPA / AP)",
+        "description": "Letter grades A–F, unweighted & weighted 4.0 GPA (+0.5 Honors / +1.0 AP), AP & SAT/ACT tracker."
+      },
+      "custom": {
+        "name": "Custom Program",
+        "description": "Start from a generic scale (%, 4.0, 10, 20, 5, A–F) and customize everything."
+      },
+      "frBac": {
+        "name": "French Baccalauréat",
+        "description": "0–20 grading scale with Mention bands."
+      },
+      "deAbitur": {
+        "name": "German Abitur (Oberstufe)",
+        "description": "0–15 point scale mapped to 1.0–6.0 reference grades."
+      },
+      "sgAlevel": {
+        "name": "Singapore-Cambridge GCE A-Level",
+        "description": "A–E grading across JC1/JC2."
+      },
+      "hkDse": {
+        "name": "Hong Kong DSE (HKDSE)",
+        "description": "5** to 1 grading scale with Best-5 point total."
+      },
+      "auAtar": {
+        "name": "Australian Senior Secondary",
+        "description": "0–100% grading across Years 11–12 with achievement bands."
+      },
+      "caHighschool": {
+        "name": "Canadian High School",
+        "description": "0–100% grading across Semesters 1–2."
+      }
+    },
+    "stages": {
+      "grade9": "Grade 9",
+      "grade10": "Grade 10",
+      "grade11": "Grade 11",
+      "grade12": "Grade 12",
+      "gaoyi": "Grade 10 (Gao Yi)",
+      "gaoer": "Grade 11 (Gao Er)",
+      "gaosan": "Grade 12 (Gao San)",
+      "dp1": "IB DP1 (Year 1)",
+      "dp2": "IB DP2 (Year 2)",
+      "year10": "Year 10",
+      "year11": "Year 11",
+      "year12": "Year 12",
+      "year13": "Year 13",
+      "asLevel": "AS Level",
+      "a2Level": "A2 Level",
+      "year1": "Year 1",
+      "year2": "Year 2"
+    },
+    "termsUi": {
+      "vnSubject": "Subject",
+      "vnAssessment": "Score Entry",
+      "vnTerm": "Semester",
+      "cnSubject": "Subject",
+      "cnAssessment": "Score Entry",
+      "cnTerm": "Semester",
+      "subject": "Subject",
+      "assessment": "Assessment",
+      "term": "Term",
+      "course": "Course",
+      "assignment": "Assignment",
+      "semester": "Semester"
+    },
+    "trackerTitles": {
+      "vnThpt": "THPT Exam Tracker",
+      "cnGaokao": "Gaokao & Mock Tracker",
+      "ukCoursework": "Coursework & Mocks",
+      "usTests": "AP & SAT/ACT Tracker",
+      "programTracker": "Program Tracker"
+    },
+    "scales": {
+      "vn10": "Vietnam 10-Point Scale",
+      "cn100": "100-Point Scale",
+      "cn150": "150-Point Scale (Chinese/Math/English)",
+      "ib17": "IB 1–7 Scale",
+      "gcse91": "GCSE 9–1 Scale",
+      "alevelAE": "A-Level A*–E Scale",
+      "caieAG": "IGCSE A*–G Scale",
+      "usLetter4": "Letter A–F (4.0 GPA)",
+      "pct100": "Percentage (0–100%)",
+      "scale10": "10-Point Scale",
+      "scale20": "20-Point Scale",
+      "scale5": "5-Point Scale",
+      "de15": "German 0–15 Points",
+      "hkdse": "HKDSE (5**–1)"
+    },
+    "bands": {
+      "vnTot": "Tốt / Excellent",
+      "vnKha": "Khá / Good",
+      "vnDat": "Đạt / Pass",
+      "vnChuaDat": "Chưa đạt / Below Pass"
+    },
+    "categories": {
+      "vnRegular": "Regular (×1)",
+      "vnMidterm": "Midterm (×2)",
+      "vnFinal": "Final (×3)",
+      "cnDaily": "Daily",
+      "cnMidterm": "Midterm",
+      "cnFinal": "Final",
+      "ukNea": "Coursework / NEA",
+      "ukExam": "Exam Paper",
+      "usClasswork": "Classwork / HW",
+      "usQuiz": "Quiz",
+      "usFinal": "Final Exam",
+      "genericCoursework": "Coursework",
+      "genericMidterm": "Midterm",
+      "genericFinal": "Final Exam"
+    },
+    "termNames": {
+      "hk1": "Semester 1 (HK1)",
+      "hk2": "Semester 2 (HK2)",
+      "sem1": "Semester 1",
+      "sem2": "Semester 2",
+      "autumn": "Autumn Term",
+      "spring": "Spring Term",
+      "summer": "Summer Term",
+      "fall": "Fall Semester",
+      "term1": "Term 1",
+      "term2": "Term 2",
+      "term3": "Term 3",
+      "term4": "Term 4"
+    },
+    "trackers": {
+      "vnThptExam": {
+        "label": "THPT National Exam",
+        "desc": "Track mock scores and exam prep milestones."
+      },
+      "vnCombo": {
+        "label": "University Entrance Combination",
+        "desc": "Track your 3-subject university admission combination."
+      },
+      "cnGaokaoMocks": {
+        "label": "Gaokao Mock Series",
+        "desc": "Track 1st/2nd/3rd city mocks and Gaokao countdown."
+      },
+      "cnXuekao": {
+        "label": "Academic Proficiency Test",
+        "desc": "Track qualifying exam milestones."
+      },
+      "ibIa": {
+        "desc": "Internal Assessments across your subjects."
+      },
+      "ibEe": {
+        "desc": "4,000-word Extended Essay research & drafts."
+      },
+      "ibTok": {
+        "desc": "TOK Exhibition & Prescribed Title essay."
+      },
+      "ibCas": {
+        "desc": "Creativity, Activity, Service reflections & hours."
+      },
+      "ukNea": {
+        "label": "NEA / Coursework",
+        "desc": "Non-examined assessment drafts and moderation deadlines."
+      },
+      "ukMocks": {
+        "label": "Mock Exam Series",
+        "desc": "Track mock periods and predicted grade preparation."
+      },
+      "usAp": {
+        "label": "AP Exams (1–5)",
+        "desc": "Track AP exam targets and May test dates."
+      },
+      "usSatAct": {
+        "label": "SAT / ACT Tests",
+        "desc": "Track target scores and test dates (no official conversion)."
+      }
+    },
+    "suggestions": {
+      "vnCore": "Compulsory Subjects",
+      "vnElectives": "Elective Subjects",
+      "cnCore": "Core Subjects (语文/数学/英语)",
+      "cnElectives": "Elective Subjects",
+      "ukCore": "Core GCSE Subjects",
+      "ukOptions": "GCSE Options",
+      "alevelPopular": "Popular A-Level Subjects",
+      "igcsePopular": "Popular IGCSE Subjects",
+      "usCore": "Core & AP Courses"
+    }
   }
 }

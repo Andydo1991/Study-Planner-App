@@ -26,5 +26,10 @@
   },
   "db": {
     "corrupted": "数据库完整性检查失败。"
+  },
+  "programs": {
+    "cannotDisablePrimary": "无法停用或删除主课程体系。请先切换主课程体系。",
+    "mustDuplicatePreset": "内置预设为只读。请先复制为自定义课程后再编辑。",
+    "cannotDeletePreset": "无法删除内置预设。"
   }
 }

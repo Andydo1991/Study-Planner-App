@@ -26,5 +26,10 @@
   },
   "db": {
     "corrupted": "Kiểm tra toàn vẹn cơ sở dữ liệu thất bại."
+  },
+  "programs": {
+    "cannotDisablePrimary": "Không thể tắt hoặc xóa chương trình chính. Hãy đổi chương trình chính trước.",
+    "mustDuplicatePreset": "Mẫu có sẵn chỉ đọc. Hãy nhân bản thành chương trình tùy chỉnh để sửa.",
+    "cannotDeletePreset": "Không thể xóa chương trình mẫu tích hợp sẵn."
   }
 }
