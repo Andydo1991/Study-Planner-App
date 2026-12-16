@@ -21,13 +21,14 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 /* App shell */
 .sp-shell {
-  display: grid; grid-template-columns: 232px minmax(0, 1fr); height: 100%;
+  display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  height: 100%; overflow: hidden;
   transition: grid-template-columns var(--dur-base) var(--ease);
 }
 .sp-shell.is-collapsed { grid-template-columns: 64px minmax(0, 1fr); }
 
 .sp-sidebar {
-  display: flex; flex-direction: column; gap: var(--space-1);
+  display: flex; flex-direction: column; gap: var(--space-1); min-height: 0;
   padding: var(--space-4) var(--space-3);
   background: var(--sidebar-bg); border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden;
   transition: padding var(--dur-slow) var(--ease-inout);
@@ -90,10 +91,10 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   font-family: var(--font-mono); font-size: 11px; font-weight: 500; line-height: 1;
 }
 
-.sp-main-col { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+.sp-main-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
 .sp-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
-  min-height: 72px; padding: var(--space-3) var(--space-8);
+  flex-shrink: 0; min-height: 72px; padding: var(--space-3) var(--space-8);
   background: var(--surface); border-bottom: 1px solid var(--border);
 }
 .sp-title-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -127,7 +128,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 }
 .sp-search-trigger:hover { background: var(--surface-3, var(--surface-hover)); color: var(--text); }
 
-.sp-content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--space-8); min-width: 0; }
+.sp-content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-8); min-width: 0; }
 .sp-page-container { max-width: 1280px; margin: 0 auto; }
 
 /* Cards, Aurora, Chapters & Ruled Lists */
