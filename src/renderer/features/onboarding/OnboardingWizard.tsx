@@ -38,70 +38,74 @@ export function OnboardingWizard({
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: 'var(--space-8) auto', padding: 'var(--space-4)' }}>
-      <Card title={t('modules:onboarding.welcome')}>
-        <div className="sp-stack">
-          <p className="sp-muted">{t('modules:onboarding.subtitle')}</p>
+    <div className="sp-centered-page">
+      <div style={{ width: '100%', maxWidth: 600 }}>
+        <Card title={t('modules:onboarding.welcome')}>
+          <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+            <p className="sp-muted" style={{ margin: 0 }}>
+              {t('modules:onboarding.subtitle')}
+            </p>
 
-          <Select
-            label={t('modules:onboarding.stepLanguage')}
-            value={language}
-            onChange={(e) => {
-              const next = e.target.value as SupportedLocale;
-              setLanguage(next);
-              void i18n.changeLanguage(next);
-            }}
-            options={[
-              { value: 'en', label: 'English' },
-              { value: 'vi', label: 'Tiếng Việt' },
-              { value: 'zh-CN', label: '简体中文' },
-            ]}
-          />
-
-          <strong>{t('modules:onboarding.stepTimetable')}</strong>
-          <div className="sp-grid-2">
-            <Input
-              label={t('modules:onboarding.weekStartDate')}
-              type="date"
-              value={weekAbStartDate}
-              onChange={(e) => setWeekAbStartDate(e.target.value)}
-            />
             <Select
-              label={t('modules:onboarding.weekStartType')}
-              value={weekAbStartType}
-              onChange={(e) => setWeekAbStartType(e.target.value as WeekType)}
+              label={t('modules:onboarding.stepLanguage')}
+              value={language}
+              onChange={(e) => {
+                const next = e.target.value as SupportedLocale;
+                setLanguage(next);
+                void i18n.changeLanguage(next);
+              }}
               options={[
-                { value: 'A', label: t('modules:timetable.weekA') },
-                { value: 'B', label: t('modules:timetable.weekB') },
+                { value: 'en', label: 'English' },
+                { value: 'vi', label: 'Tiếng Việt' },
+                { value: 'zh-CN', label: '简体中文' },
               ]}
             />
+
+            <strong>{t('modules:onboarding.stepTimetable')}</strong>
+            <div className="sp-grid-2">
+              <Input
+                label={t('modules:onboarding.weekStartDate')}
+                type="date"
+                value={weekAbStartDate}
+                onChange={(e) => setWeekAbStartDate(e.target.value)}
+              />
+              <Select
+                label={t('modules:onboarding.weekStartType')}
+                value={weekAbStartType}
+                onChange={(e) => setWeekAbStartType(e.target.value as WeekType)}
+                options={[
+                  { value: 'A', label: t('modules:timetable.weekA') },
+                  { value: 'B', label: t('modules:timetable.weekB') },
+                ]}
+              />
+            </div>
+
+            <strong>{t('modules:onboarding.stepStartup')}</strong>
+            <label className="sp-row">
+              <input
+                type="checkbox"
+                checked={launchAtLogin}
+                onChange={(e) => setLaunchAtLogin(e.target.checked)}
+              />
+              <span>{t('modules:onboarding.launchAtLoginLabel')}</span>
+            </label>
+
+            <strong>{t('modules:onboarding.stepSeed')}</strong>
+            <label className="sp-row">
+              <input
+                type="checkbox"
+                checked={loadSeedData}
+                onChange={(e) => setLoadSeedData(e.target.checked)}
+              />
+              <span>{t('modules:onboarding.seedCheckbox')}</span>
+            </label>
+
+            <Button variant="primary" loading={saving} onClick={() => void handleFinish()}>
+              {t('modules:onboarding.getStarted')}
+            </Button>
           </div>
-
-          <strong>{t('modules:onboarding.stepStartup')}</strong>
-          <label className="sp-row">
-            <input
-              type="checkbox"
-              checked={launchAtLogin}
-              onChange={(e) => setLaunchAtLogin(e.target.checked)}
-            />
-            <span>{t('modules:onboarding.launchAtLoginLabel')}</span>
-          </label>
-
-          <strong>{t('modules:onboarding.stepSeed')}</strong>
-          <label className="sp-row">
-            <input
-              type="checkbox"
-              checked={loadSeedData}
-              onChange={(e) => setLoadSeedData(e.target.checked)}
-            />
-            <span>{t('modules:onboarding.seedCheckbox')}</span>
-          </label>
-
-          <Button variant="primary" loading={saving} onClick={() => void handleFinish()}>
-            {t('modules:onboarding.getStarted')}
-          </Button>
-        </div>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 }

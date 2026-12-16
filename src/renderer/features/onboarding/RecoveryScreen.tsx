@@ -46,32 +46,34 @@ export function RecoveryScreen({ quarantinedPath, onRecovered }: RecoveryScreenP
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: 'var(--space-8) auto', padding: 'var(--space-4)' }}>
-      <Card title={t('modules:recovery.title')}>
-        <div className="sp-stack">
-          <p>{t('modules:recovery.description')}</p>
-          {quarantinedPath ? (
-            <p className="sp-muted">
-              {t('modules:recovery.quarantinedAt', { path: quarantinedPath })}
-            </p>
-          ) : null}
-          {error ? <p className="sp-error-text">{error}</p> : null}
+    <div className="sp-centered-page">
+      <div style={{ width: '100%', maxWidth: 600 }}>
+        <Card title={t('modules:recovery.title')}>
+          <div className="sp-stack">
+            <p>{t('modules:recovery.description')}</p>
+            {quarantinedPath ? (
+              <p className="sp-muted">
+                {t('modules:recovery.quarantinedAt', { path: quarantinedPath })}
+              </p>
+            ) : null}
+            {error ? <p className="sp-error-text">{error}</p> : null}
 
-          <div className="sp-row">
-            <Button
-              variant="primary"
-              disabled={backups.length === 0}
-              loading={busy}
-              onClick={() => void handleRestore(backups[0]?.fileName)}
-            >
-              {t('modules:recovery.restoreBackup')}
-            </Button>
-            <Button variant="danger" loading={busy} onClick={() => void handleReset()}>
-              {t('modules:recovery.startFresh')}
-            </Button>
+            <div className="sp-row">
+              <Button
+                variant="primary"
+                disabled={backups.length === 0}
+                loading={busy}
+                onClick={() => void handleRestore(backups[0]?.fileName)}
+              >
+                {t('modules:recovery.restoreBackup')}
+              </Button>
+              <Button variant="danger" loading={busy} onClick={() => void handleReset()}>
+                {t('modules:recovery.startFresh')}
+              </Button>
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 }

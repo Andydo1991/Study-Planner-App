@@ -1,4 +1,5 @@
 [data-theme='dark'] {
+  color-scheme: dark;
   --bg-canvas: #0f172a;
   --bg-surface: #1e293b;
   --bg-surface-elevated: #273449;
