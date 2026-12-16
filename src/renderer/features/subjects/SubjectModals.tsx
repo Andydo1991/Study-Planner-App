@@ -56,6 +56,16 @@ export function SubjectFormModal({
       title={form.id ? t('modules:subjects.editTitle') : t('modules:subjects.addTitle')}
       closeLabel={t('common:actions.close')}
       size="md"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t('common:actions.cancel')}
+          </Button>
+          <Button variant="primary" onClick={() => void onSave()}>
+            {t('common:actions.save')}
+          </Button>
+        </>
+      }
     >
       <div className="sp-stack">
         <div className="sp-grid-2">
@@ -115,15 +125,6 @@ export function SubjectFormModal({
         </label>
 
         {formError ? <p className="sp-error-text">{formError}</p> : null}
-
-        <div className="sp-row" style={{ justifyContent: 'flex-end' }}>
-          <Button variant="secondary" onClick={onClose}>
-            {t('common:actions.cancel')}
-          </Button>
-          <Button variant="primary" onClick={() => void onSave()}>
-            {t('common:actions.save')}
-          </Button>
-        </div>
       </div>
     </Modal>
   );
@@ -150,6 +151,30 @@ export function DeleteSubjectConfirmModal({
       onClose={onClose}
       title={t('modules:subjects.deleteConfirmTitle')}
       closeLabel={t('common:actions.close')}
+      footer={
+        target ? (
+          <>
+            <Button variant="secondary" onClick={onClose}>
+              {t('common:actions.cancel')}
+            </Button>
+            {!target.subject.archivedAt ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  const sub = target.subject;
+                  onClose();
+                  void onArchive(sub);
+                }}
+              >
+                {t('modules:subjects.archive')}
+              </Button>
+            ) : null}
+            <Button variant="danger" onClick={() => void onConfirmDelete()}>
+              {t('modules:subjects.deletePermanentConfirm')}
+            </Button>
+          </>
+        ) : undefined
+      }
     >
       {target ? (
         <div className="sp-stack">
@@ -172,26 +197,6 @@ export function DeleteSubjectConfirmModal({
           <p className="sp-muted" style={{ margin: 0 }}>
             {t('modules:subjects.deleteArchiveHint')}
           </p>
-          <div className="sp-row" style={{ justifyContent: 'flex-end' }}>
-            <Button variant="secondary" onClick={onClose}>
-              {t('common:actions.cancel')}
-            </Button>
-            {!target.subject.archivedAt ? (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  const sub = target.subject;
-                  onClose();
-                  void onArchive(sub);
-                }}
-              >
-                {t('modules:subjects.archive')}
-              </Button>
-            ) : null}
-            <Button variant="danger" onClick={() => void onConfirmDelete()}>
-              {t('modules:subjects.deletePermanentConfirm')}
-            </Button>
-          </div>
         </div>
       ) : null}
     </Modal>

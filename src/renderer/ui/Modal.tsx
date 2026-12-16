@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
@@ -36,7 +37,7 @@ export function Modal({
 
   const sizeCls = size === 'sm' ? '' : `sp-modal-${size}`;
 
-  return (
+  return createPortal(
     <div
       className="sp-modal-backdrop anim-modal-backdrop"
       role="dialog"
@@ -46,20 +47,17 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`sp-modal ${sizeCls} sp-stack anim-modal-dialog`.trim()}>
-        <header className="sp-card-header" style={{ marginBottom: 0 }}>
-          <h2 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 600 }}>{title}</h2>
+      <div className={`sp-modal ${sizeCls} anim-modal-dialog`.trim()}>
+        <header className="sp-modal-header">
+          <h2 className="sp-modal-title">{title}</h2>
           <Button variant="ghost" iconOnly onClick={onClose} aria-label={closeLabel} title={closeLabel}>
             <Icon name="close" size={18} />
           </Button>
         </header>
-        <div>{children}</div>
-        {footer ? (
-          <footer className="sp-row" style={{ justifyContent: 'flex-end' }}>
-            {footer}
-          </footer>
-        ) : null}
+        <div className="sp-modal-body">{children}</div>
+        {footer ? <footer className="sp-modal-footer">{footer}</footer> : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
