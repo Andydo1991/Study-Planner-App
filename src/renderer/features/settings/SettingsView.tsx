@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DataPathsDto, NotificationStatusDto } from '../../../shared/types/api';
 import type { AppSettings, BackupFileInfo } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
+import { useMotion } from '../../ui/motion';
 import { SubjectsManager } from '../subjects/SubjectsManager';
 import { DataSettingsTab } from './DataSettingsTab';
 import {
@@ -55,6 +57,8 @@ export function SettingsView(): JSX.Element {
     bumpDataRevision,
   } = useAppStore();
 
+  const motionLevel = useMotion();
+  const ready = Boolean(settings && bootstrap);
   const activeGroup: SettingsGroup = GROUPS.includes(settingsTab as SettingsGroup)
     ? (settingsTab as SettingsGroup)
     : 'general';
@@ -62,10 +66,89 @@ export function SettingsView(): JSX.Element {
   const [backups, setBackups] = useState<BackupFileInfo[]>([]);
   const [paths, setPaths] = useState<DataPathsDto | null>(null);
 
+  const navRef = useRef<HTMLElement | null>(null);
+  const indicatorRef = useRef<HTMLSpanElement | null>(null);
+  const indicatorInitRef = useRef(false);
+  const btnRefs = useRef<Map<SettingsGroup, HTMLButtonElement>>(new Map());
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const prevGroupRef = useRef<SettingsGroup | null>(null);
+
   const refreshBackups = useCallback(async () => {
     const res = await window.studyPlanner.data.listBackups();
     if (res.ok) setBackups(res.data);
   }, []);
+
+  const positionIndicator = useCallback(
+    (animateSlide: boolean) => {
+      const btn = btnRefs.current.get(activeGroup);
+      const pill = indicatorRef.current;
+      if (!btn || !pill) return;
+
+      pill.style.opacity = '1';
+      if (!animateSlide || !indicatorInitRef.current || motionLevel === 'off') {
+        gsap.set(pill, { y: btn.offsetTop, height: btn.offsetHeight });
+        indicatorInitRef.current = true;
+        return;
+      }
+      gsap.to(pill, {
+        y: btn.offsetTop,
+        height: btn.offsetHeight,
+        duration: motionLevel === 'reduced' ? 0.18 : 0.34,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    },
+    [activeGroup, motionLevel],
+  );
+
+  useLayoutEffect(() => {
+    if (!ready) return;
+    positionIndicator(true);
+  }, [positionIndicator, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const navEl = navRef.current;
+    if (!navEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => positionIndicator(false));
+    ro.observe(navEl);
+    return () => ro.disconnect();
+  }, [positionIndicator, ready]);
+
+  useLayoutEffect(() => {
+    if (!ready) return;
+    if (prevGroupRef.current === null) {
+      prevGroupRef.current = activeGroup;
+      return;
+    }
+    if (prevGroupRef.current === activeGroup) return;
+    prevGroupRef.current = activeGroup;
+    if (motionLevel === 'off' || !panelRef.current) return;
+
+    const el = panelRef.current;
+    const ctx = gsap.context(() => {
+      if (motionLevel === 'reduced') {
+        gsap.fromTo(
+          el,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.18, ease: 'power2.out', clearProps: 'opacity' },
+        );
+      } else {
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.34,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+    });
+    return () => ctx.revert();
+  }, [activeGroup, motionLevel, ready]);
 
   useEffect(() => {
     void window.studyPlanner.notifications.getStatus().then((r) => {
@@ -119,10 +202,25 @@ export function SettingsView(): JSX.Element {
         alignItems: 'start',
       }}
     >
-      <nav className="sp-stack" style={{ gap: 'var(--space-1)' }} aria-label={t('settings:title')}>
+      <nav
+        ref={navRef}
+        className="sp-nav sp-stack"
+        style={{ gap: 'var(--space-1)' }}
+        aria-label={t('settings:title')}
+      >
+        <span
+          ref={indicatorRef}
+          className="sp-nav-indicator"
+          aria-hidden="true"
+          style={{ opacity: 0 }}
+        />
         {GROUPS.map((g) => (
           <button
             key={g}
+            ref={(el) => {
+              if (el) btnRefs.current.set(g, el);
+              else btnRefs.current.delete(g);
+            }}
             type="button"
             aria-current={activeGroup === g ? 'true' : undefined}
             className={`sp-nav-btn ${activeGroup === g ? 'is-active' : ''}`}
@@ -133,7 +231,7 @@ export function SettingsView(): JSX.Element {
         ))}
       </nav>
 
-      <div key={activeGroup} className="anim-page-enter">
+      <div ref={panelRef} key={activeGroup}>
           {activeGroup === 'general' ? (
             <GeneralSettingsTab
               settings={settings}
