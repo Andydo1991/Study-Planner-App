@@ -14,7 +14,9 @@ import { HomeworkView } from '../features/homework/HomeworkView';
 import { TaskFormModal } from '../features/homework/TaskFormModal';
 import { IbTrackerView } from '../features/ib-tracker/IbTrackerView';
 import { OnboardingWizard } from '../features/onboarding/OnboardingWizard';
+import { RecoveryScreen } from '../features/onboarding/RecoveryScreen';
 import { QuickSearchModal } from '../features/search/QuickSearchModal';
+import { SettingsView } from '../features/settings/SettingsView';
 import { TimetableView } from '../features/timetable/TimetableView';
 import { TodayDashboard } from '../features/today/TodayDashboard';
 
@@ -130,6 +132,15 @@ export function App(): JSX.Element {
     return <div style={{ padding: 'var(--space-6)' }}>{t('common:labels.loading')}</div>;
   }
 
+  if (bootstrap.dbHealth === 'corrupted') {
+    return (
+      <RecoveryScreen
+        quarantinedPath={bootstrap.quarantinedDbPath}
+        onRecovered={() => void loadBootstrap()}
+      />
+    );
+  }
+
   if (bootstrap.isFirstRun) {
     return (
       <OnboardingWizard
@@ -168,11 +179,7 @@ export function App(): JSX.Element {
       case 'ib-tracker':
         return <IbTrackerView />;
       case 'settings':
-        return (
-          <Card title={t('settings:title')}>
-            <p className="sp-muted">{t('settings:about.offlineStatus')}</p>
-          </Card>
-        );
+        return <SettingsView />;
     }
   };
 

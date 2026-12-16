@@ -1,17 +1,28 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import type Database from 'better-sqlite3';
 import { app, globalShortcut, nativeTheme, type BrowserWindow } from 'electron';
 import { APP_ID } from '../shared/constants/defaults';
 import { IPC_CHANNELS } from '../shared/constants/ipcChannels';
 import { createMainI18n } from '../shared/i18n/initI18next';
 import { normalizeOsLocale } from '../shared/i18n/locales';
+import { ok } from '../shared/types/common';
 import type { AppScreen, AppSettings, SupportedLocale } from '../shared/types/dto';
 import { applyAutostartSetting } from './autostart/autostartManager';
 import { acquireSingleInstanceLock } from './app/singleInstance';
 import { installSecurityPolicies } from './app/csp';
 import { createMainWindow } from './app/window';
+import { listBackupFiles, runAutoBackupIfDue } from './db/backup';
 import { openDatabase, runQuickCheck } from './db/connection';
+import {
+  createManualBackup,
+  exportDatabaseToJsonDialog,
+  importDatabaseFromJsonDialog,
+  recoverDatabaseAction,
+  restoreDatabaseFromBackupName,
+} from './db/dataTransferHandlers';
 import { runMigrations } from './db/migrator';
+import { quarantineCorruptDb } from './db/recovery';
 import { createAppServices, type AppServices } from './db/sqliteRepositories';
 import { registerIpcHandlers } from './ipc/registerIpcHandlers';
 import { RotatingLogger } from './logger/rotatingLogger';
@@ -40,8 +51,7 @@ function registerGlobalQuickAdd(
   globalShortcut.unregisterAll();
   if (!accelerator || !accelerator.trim()) return;
   try {
-    const ok = globalShortcut.register(accelerator.trim(), onTrigger);
-    if (!ok) {
+    if (!globalShortcut.register(accelerator.trim(), onTrigger)) {
       logger.warn('shortcuts', `Failed to register global shortcut: ${accelerator}`);
     }
   } catch (error) {
@@ -61,11 +71,14 @@ async function bootstrapMain(): Promise<void> {
   const logsDir = join(userDataPath, 'logs');
   const backupsDir = join(userDataPath, 'backups');
   const dbPath = join(userDataPath, 'study-planner.db');
+  const migrationsDir = resolveMigrationsDir();
 
   const logger = new RotatingLogger(logsDir);
   installSecurityPolicies();
 
   let dbHealth: 'ok' | 'corrupted' = 'ok';
+  let quarantinedDbPath: string | null = null;
+  let dbInstance: Database.Database | null = null;
   let services: AppServices | null = null;
 
   try {
@@ -73,13 +86,20 @@ async function bootstrapMain(): Promise<void> {
     if (!runQuickCheck(db)) {
       db.close();
       dbHealth = 'corrupted';
-      logger.error('db', 'SQLite quick_check failed on startup');
+      quarantinedDbPath = quarantineCorruptDb(dbPath);
+      logger.error('db', `SQLite quick_check failed; quarantined at ${quarantinedDbPath}`);
     } else {
-      await runMigrations(db, resolveMigrationsDir(), backupsDir);
+      await runMigrations(db, migrationsDir, backupsDir);
+      dbInstance = db;
       services = createAppServices(db);
+      const s = services.settings.getAll();
+      if (s.data.autoBackupEnabled) {
+        await runAutoBackupIfDue(db, backupsDir, s.data.backupRetentionCount);
+      }
     }
   } catch (error) {
     dbHealth = 'corrupted';
+    quarantinedDbPath = quarantineCorruptDb(dbPath);
     logger.error(
       'db',
       `Failed to open DB: ${error instanceof Error ? error.message : String(error)}`,
@@ -135,9 +155,7 @@ async function bootstrapMain(): Promise<void> {
     onNavigate: (route, entityId) => ensureWindowShown(route, entityId),
     onMarkDone: (reminderId, entityId) => {
       if (!services) return;
-      if (entityId) {
-        services.tasks.toggleStatus(entityId, 'completed');
-      }
+      if (entityId) services.tasks.toggleStatus(entityId, 'completed');
       services.reminders.updateStatus(reminderId, 'dismissed', null, new Date().toISOString());
       services.reminders.updateLogAction(reminderId, 'marked_done');
       mainWindow?.webContents.send(IPC_CHANNELS.EVENT_DATA_CHANGED, { scopes: ['tasks'] });
@@ -154,9 +172,7 @@ async function bootstrapMain(): Promise<void> {
   const applySideEffects = (updated: AppSettings): void => {
     nativeTheme.themeSource = updated.general.theme;
     if (updated.general.language !== mainI18n.language) {
-      void mainI18n.changeLanguage(updated.general.language).then(() => {
-        trayManager?.rebuildMenu();
-      });
+      void mainI18n.changeLanguage(updated.general.language).then(() => trayManager?.rebuildMenu());
       mainWindow?.webContents.send(IPC_CHANNELS.EVENT_LOCALE_CHANGED, {
         locale: updated.general.language,
       });
@@ -170,27 +186,91 @@ async function bootstrapMain(): Promise<void> {
     schedulerRunner?.tick();
   };
 
-  registerIpcHandlers(
-    {
-      services,
-      logger,
-      dbHealth,
-      quarantinedDbPath: null,
-      hasTray,
-      paths: { userDataPath, dbPath, backupsDir, logsDir },
-      getLocale: () => (mainI18n.language as SupportedLocale) ?? 'en',
-      onSettingsUpdated: applySideEffects,
-      onSendTestNotification: async () => notifier.sendTest(hasTray),
-      onGetNotificationStatus: () => notifier.getStatus(hasTray),
-    },
-    {
-      onFocusComplete: (mode) => {
-        if (services?.settings.getAll().notifications.types.focusEnd) {
-          notifier.showFocusComplete(mode);
-        }
+  const wireIpc = (): void => {
+    registerIpcHandlers(
+      {
+        services,
+        logger,
+        dbHealth,
+        quarantinedDbPath,
+        hasTray,
+        paths: { userDataPath, dbPath, backupsDir, logsDir },
+        getLocale: () => (mainI18n.language as SupportedLocale) ?? 'en',
+        onSettingsUpdated: applySideEffects,
+        onSendTestNotification: async () => notifier.sendTest(hasTray),
+        onGetNotificationStatus: () => notifier.getStatus(hasTray),
+        onExportJson: async () =>
+          services ? exportDatabaseToJsonDialog(mainWindow, services) : ok({ canceled: true }),
+        onImportJson: async () => {
+          if (!services) return ok({ canceled: true });
+          const res = await importDatabaseFromJsonDialog(mainWindow, services, logger);
+          if (res.ok && !res.data.canceled) {
+            applySideEffects(services.settings.getAll());
+            mainWindow?.webContents.send(IPC_CHANNELS.EVENT_DATA_CHANGED, { scopes: ['all'] });
+          }
+          return res;
+        },
+        onListBackups: () => listBackupFiles(backupsDir),
+        onCreateBackup: async () => {
+          if (!dbInstance) throw new Error('Database not open');
+          return createManualBackup(dbInstance, backupsDir);
+        },
+        onRestoreBackup: async (fileName) => {
+          const res = await restoreDatabaseFromBackupName(
+            fileName,
+            backupsDir,
+            dbPath,
+            migrationsDir,
+            () => dbInstance,
+            (nextDb, nextSvc) => {
+              dbInstance = nextDb;
+              services = nextSvc;
+            },
+          );
+          if (res.ok && services) {
+            dbHealth = 'ok';
+            quarantinedDbPath = null;
+            wireIpc();
+            applySideEffects(services.settings.getAll());
+            mainWindow?.webContents.send(IPC_CHANNELS.EVENT_DATA_CHANGED, { scopes: ['all'] });
+          }
+          return res;
+        },
+        onRecoverDb: async (action, backupFileName) => {
+          const res = await recoverDatabaseAction(
+            action,
+            backupFileName,
+            backupsDir,
+            dbPath,
+            migrationsDir,
+            () => dbInstance,
+            (nextDb, nextSvc) => {
+              dbInstance = nextDb;
+              services = nextSvc;
+            },
+          );
+          if (res.ok && services) {
+            dbHealth = 'ok';
+            quarantinedDbPath = null;
+            wireIpc();
+            schedulerRunner?.stop();
+            schedulerRunner = new SchedulerRunner(services, notifier, logger);
+            schedulerRunner.start();
+          }
+          return res;
+        },
       },
-    },
-  );
+      {
+        onFocusComplete: (mode) => {
+          if (services?.settings.getAll().notifications.types.focusEnd) {
+            notifier.showFocusComplete(mode);
+          }
+        },
+      },
+    );
+  };
+
+  wireIpc();
 
   const createWindowInstance = (): BrowserWindow => {
     const startMin =

@@ -41,10 +41,10 @@
 | `T-M5-02` |    M5     | Implement `nativeNotifier.ts` (per-OS, catch-up, actions, test)                       | [x] Done | AI Agent | 2026-12-16 | Win AppUserModelID; macOS/Linux actions NOT VERIFIED locally |
 | `T-M5-03` |    M5     | Implement `trayManager.ts` (translated menu, Linux no-tray fallback)                  | [x] Done | AI Agent | 2026-12-16 | Live menu rebuild; Linux fallback NOT VERIFIED locally |
 | `T-M5-04` |    M5     | Implement `autostartManager.ts` (Win/macOS/Linux `--minimized`)                       | [x] Done | AI Agent | 2026-12-16 | Linux .desktop unit tested; Win/macOS loginItem via Electron |
-| `T-M6-01` |    M6     | Build all 9 Settings tabs with immediate persistence                                  | [ ] Pending |   —   |  —   |       |
-| `T-M6-02` |    M6     | Implement versioned JSON export & zod-validated import                                | [ ] Pending |   —   |  —   |       |
-| `T-M6-03` |    M6     | Implement automatic rolling `db.backup()` & manual restore                            | [ ] Pending |   —   |  —   |       |
-| `T-M6-04` |    M6     | Implement startup `quick_check`, quarantine, & Recovery screen                        | [ ] Pending |   —   |  —   |       |
+| `T-M6-01` |    M6     | Build all 9 Settings tabs with immediate persistence                                  | [x] Done | AI Agent | 2026-12-16 | All 9 groups implemented & auto-saved |
+| `T-M6-02` |    M6     | Implement versioned JSON export & zod-validated import                                | [x] Done | AI Agent | 2026-12-16 | ExportBundleSchema round-trip tested |
+| `T-M6-03` |    M6     | Implement automatic rolling `db.backup()` & manual restore                            | [x] Done | AI Agent | 2026-12-16 | Auto-backup + retention pruning tested |
+| `T-M6-04` |    M6     | Implement startup `quick_check`, quarantine, & Recovery screen                        | [x] Done | AI Agent | 2026-12-16 | Corrupt DB handle release & restore tested |
 | `T-M7-01` |    M7     | Configure `electron-builder.yml` for Win `x64`/`arm64` `.exe`                         | [ ] Pending |   —   |  —   |       |
 | `T-M7-02` |    M7     | Configure macOS `x64`/`arm64`/`universal` `.dmg`                                      | [ ] Pending |   —   |  —   |       |
 | `T-M7-03` |    M7     | Configure Linux `x64` `.deb` with `libnotify4` & tray deps                            | [ ] Pending |   —   |  —   |       |
