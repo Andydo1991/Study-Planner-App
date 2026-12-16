@@ -37,10 +37,10 @@
 | `T-M4-02` |    M4     | Implement runtime language switching across main & renderer                           | [x] Done | AI Agent | 2026-12-16 | Live changeLanguage + event:localeChanged |
 | `T-M4-03` |    M4     | Populate 5 JSON namespaces for `en`, `vi`, `zh-CN` + `Intl`                           | [x] Done | AI Agent | 2026-12-16 | 100% translated + Intl date/number/relative formatters |
 | `T-M4-04` |    M4     | Implement `check-i18n-parity.mjs` & `i18nParity.test.ts`                              | [x] Done | AI Agent | 2026-12-16 | 100% key & placeholder parity verified |
-| `T-M5-01` |    M5     | Wire `schedulerRunner.ts` (30s tick, `powerMonitor`, `notification_log`)              | [ ] Pending |   —   |  —   |       |
-| `T-M5-02` |    M5     | Implement `nativeNotifier.ts` (per-OS, catch-up, actions, test)                       | [ ] Pending |   —   |  —   |       |
-| `T-M5-03` |    M5     | Implement `trayManager.ts` (translated menu, Linux no-tray fallback)                  | [ ] Pending |   —   |  —   |       |
-| `T-M5-04` |    M5     | Implement `autostartManager.ts` (Win/macOS/Linux `--minimized`)                       | [ ] Pending |   —   |  —   |       |
+| `T-M5-01` |    M5     | Wire `schedulerRunner.ts` (30s tick, `powerMonitor`, `notification_log`)              | [x] Done | AI Agent | 2026-12-16 | 30s ticker, resume catch-up, daily/class reminders |
+| `T-M5-02` |    M5     | Implement `nativeNotifier.ts` (per-OS, catch-up, actions, test)                       | [x] Done | AI Agent | 2026-12-16 | Win AppUserModelID; macOS/Linux actions NOT VERIFIED locally |
+| `T-M5-03` |    M5     | Implement `trayManager.ts` (translated menu, Linux no-tray fallback)                  | [x] Done | AI Agent | 2026-12-16 | Live menu rebuild; Linux fallback NOT VERIFIED locally |
+| `T-M5-04` |    M5     | Implement `autostartManager.ts` (Win/macOS/Linux `--minimized`)                       | [x] Done | AI Agent | 2026-12-16 | Linux .desktop unit tested; Win/macOS loginItem via Electron |
 | `T-M6-01` |    M6     | Build all 9 Settings tabs with immediate persistence                                  | [ ] Pending |   —   |  —   |       |
 | `T-M6-02` |    M6     | Implement versioned JSON export & zod-validated import                                | [ ] Pending |   —   |  —   |       |
 | `T-M6-03` |    M6     | Implement automatic rolling `db.backup()` & manual restore                            | [ ] Pending |   —   |  —   |       |
