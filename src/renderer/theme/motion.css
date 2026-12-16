@@ -62,7 +62,6 @@
 }
 
 .sp-btn,
-.sp-nav-btn,
 .sp-list-item {
   transition-duration: calc(var(--dur-fast) * var(--motion-scale));
 }
@@ -70,6 +69,13 @@
 .sp-shell {
   transition-duration: calc(var(--dur-slow) * var(--motion-scale));
   transition-timing-function: var(--ease-inout);
+}
+
+:root[data-motion='off'] .sp-sidebar,
+:root[data-motion='off'] .sp-brand,
+:root[data-motion='off'] .sp-brand-bar,
+:root[data-motion='off'] .sp-nav-btn {
+  transition-duration: 0.01ms !important;
 }
 
 /* Startup landing (splash) */

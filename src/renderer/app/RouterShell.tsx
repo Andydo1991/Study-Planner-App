@@ -79,8 +79,12 @@ export function RouterShell({
         onClick={() => onNavigate(item.id)}
       >
         <Icon name={item.icon} size={20} />
-        {!collapsed ? <span className="sp-nav-label">{item.label}</span> : null}
-        {!collapsed && item.shortcut ? <kbd className="sp-kbd">{item.shortcut}</kbd> : null}
+        <span className="sp-nav-label">{item.label}</span>
+        {item.shortcut ? (
+          <kbd className="sp-kbd" aria-hidden="true">
+            {item.shortcut}
+          </kbd>
+        ) : null}
       </button>
     );
   };
@@ -91,8 +95,8 @@ export function RouterShell({
     <div className={`sp-shell ${shellAnimCls} ${collapsed ? 'is-collapsed' : ''}`.trim()}>
       <aside className="sp-sidebar" aria-label={appTitle}>
         <div className="sp-brand-row">
-          {!collapsed ? (
-            <div className="sp-brand">
+          {(
+            <div className="sp-brand" aria-hidden={collapsed}>
               <span
                 style={{
                   width: 28,
@@ -110,7 +114,7 @@ export function RouterShell({
               </span>
               <span className="sp-nav-label">{appTitle}</span>
             </div>
-          ) : null}
+          )}
           <Button
             variant="ghost"
             iconOnly
@@ -122,13 +126,11 @@ export function RouterShell({
             <Icon name="sidebar" size={18} />
           </Button>
         </div>
-        {!collapsed ? (
-          <div className="sp-brand-bar" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-        ) : null}
+        <div className="sp-brand-bar" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
 
         <nav className="sp-stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
           {mainNav.map(renderNavBtn)}
