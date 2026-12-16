@@ -29,20 +29,21 @@ flowchart LR
 
 ## 2. Solo-Developer Schedule Template (Relative Weeks)
 
-| Week | Milestone(s) | Buffer / Focus |
-| :--- | :--- | :--- |
-| **Week 1** | M0, M1 | Tooling setup, SQLite schema, pure core logic & unit tests |
-| **Week 2** | M2, M3 (Part 1) | Preload/IPC, app shell, Today, Timetable, Homework |
-| **Week 3** | M3 (Part 2), M4 | Exams, Grades, Focus, IB Tracker, Search, 3-language i18n |
-| **Week 4** | M5 | Scheduler, tray, autostart, OS notifications (+buffer for Linux/Win quirks) |
-| **Week 5** | M6, M7 (Part 1) | Settings, JSON export/import, DB recovery, electron-builder setup |
-| **Week 6** | M7 (Part 2), M8 | CI matrix, Win arm64 & macOS universal buffers, cross-OS QA & RC |
+| Week       | Milestone(s)    | Buffer / Focus                                                              |
+| :--------- | :-------------- | :-------------------------------------------------------------------------- |
+| **Week 1** | M0, M1          | Tooling setup, SQLite schema, pure core logic & unit tests                  |
+| **Week 2** | M2, M3 (Part 1) | Preload/IPC, app shell, Today, Timetable, Homework                          |
+| **Week 3** | M3 (Part 2), M4 | Exams, Grades, Focus, IB Tracker, Search, 3-language i18n                   |
+| **Week 4** | M5              | Scheduler, tray, autostart, OS notifications (+buffer for Linux/Win quirks) |
+| **Week 5** | M6, M7 (Part 1) | Settings, JSON export/import, DB recovery, electron-builder setup           |
+| **Week 6** | M7 (Part 2), M8 | CI matrix, Win arm64 & macOS universal buffers, cross-OS QA & RC            |
 
 ---
 
 ## 3. Milestone Breakdown
 
 ### M0: Skeleton, Tooling, and Build Foundation
+
 - **Objective**: Initialize Node/pnpm/Electron-Vite/TypeScript strict config, ESLint/Prettier, Vitest, and boundary-check scripts.
 - **Prerequisites**: None.
 - **Tasks**:
@@ -53,6 +54,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: `pnpm lint`, `pnpm typecheck`, `pnpm check:boundaries`, and `pnpm dev` boot a blank Electron window.
 
 ### M1: Database, Migrations, and Core Domain Logic
+
 - **Objective**: Implement SQLite connection, `0001_initial.sql`, migrator, repositories, pure core calculators, and unit tests.
 - **Prerequisites**: M0.
 - **Tasks**:
@@ -68,6 +70,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: All M1 Vitest suites pass; `check:boundaries` passes.
 
 ### M2: Typed IPC, Preload Bridge, and App Shell
+
 - **Objective**: Wire secure Electron window, single-instance lock, CSP, local logger, zod-validated IPC, and minimal replaceable app shell.
 - **Prerequisites**: M1.
 - **Tasks**:
@@ -79,6 +82,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: App launches with single-instance lock, CSP verified, and IPC ping/bootstrap succeeds.
 
 ### M3: Feature Modules
+
 - **Objective**: Build all interactive feature modules using the minimal replaceable UI and wire them to IPC + Zustand.
 - **Prerequisites**: M2.
 - **Tasks**:
@@ -95,6 +99,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: Every module creates, reads, updates, and deletes real SQLite records end-to-end.
 
 ### M4: Internationalization (`en`, `vi`, `zh-CN`)
+
 - **Objective**: Eliminate all hardcoded strings, bundle all 3 locales for main + renderer, enable live switching, and verify parity.
 - **Prerequisites**: M3.
 - **Tasks**:
@@ -106,6 +111,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: `pnpm check:i18n` passes; live switching updates all UI & tray strings without restart.
 
 ### M5: Scheduler, Tray, Autostart, and Native Notifications
+
 - **Objective**: Implement background ticking scheduler, sleep/wake catch-up, system tray (with Linux no-tray fallback), autostart, and OS notifications.
 - **Prerequisites**: M1, M2.
 - **Tasks**:
@@ -117,6 +123,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: Notifications fire with window closed; sleep/wake groups missed items into 1 notification.
 
 ### M6: Settings, Backup/Restore, and Corrupted-DB Recovery
+
 - **Objective**: Implement all 9 Settings groups, JSON export/import, automatic rolling DB backups, and corrupt-DB recovery UI.
 - **Prerequisites**: M4, M5.
 - **Tasks**:
@@ -128,6 +135,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: Export/import round-trips; corrupt DB triggers recovery without data loss.
 
 ### M7: Packaging, CI Matrix, and Cross-Platform Installers
+
 - **Objective**: Configure `electron-builder`, native module arch handling, post-build verification scripts, and GitHub Actions release matrix.
 - **Prerequisites**: M6.
 - **Tasks**:
@@ -140,6 +148,7 @@ flowchart LR
 - **DoD & Stop/Review Gate**: All 6 installers build in CI and pass `verify-arch` and `check-offline`.
 
 ### M8: Hardening, Cross-OS QA, and Release Candidate
+
 - **Objective**: Execute full automated & manual QA across all OS/arch targets, audit offline/CSP security, benchmark performance, and tag RC.
 - **Prerequisites**: M7.
 - **Tasks**:

@@ -9,12 +9,12 @@
 
 ## 1. Test Pyramid
 
-| Layer | Tool | Target | Speed |
-| :--- | :--- | :--- | :--- |
-| **Unit Tests** (`tests/unit/`) | Vitest | Pure `src/core/` logic, Week A/B math, IB 45-pt grades, pure reminder scheduler, i18n parity | < 3 seconds |
-| **Integration Tests** (`tests/integration/`) | Vitest + in-memory/temp SQLite | `migrations/0001_initial.sql`, SQLite repositories, zod IPC validation, JSON export/import, backup & corrupt-DB recovery | < 10 seconds |
-| **E2E / Smoke Tests** (`tests/e2e/`) | Playwright (Electron) or launch smoke script | App boots offline, single-instance lock, renders Today screen, creates a task | < 30 seconds |
-| **Manual OS QA** | Human checklist (`32-QA-CHECKLISTS.md`) | Installers (`.exe`, `.dmg`, `.deb`), tray, autostart, sleep/wake notifications, unsigned OS warnings | Per release |
+| Layer                                        | Tool                                         | Target                                                                                                                   | Speed        |
+| :------------------------------------------- | :------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :----------- |
+| **Unit Tests** (`tests/unit/`)               | Vitest                                       | Pure `src/core/` logic, Week A/B math, IB 45-pt grades, pure reminder scheduler, i18n parity                             | < 3 seconds  |
+| **Integration Tests** (`tests/integration/`) | Vitest + in-memory/temp SQLite               | `migrations/0001_initial.sql`, SQLite repositories, zod IPC validation, JSON export/import, backup & corrupt-DB recovery | < 10 seconds |
+| **E2E / Smoke Tests** (`tests/e2e/`)         | Playwright (Electron) or launch smoke script | App boots offline, single-instance lock, renders Today screen, creates a task                                            | < 30 seconds |
+| **Manual OS QA**                             | Human checklist (`32-QA-CHECKLISTS.md`)      | Installers (`.exe`, `.dmg`, `.deb`), tray, autostart, sleep/wake notifications, unsigned OS warnings                     | Per release  |
 
 ---
 

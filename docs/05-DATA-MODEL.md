@@ -301,11 +301,13 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
 ## 5. Backup, Recovery, & JSON Export Schema
 
 ### Automatic SQLite Backups
+
 - Triggered on app startup if the latest backup is > 24 hours old (uses SQLite `db.backup()` API so WAL state is consistent).
 - Stored in `userData/backups/study-planner-YYYYMMDD-HHmmss.db`.
 - Retention: keep newest `backup_retention_count` (default `7`), delete older ones.
 
 ### Corrupted-DB Recovery
+
 - On startup, run `PRAGMA quick_check;`.
 - If not `'ok'`, rename `study-planner.db` (and `-wal`/`-shm`) to `study-planner.corrupt-<timestamp>.db`, launch in **Recovery Mode**, and present the user with:
   1. Restore from most recent valid backup (verified with `quick_check`).
@@ -313,6 +315,7 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
   3. Start fresh with an empty database (quarantined file preserved).
 
 ### Versioned JSON Export Format (`schemaVersion: 1`)
+
 ```json
 {
   "schemaVersion": 1,
@@ -334,4 +337,5 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
   }
 }
 ```
+
 Import validates the entire JSON payload with `zod` (`ExportBundleSchema`), checks `schemaVersion <= CURRENT_EXPORT_VERSION`, and replaces all tables inside a single SQLite transaction.

@@ -79,15 +79,15 @@ study-planner/
 
 ## 2. Naming Conventions
 
-| Artifact | Convention | Example |
-| :--- | :--- | :--- |
-| React components & TSX files | `PascalCase.tsx` | `TaskList.tsx`, `Button.tsx` |
-| Hooks | `useCamelCase.ts` | `useKeyboardShortcuts.ts` |
-| Core services, utils, main modules | `camelCase.ts` | `gradeCalculator.ts`, `trayManager.ts` |
-| SQLite migrations | `NNNN_snake_case.sql` | `0001_initial.sql` |
-| Locale JSON files | `kebab-case` or `lowercase.json` | `notifications.json`, `zh-CN/` |
-| Test files | `<target>.test.ts(x)` | `scheduler.test.ts`, `grades.test.ts` |
-| CSS classes | `sp-<component>-<part>` | `sp-card-header`, `sp-btn-primary` |
+| Artifact                           | Convention                       | Example                                |
+| :--------------------------------- | :------------------------------- | :------------------------------------- |
+| React components & TSX files       | `PascalCase.tsx`                 | `TaskList.tsx`, `Button.tsx`           |
+| Hooks                              | `useCamelCase.ts`                | `useKeyboardShortcuts.ts`              |
+| Core services, utils, main modules | `camelCase.ts`                   | `gradeCalculator.ts`, `trayManager.ts` |
+| SQLite migrations                  | `NNNN_snake_case.sql`            | `0001_initial.sql`                     |
+| Locale JSON files                  | `kebab-case` or `lowercase.json` | `notifications.json`, `zh-CN/`         |
+| Test files                         | `<target>.test.ts(x)`            | `scheduler.test.ts`, `grades.test.ts`  |
+| CSS classes                        | `sp-<component>-<part>`          | `sp-card-header`, `sp-btn-primary`     |
 
 ---
 

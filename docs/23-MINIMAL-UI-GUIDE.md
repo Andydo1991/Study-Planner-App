@@ -10,6 +10,7 @@
 ## 1. Philosophy: Functional First, Zero Custom Artwork
 
 The minimal UI exists to exercise every core feature, IPC channel, and i18n string before Google Stitch delivers the final visual design.
+
 - **Build first**: `tokens.css` / `light.css` / `dark.css`, the 9 primitives in `src/renderer/ui/`, `RouterShell.tsx` (left sidebar + main pane), and `QuickSearchModal`.
 - **Skip for now**: Custom SVG illustrations, complex drag-and-drop animations, micro-interactions, custom chart libraries (use clean tables/progress bars for Grades and CAS hours).
 

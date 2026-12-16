@@ -8,6 +8,7 @@
 ---
 
 ## 1. Today Dashboard (`today`)
+
 - **Requirements**: `FR-007`
 - **Purpose**: Single-glance daily command center showing Week A/B status, today's classes, due/overdue tasks, upcoming exams, and nearest IB milestones.
 - **Data**: `today:getDashboard` (`TodayDashboardDto`).
@@ -16,9 +17,9 @@
   2. Click task checkbox -> calls `tasks:toggleStatus` -> updates card immediately.
   3. Click "+ Quick Add Task" -> opens task modal pre-filled with today's date.
 - **States**:
-  - *Loading*: Skeleton placeholders for the 4 cards.
-  - *Empty*: Each card shows a calm empty state (e.g., `modules.today.noClassesToday`, `modules.today.noTasksDue`).
-  - *Error*: Inline retry banner with translated error message.
+  - _Loading_: Skeleton placeholders for the 4 cards.
+  - _Empty_: Each card shows a calm empty state (e.g., `modules.today.noClassesToday`, `modules.today.noTasksDue`).
+  - _Error_: Inline retry banner with translated error message.
 - **Edge Cases**: Non-school day (e.g., Sunday) shows "No classes scheduled today"; overdue tasks appear in a distinct warning section above today's tasks.
 - **Shortcuts**: `Ctrl/Cmd+1` navigate here; `Ctrl/Cmd+N` quick-add task.
 - **i18n Keys**: `modules.today.title`, `modules.today.weekBadge`, `modules.today.classesTitle`, `modules.today.overdueTasks`, `modules.today.dueToday`, `modules.today.upcomingExams`, `modules.today.ibMilestones`, `modules.today.noClassesToday`, `modules.today.noTasksDue`.
@@ -26,6 +27,7 @@
 ---
 
 ## 2. Timetable (`timetable`)
+
 - **Requirements**: `FR-008`, `FR-009`, `FR-010`
 - **Purpose**: Weekly schedule grid supporting IB Week A/B rotation and subject management.
 - **Data**: `subjects:list`, `timetable:getWeek`, `timetable:upsertSlot`, `timetable:deleteSlot`.
@@ -41,6 +43,7 @@
 ---
 
 ## 3. Homework & Tasks (`homework`)
+
 - **Requirements**: `FR-011`, `FR-012`
 - **Purpose**: Manage homework assignments with subjects, priorities, due dates, and subtasks.
 - **Data**: `tasks:list`, `tasks:upsert`, `tasks:toggleStatus`, `tasks:delete`, `tasks:upsertSubtask`, `tasks:deleteSubtask`.
@@ -56,6 +59,7 @@
 ---
 
 ## 4. Exams (`exams`)
+
 - **Requirements**: `FR-013`
 - **Purpose**: Track upcoming IB exams/mocks with countdowns and per-exam revision checklists.
 - **Data**: `exams:list`, `exams:upsert`, `exams:delete`, `exams:upsertRevisionItem`.
@@ -71,6 +75,7 @@
 ---
 
 ## 5. Grades (`grades`)
+
 - **Requirements**: `FR-014`, `FR-015`
 - **Purpose**: Track subject assessments and compute the IB 45-point predicted score.
 - **Data**: `grades:getSummary`, `grades:upsert`, `grades:delete`, `grades:setCoreBonus`.
@@ -86,6 +91,7 @@
 ---
 
 ## 6. Focus / Pomodoro (`focus`)
+
 - **Requirements**: `FR-016`
 - **Purpose**: Distraction-free Pomodoro timer linked to tasks or subjects, logging study time locally.
 - **Data**: `focus:logSession`, `focus:listHistory`, `focus:notifyComplete`.
@@ -100,6 +106,7 @@
 ---
 
 ## 7. IB Tracker (`ib-tracker`)
+
 - **Requirements**: `FR-017`, `FR-018`
 - **Purpose**: Dedicated tracker for IB Core requirements: Internal Assessments (IA), Extended Essay (EE), Theory of Knowledge (TOK), and Creativity, Activity, Service (CAS).
 - **Data**: `ib:listCoreItems`, `ib:upsertCoreItem`, `ib:upsertMilestone`, `ib:listCasLogs`, `ib:upsertCasLog`, `ib:deleteCasLog`.
@@ -114,6 +121,7 @@
 ---
 
 ## 8. Quick Search (`search`)
+
 - **Requirements**: `FR-019`
 - **Purpose**: Instant offline search across tasks, exams, subjects, and IB items.
 - **Data**: `search:query`.
@@ -124,6 +132,7 @@
 ---
 
 ## 9. Settings (`settings`)
+
 - **Requirements**: `FR-029`, `FR-031`, `FR-032`
 - **Purpose**: Grouped configuration for all app behaviors, notifications, timetable, focus, grades, and data management.
 - **Full Specification**: See [10-SETTINGS-SPEC.md](10-SETTINGS-SPEC.md).
@@ -131,16 +140,18 @@
 ---
 
 ## 10. Onboarding & Recovery (`onboarding`)
+
 - **Requirements**: `FR-002`, `FR-003`, `FR-033`
 - **Purpose**: First-run setup wizard and DB corruption recovery screen.
 - **User Flows**:
-  - *First Run*: Step 1 Language (`en`/`vi`/`zh-CN`) -> Step 2 Week A/B Start Date & Type -> Step 3 Launch at Login opt-in (default OFF) -> Step 4 Load IB Sample Data or Start Empty.
-  - *Corrupted DB*: Displays quarantined file path, lists available valid backups with timestamps, plus "Import JSON" and "Start Fresh" options.
+  - _First Run_: Step 1 Language (`en`/`vi`/`zh-CN`) -> Step 2 Week A/B Start Date & Type -> Step 3 Launch at Login opt-in (default OFF) -> Step 4 Load IB Sample Data or Start Empty.
+  - _Corrupted DB_: Displays quarantined file path, lists available valid backups with timestamps, plus "Import JSON" and "Start Fresh" options.
 - **i18n Keys**: `modules.onboarding.welcome`, `modules.onboarding.stepLanguage`, `modules.onboarding.stepTimetable`, `modules.onboarding.stepStartup`, `modules.onboarding.stepSeed`, `modules.recovery.title`, `modules.recovery.restoreBackup`, `modules.recovery.startFresh`.
 
 ---
 
 ## 11. Keyboard Shortcuts
+
 - **Requirements**: `FR-030`
 - **Defaults**:
   - `Ctrl/Cmd+K`: Open Quick Search

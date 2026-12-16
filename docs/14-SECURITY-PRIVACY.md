@@ -9,20 +9,21 @@
 
 ## 1. Threat Model (Offline Single-User Desktop App)
 
-| Threat | Mitigation |
-| :--- | :--- |
-| **XSS / Script Injection via user text** | React escapes all rendered strings by default; no `dangerouslySetInnerHTML`; strict CSP blocks inline scripts and remote scripts. |
-| **Renderer Compromise -> OS Access** | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`; preload exposes only typed methods on `window.studyPlanner`. |
-| **Malformed IPC / Import Payloads** | Every IPC handler and JSON import validates inputs with `zod` before touching SQLite. |
-| **SQL Injection** | `better-sqlite3` parameterized prepared statements exclusively; never string-concatenate SQL. |
-| **Accidental Network / Telemetry Leak** | Zero network libraries; CSP `connect-src 'none'`; `session.defaultSession.webRequest` blocks any unexpected external request in main process as defense-in-depth. |
-| **Data Loss on Crash or Corruption** | SQLite WAL mode, pre-migration backups, automatic rolling backups, and corrupt-DB quarantine. |
+| Threat                                   | Mitigation                                                                                                                                                        |
+| :--------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **XSS / Script Injection via user text** | React escapes all rendered strings by default; no `dangerouslySetInnerHTML`; strict CSP blocks inline scripts and remote scripts.                                 |
+| **Renderer Compromise -> OS Access**     | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`; preload exposes only typed methods on `window.studyPlanner`.                                 |
+| **Malformed IPC / Import Payloads**      | Every IPC handler and JSON import validates inputs with `zod` before touching SQLite.                                                                             |
+| **SQL Injection**                        | `better-sqlite3` parameterized prepared statements exclusively; never string-concatenate SQL.                                                                     |
+| **Accidental Network / Telemetry Leak**  | Zero network libraries; CSP `connect-src 'none'`; `session.defaultSession.webRequest` blocks any unexpected external request in main process as defense-in-depth. |
+| **Data Loss on Crash or Corruption**     | SQLite WAL mode, pre-migration backups, automatic rolling backups, and corrupt-DB quarantine.                                                                     |
 
 ---
 
 ## 2. Content Security Policy (CSP)
 
 Enforced in `src/main/app/csp.ts` via `webRequest.onHeadersReceived` and `<meta http-equiv="Content-Security-Policy">`:
+
 ```text
 default-src 'self';
 script-src 'self';
@@ -34,17 +35,18 @@ object-src 'none';
 base-uri 'self';
 form-action 'self';
 ```
+
 Navigation to external URLs (`will-navigate`) and `setWindowOpenHandler` are denied by default.
 
 ---
 
 ## 3. Data Location per OS (`app.getPath('userData')`)
 
-| OS | Default Data Directory |
-| :--- | :--- |
-| **Windows** | `%APPDATA%\Study Planner\` |
-| **macOS** | `~/Library/Application Support/Study Planner/` |
-| **Linux** | `~/.config/Study Planner/` |
+| OS          | Default Data Directory                         |
+| :---------- | :--------------------------------------------- |
+| **Windows** | `%APPDATA%\Study Planner\`                     |
+| **macOS**   | `~/Library/Application Support/Study Planner/` |
+| **Linux**   | `~/.config/Study Planner/`                     |
 
 Contents: `study-planner.db`, `backups/`, `logs/`.
 

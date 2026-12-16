@@ -38,6 +38,7 @@ flowchart TB
 ```
 
 ### Layer Responsibilities
+
 1. **Renderer (`src/renderer/`)**: Presentation only. Renders screens, manages ephemeral UI state (modals, form inputs, Pomodoro tick display), formats dates/numbers via `Intl`, and calls `window.studyPlanner.*`.
 2. **Preload (`src/preload/`)**: Exposes a narrow, typed `StudyPlannerAPI` object via `contextBridge.exposeInMainWorld('studyPlanner', ...)`. Never exposes raw `ipcRenderer` or Node globals.
 3. **Main IPC & OS Adapters (`src/main/`)**: Validates every incoming IPC payload with `zod`, delegates business logic to `src/core/`, manages SQLite lifecycle, tray, autostart, native notifications, and the ticking scheduler.
@@ -47,13 +48,13 @@ flowchart TB
 
 ## 2. Dependency Rules (Enforced)
 
-| Source Layer | Allowed Imports | Forbidden Imports |
-| :--- | :--- | :--- |
-| `src/core/` | `src/shared/` (types/constants/schemas), pure utility libs (`zod`) | `electron`, `react`, `react-dom`, `better-sqlite3` directly (use repository interfaces), `src/main/*`, `src/renderer/*`, `http`/`https`/`net` |
-| `src/shared/` | `zod`, `i18next` types | `electron`, `react`, `better-sqlite3`, `fs`, `path` |
-| `src/preload/` | `electron` (`contextBridge`, `ipcRenderer`), `src/shared/` | `src/core/*`, `better-sqlite3`, `fs`, `react` |
-| `src/main/` | `electron`, `better-sqlite3`, `src/core/*`, `src/shared/*`, `src/locales/*` | `react`, `react-dom`, `src/renderer/*` |
-| `src/renderer/` | `react`, `zustand`, `i18next`, `src/shared/*`, `src/locales/*` | `electron`, `better-sqlite3`, `fs`, `path`, `src/main/*`, `src/core/*` |
+| Source Layer    | Allowed Imports                                                             | Forbidden Imports                                                                                                                             |
+| :-------------- | :-------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`     | `src/shared/` (types/constants/schemas), pure utility libs (`zod`)          | `electron`, `react`, `react-dom`, `better-sqlite3` directly (use repository interfaces), `src/main/*`, `src/renderer/*`, `http`/`https`/`net` |
+| `src/shared/`   | `zod`, `i18next` types                                                      | `electron`, `react`, `better-sqlite3`, `fs`, `path`                                                                                           |
+| `src/preload/`  | `electron` (`contextBridge`, `ipcRenderer`), `src/shared/`                  | `src/core/*`, `better-sqlite3`, `fs`, `react`                                                                                                 |
+| `src/main/`     | `electron`, `better-sqlite3`, `src/core/*`, `src/shared/*`, `src/locales/*` | `react`, `react-dom`, `src/renderer/*`                                                                                                        |
+| `src/renderer/` | `react`, `zustand`, `i18next`, `src/shared/*`, `src/locales/*`              | `electron`, `better-sqlite3`, `fs`, `path`, `src/main/*`, `src/core/*`                                                                        |
 
 These boundaries are enforced by ESLint `no-restricted-imports` rules and a CI boundary-check script.
 

@@ -5,6 +5,7 @@ This repository contains the complete specification, architecture, guides, and e
 ## 1. Mandatory Reading Order
 
 Before writing any code, read:
+
 1. `docs/00-README-INDEX.md` — Navigation and glossary.
 2. `docs/03-ARCHITECTURE.md` — Process model, layering, and dependency boundaries.
 3. `docs/04-FOLDER-STRUCTURE.md` — Exact file placement and ownership.

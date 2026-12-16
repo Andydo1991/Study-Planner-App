@@ -4,6 +4,7 @@ out/
 dist/
 release/
 .pnpm-store/
+*.tsbuildinfo
 
 # Environment & Secrets
 .env

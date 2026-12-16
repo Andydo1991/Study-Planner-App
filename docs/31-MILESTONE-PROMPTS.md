@@ -8,6 +8,7 @@
 ---
 
 ## Milestone M0 Prompt — Skeleton, Tooling, and Build Foundation
+
 ```text
 Read AGENTS.md, docs/04-FOLDER-STRUCTURE.md, docs/12-BUILD-PACKAGING-CI.md, docs/22-CODING-STANDARDS.md, and docs/30-EXECUTION-PLAN.md (M0) first.
 
@@ -29,6 +30,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M1 Prompt — Database, Migrations, and Core Domain Logic
+
 ```text
 Read AGENTS.md, docs/03-ARCHITECTURE.md, docs/05-DATA-MODEL.md, docs/07-FEATURE-SPECS.md, docs/08-SCHEDULER-NOTIFICATIONS.md (§3), and docs/30-EXECUTION-PLAN.md (M1) first.
 
@@ -49,6 +51,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M2 Prompt — Typed IPC, Preload Bridge, and App Shell
+
 ```text
 Read AGENTS.md, docs/03-ARCHITECTURE.md, docs/06-IPC-API-CONTRACT.md, docs/11-UI-LAYER-AND-THEMING.md, and docs/14-SECURITY-PRIVACY.md first.
 
@@ -70,6 +73,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M3 Prompt — Feature Modules
+
 ```text
 Read AGENTS.md, docs/07-FEATURE-SPECS.md, docs/11-UI-LAYER-AND-THEMING.md, and docs/23-MINIMAL-UI-GUIDE.md first.
 
@@ -90,6 +94,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M4 Prompt — Internationalization (`en`, `vi`, `zh-CN`)
+
 ```text
 Read AGENTS.md, docs/09-I18N.md, and docs/30-EXECUTION-PLAN.md (M4) first.
 
@@ -111,6 +116,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M5 Prompt — Scheduler, Tray, Autostart, and Native Notifications
+
 ```text
 Read AGENTS.md, docs/08-SCHEDULER-NOTIFICATIONS.md, and docs/30-EXECUTION-PLAN.md (M5) first.
 
@@ -132,6 +138,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M6 Prompt — Settings, Backup/Restore, and Corrupted-DB Recovery
+
 ```text
 Read AGENTS.md, docs/05-DATA-MODEL.md (§5), docs/10-SETTINGS-SPEC.md, and docs/30-EXECUTION-PLAN.md (M6) first.
 
@@ -153,6 +160,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M7 Prompt — Packaging, CI Matrix, and Cross-Platform Installers
+
 ```text
 Read AGENTS.md, docs/12-BUILD-PACKAGING-CI.md, docs/24-BUILD-AND-RELEASE-GUIDE.md, and docs/30-EXECUTION-PLAN.md (M7) first.
 
@@ -173,6 +181,7 @@ Acceptance Criteria & Commands:
 ---
 
 ## Milestone M8 Prompt — Hardening, Cross-OS QA, and Release Candidate
+
 ```text
 Read AGENTS.md, docs/13-TESTING-STRATEGY.md, docs/14-SECURITY-PRIVACY.md, docs/32-QA-CHECKLISTS.md, and docs/30-EXECUTION-PLAN.md (M8) first.
 

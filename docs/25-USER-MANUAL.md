@@ -15,18 +15,21 @@ Study Planner runs **100% offline**—no account or internet connection is requi
 > The initial release is **unsigned** (no paid developer certificate). Your operating system may show a security warning on first launch. Follow the steps below for your OS.
 
 ### Windows 10 & Windows 11
+
 1. Download `Study-Planner-<version>-win-x64.exe` (most PCs) or `win-arm64.exe` (Snapdragon/ARM PCs).
-2. Double-click the `.exe`. If **Windows Defender SmartScreen** says *"Windows protected your PC"*:
+2. Double-click the `.exe`. If **Windows Defender SmartScreen** says _"Windows protected your PC"_:
    - Click **More info** -> click **Run anyway**.
 3. Follow the installer wizard and launch Study Planner.
 
 ### macOS (Intel & Apple Silicon)
+
 1. Download `mac-arm64.dmg` (M1/M2/M3/M4), `mac-x64.dmg` (Intel), or `mac-universal.dmg`.
 2. Open the `.dmg` and drag **Study Planner** to **Applications**.
-3. On first launch, macOS Gatekeeper may say *"Study Planner cannot be opened because it is from an unidentified developer"*:
+3. On first launch, macOS Gatekeeper may say _"Study Planner cannot be opened because it is from an unidentified developer"_:
    - Open **System Settings -> Privacy & Security**, scroll down to the Security section, and click **Open Anyway** next to Study Planner (or Right-click the app in Applications -> **Open** -> **Open**).
 
 ### Linux (Ubuntu / Debian x64)
+
 1. Download `study-planner_<version>_amd64.deb`.
 2. Install via terminal:
    ```bash
@@ -39,6 +42,7 @@ Study Planner runs **100% offline**—no account or internet connection is requi
 ## 2. First-Run Setup
 
 When you open Study Planner for the first time, a 4-step setup wizard helps you:
+
 1. Choose your language: **English (`en`)**, **Tiếng Việt (`vi`)**, or **简体中文 (`zh-CN`)**.
 2. Set your school's **Week A/B start date** and whether that week is Week A or Week B.
 3. Choose whether to **Launch at login** (off by default).
@@ -61,7 +65,7 @@ When you open Study Planner for the first time, a 4-step setup wizard helps you:
 
 ## 4. Background Mode & Notifications
 
-- **Close to Tray**: By default, closing the window keeps Study Planner running in your system tray (or macOS menu bar) so reminders still fire. Right-click the tray icon and choose **Quit** to exit completely. *(On Linux desktops without a system tray, closing the window exits cleanly.)*
+- **Close to Tray**: By default, closing the window keeps Study Planner running in your system tray (or macOS menu bar) so reminders still fire. Right-click the tray icon and choose **Quit** to exit completely. _(On Linux desktops without a system tray, closing the window exits cleanly.)_
 - **Quiet Hours & Sleep Catch-Up**: Configure quiet hours in **Settings -> Notifications**. If your laptop was asleep when reminders were due, Study Planner groups them into **one summary notification** when you wake up.
 
 ---

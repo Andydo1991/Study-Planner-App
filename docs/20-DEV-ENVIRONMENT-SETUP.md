@@ -9,18 +9,19 @@
 
 ## 1. Required Tool Versions (All Platforms)
 
-| Tool | Required Version | Purpose |
-| :--- | :--- | :--- |
-| **Node.js** | `20.x LTS` (or `22.x LTS`) | Main process runtime & tooling |
-| **pnpm** | `9.x` (`corepack enable`) | Workspace package manager |
-| **Git** | `2.40+` | Version control |
-| **Python** | `3.10+` | Required by `node-gyp` for `better-sqlite3` |
+| Tool        | Required Version           | Purpose                                     |
+| :---------- | :------------------------- | :------------------------------------------ |
+| **Node.js** | `20.x LTS` (or `22.x LTS`) | Main process runtime & tooling              |
+| **pnpm**    | `9.x` (`corepack enable`)  | Workspace package manager                   |
+| **Git**     | `2.40+`                    | Version control                             |
+| **Python**  | `3.10+`                    | Required by `node-gyp` for `better-sqlite3` |
 
 ---
 
 ## 2. Platform-Specific Toolchain Setup
 
 ### Windows 10 / 11 (x64 & arm64)
+
 1. Install **Node.js 20 LTS** (`winget install OpenJS.NodeJS.LTS`).
 2. Enable pnpm: `corepack enable` -> `corepack prepare pnpm@latest --activate`.
 3. Install **Visual Studio Build Tools 2022** (`winget install Microsoft.VisualStudio.2022.BuildTools`):
@@ -29,6 +30,7 @@
 4. Install **Python 3.11+** (`winget install Python.Python.3.11`).
 
 ### macOS (Intel x64 & Apple Silicon arm64)
+
 1. Install Xcode Command Line Tools:
    ```bash
    xcode-select --install
@@ -37,6 +39,7 @@
 3. Verify `lipo` and `python3` exist (both ship with Xcode CLT / macOS).
 
 ### Linux (Ubuntu / Debian x64)
+
 1. Install Node 20 LTS, Python, C++ toolchain, and `.deb` packaging + runtime deps:
    ```bash
    sudo apt-get update
@@ -50,6 +53,7 @@
 ## 3. Verification Commands
 
 Run these after setup (once `package.json` exists in Milestone M0):
+
 ```bash
 node -v        # Expect v20.x.x+
 pnpm -v        # Expect 9.x.x
@@ -61,8 +65,8 @@ git --version
 
 ## 4. Common Setup Errors & Fixes
 
-| Error | Fix |
-| :--- | :--- |
+| Error                         | Fix                                                                                                                             |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
 | `gyp ERR! find VS` on Windows | Open Visual Studio Installer -> ensure "Desktop development with C++" and Windows 10/11 SDK are checked, then restart terminal. |
-| `pnpm: command not found` | Run `corepack enable` in an elevated/admin terminal or add npm global bin to `PATH`. |
-| `node-gyp` Python error | Set `pnpm config set python /path/to/python3` (or `C:\Python311\python.exe`). |
+| `pnpm: command not found`     | Run `corepack enable` in an elevated/admin terminal or add npm global bin to `PATH`.                                            |
+| `node-gyp` Python error       | Set `pnpm config set python /path/to/python3` (or `C:\Python311\python.exe`).                                                   |

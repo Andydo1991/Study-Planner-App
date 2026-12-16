@@ -1,0 +1,56 @@
+import { resolve } from 'path';
+import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  main: {
+    plugins: [externalizeDepsPlugin({ exclude: ['i18next', 'zod'] })],
+    resolve: {
+      alias: {
+        '@core': resolve('src/core'),
+        '@shared': resolve('src/shared'),
+        '@main': resolve('src/main'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve('src/main/index.ts'),
+        },
+        external: ['better-sqlite3'],
+      },
+    },
+  },
+  preload: {
+    plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
+    resolve: {
+      alias: {
+        '@shared': resolve('src/shared'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve('src/preload/index.ts'),
+        },
+      },
+    },
+  },
+  renderer: {
+    root: resolve('src/renderer'),
+    resolve: {
+      alias: {
+        '@shared': resolve('src/shared'),
+        '@renderer': resolve('src/renderer'),
+      },
+    },
+    plugins: [react()],
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve('src/renderer/index.html'),
+        },
+      },
+    },
+  },
+});

@@ -17,33 +17,33 @@
 
 ## 2. Design Tokens (`src/renderer/theme/`)
 
-| Category | CSS Custom Properties | Notes |
-| :--- | :--- | :--- |
-| **Surfaces** | `--bg-canvas`, `--bg-surface`, `--bg-surface-elevated`, `--bg-hover` | Mapped in `light.css` and `dark.css` via `[data-theme="dark"]` |
-| **Text** | `--text-primary`, `--text-secondary`, `--text-muted`, `--text-on-accent` | WCAG AA contrast (>= 4.5:1) |
-| **Borders** | `--border-subtle`, `--border-strong`, `--focus-ring` | 2px visible focus ring for keyboard navigation |
-| **Brand & Semantic** | `--accent-primary`, `--accent-hover`, `--status-success`, `--status-warning`, `--status-danger`, `--status-info` | Used for overdue tasks, exam readiness, CAS strands |
-| **Subject Tokens** | `--subject-blue`, `--subject-green`, `--subject-purple`, `--subject-amber`, `--subject-rose`, `--subject-teal` | Referenced by `subjects.color_token` |
-| **Spacing** | `--space-1` (`4px`), `--space-2` (`8px`), `--space-3` (`12px`), `--space-4` (`16px`), `--space-6` (`24px`), `--space-8` (`32px`) | 4px base grid |
-| **Radius** | `--radius-sm` (`4px`), `--radius-md` (`8px`), `--radius-lg` (`12px`), `--radius-full` (`9999px`) | — |
-| **Typography** | `--font-sans`, `--font-mono`, `--text-xs`, `--text-sm`, `--text-base`, `--text-lg`, `--text-xl`, `--text-2xl` | System font stack (Latin + Vietnamese + CJK) |
-| **Shadows** | `--shadow-sm`, `--shadow-md`, `--shadow-lg` | Subtle elevation for modals and cards |
+| Category             | CSS Custom Properties                                                                                                            | Notes                                                          |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
+| **Surfaces**         | `--bg-canvas`, `--bg-surface`, `--bg-surface-elevated`, `--bg-hover`                                                             | Mapped in `light.css` and `dark.css` via `[data-theme="dark"]` |
+| **Text**             | `--text-primary`, `--text-secondary`, `--text-muted`, `--text-on-accent`                                                         | WCAG AA contrast (>= 4.5:1)                                    |
+| **Borders**          | `--border-subtle`, `--border-strong`, `--focus-ring`                                                                             | 2px visible focus ring for keyboard navigation                 |
+| **Brand & Semantic** | `--accent-primary`, `--accent-hover`, `--status-success`, `--status-warning`, `--status-danger`, `--status-info`                 | Used for overdue tasks, exam readiness, CAS strands            |
+| **Subject Tokens**   | `--subject-blue`, `--subject-green`, `--subject-purple`, `--subject-amber`, `--subject-rose`, `--subject-teal`                   | Referenced by `subjects.color_token`                           |
+| **Spacing**          | `--space-1` (`4px`), `--space-2` (`8px`), `--space-3` (`12px`), `--space-4` (`16px`), `--space-6` (`24px`), `--space-8` (`32px`) | 4px base grid                                                  |
+| **Radius**           | `--radius-sm` (`4px`), `--radius-md` (`8px`), `--radius-lg` (`12px`), `--radius-full` (`9999px`)                                 | —                                                              |
+| **Typography**       | `--font-sans`, `--font-mono`, `--text-xs`, `--text-sm`, `--text-base`, `--text-lg`, `--text-xl`, `--text-2xl`                    | System font stack (Latin + Vietnamese + CJK)                   |
+| **Shadows**          | `--shadow-sm`, `--shadow-md`, `--shadow-lg`                                                                                      | Subtle elevation for modals and cards                          |
 
 ---
 
 ## 3. Component Inventory (`src/renderer/ui/`)
 
-| Component | Props Contract | Responsibility |
-| :--- | :--- | :--- |
-| `Button` | `variant ('primary' \| 'secondary' \| 'ghost' \| 'danger')`, `size`, `disabled`, `loading`, `onClick` | Accessible button with focus ring |
-| `Card` | `title?`, `actions?`, `padding?`, `children` | Surface container for dashboard/list panels |
-| `Input` / `TextArea` | `label`, `error?`, `value`, `onChange`, `type` | Form input with inline i18n error display |
-| `Select` | `label`, `options[]`, `value`, `onChange`, `error?` | Accessible dropdown |
-| `Modal` | `open`, `onClose`, `title`, `footer?`, `children` | Focus-trapped dialog with `Esc` close |
-| `Badge` | `tone ('neutral' \| 'success' \| 'warning' \| 'danger' \| 'accent')`, `children` | Week A/B, HL/SL, priority, and status pills |
-| `Tabs` | `items[]`, `activeId`, `onChange` | Used in IB Tracker and Settings |
-| `EmptyState` | `title`, `description?`, `action?` | Consistent empty-list state |
-| `Toast` | `message`, `tone`, `onDismiss` | Ephemeral feedback banner |
+| Component            | Props Contract                                                                                        | Responsibility                              |
+| :------------------- | :---------------------------------------------------------------------------------------------------- | :------------------------------------------ |
+| `Button`             | `variant ('primary' \| 'secondary' \| 'ghost' \| 'danger')`, `size`, `disabled`, `loading`, `onClick` | Accessible button with focus ring           |
+| `Card`               | `title?`, `actions?`, `padding?`, `children`                                                          | Surface container for dashboard/list panels |
+| `Input` / `TextArea` | `label`, `error?`, `value`, `onChange`, `type`                                                        | Form input with inline i18n error display   |
+| `Select`             | `label`, `options[]`, `value`, `onChange`, `error?`                                                   | Accessible dropdown                         |
+| `Modal`              | `open`, `onClose`, `title`, `footer?`, `children`                                                     | Focus-trapped dialog with `Esc` close       |
+| `Badge`              | `tone ('neutral' \| 'success' \| 'warning' \| 'danger' \| 'accent')`, `children`                      | Week A/B, HL/SL, priority, and status pills |
+| `Tabs`               | `items[]`, `activeId`, `onChange`                                                                     | Used in IB Tracker and Settings             |
+| `EmptyState`         | `title`, `description?`, `action?`                                                                    | Consistent empty-list state                 |
+| `Toast`              | `message`, `tone`, `onDismiss`                                                                        | Ephemeral feedback banner                   |
 
 ---
 

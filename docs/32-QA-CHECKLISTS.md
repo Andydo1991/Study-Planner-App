@@ -23,17 +23,17 @@
 Run this sheet for each of the **6 target artifacts**:
 `win-x64.exe`, `win-arm64.exe`, `mac-x64.dmg`, `mac-arm64.dmg`, `mac-universal.dmg`, `linux-amd64.deb`.
 
-| Check | Win x64 | Win arm64 | Mac x64 | Mac arm64 | Mac Univ | Linux .deb |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. Unsigned Install**: Installer runs & launches via documented SmartScreen/Gatekeeper steps | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **2. Offline Test**: Network disabled (Wi-Fi off / Airplane mode) -> cold start & all modules work | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **3. Native SQLite**: Create subject, task, grade, restart app -> data persists | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **4. Test Notification**: Settings -> "Send Test Notification" shows OS popup | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **5. Close to Tray**: Closing window minimizes to tray (or quits safely on no-tray Linux) | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **6. Autostart**: Toggle Launch at login ON -> verify OS login entry / `.desktop` file | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **7. Language Switch**: Switch `en` -> `vi` -> `zh-CN` -> `en`; verify tray & UI update live | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **8. Backup & Restore**: Export JSON, create DB backup, restore backup cleanly | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| **9. Uninstall**: Uninstall app cleanly; verify `userData` remains intact | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Check                                                                                              | Win x64 | Win arm64 | Mac x64 | Mac arm64 | Mac Univ | Linux .deb |
+| :------------------------------------------------------------------------------------------------- | :-----: | :-------: | :-----: | :-------: | :------: | :--------: |
+| **1. Unsigned Install**: Installer runs & launches via documented SmartScreen/Gatekeeper steps     |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **2. Offline Test**: Network disabled (Wi-Fi off / Airplane mode) -> cold start & all modules work |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **3. Native SQLite**: Create subject, task, grade, restart app -> data persists                    |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **4. Test Notification**: Settings -> "Send Test Notification" shows OS popup                      |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **5. Close to Tray**: Closing window minimizes to tray (or quits safely on no-tray Linux)          |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **6. Autostart**: Toggle Launch at login ON -> verify OS login entry / `.desktop` file             |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **7. Language Switch**: Switch `en` -> `vi` -> `zh-CN` -> `en`; verify tray & UI update live       |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **8. Backup & Restore**: Export JSON, create DB backup, restore backup cleanly                     |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
+| **9. Uninstall**: Uninstall app cleanly; verify `userData` remains intact                          |   [ ]   |    [ ]    |   [ ]   |    [ ]    |   [ ]    |    [ ]     |
 
 ---
 

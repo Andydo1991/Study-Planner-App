@@ -24,28 +24,29 @@
 
 ## 2. Reminder Types
 
-| Type | `entity_type` | Trigger Source | Config Key(s) |
-| :--- | :--- | :--- | :--- |
-| **Task Deadlines** | `task` | `due_at - leadMinutes` and `due_at` (overdue) | `notifications.types.tasks`, `notifications.taskLeadMinutes` (e.g. `[1440, 60]`) |
-| **Exams** | `exam` | `exam_at - leadMinutes` | `notifications.types.exams`, `notifications.examLeadMinutes` (e.g. `[10080, 1440, 120]`) |
-| **Class Reminders** | `timetable_slot` | Week A/B aware: `slot.start_time - classReminderMinutes` | `notifications.types.classes`, `notifications.classReminderMinutes` (default `10`) |
-| **IB Milestones** | `ib_milestone` | `due_at - leadMinutes` | `notifications.types.ibMilestones` |
-| **Daily Summary** | `daily_summary` | Once per local day at `dailySummaryTime` (`HH:mm`) | `notifications.types.dailySummary`, `notifications.dailySummaryTime` |
-| **Focus Timer End** | `focus_session` | Triggered immediately when Pomodoro phase completes | `notifications.types.focusEnd` |
+| Type                | `entity_type`    | Trigger Source                                           | Config Key(s)                                                                            |
+| :------------------ | :--------------- | :------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| **Task Deadlines**  | `task`           | `due_at - leadMinutes` and `due_at` (overdue)            | `notifications.types.tasks`, `notifications.taskLeadMinutes` (e.g. `[1440, 60]`)         |
+| **Exams**           | `exam`           | `exam_at - leadMinutes`                                  | `notifications.types.exams`, `notifications.examLeadMinutes` (e.g. `[10080, 1440, 120]`) |
+| **Class Reminders** | `timetable_slot` | Week A/B aware: `slot.start_time - classReminderMinutes` | `notifications.types.classes`, `notifications.classReminderMinutes` (default `10`)       |
+| **IB Milestones**   | `ib_milestone`   | `due_at - leadMinutes`                                   | `notifications.types.ibMilestones`                                                       |
+| **Daily Summary**   | `daily_summary`  | Once per local day at `dailySummaryTime` (`HH:mm`)       | `notifications.types.dailySummary`, `notifications.dailySummaryTime`                     |
+| **Focus Timer End** | `focus_session`  | Triggered immediately when Pomodoro phase completes      | `notifications.types.focusEnd`                                                           |
 
 ---
 
 ## 3. Pure Reminder-Computation Contract (`src/core/scheduler/`)
 
 ### Inputs & Outputs
+
 ```ts
 export interface ComputeRemindersInput {
   nowUtcIso: string;
   localTzOffsetMinutes: number;
-  localDateStr: string;          // 'YYYY-MM-DD' in user's local timezone
-  localTimeStr: string;          // 'HH:mm' in user's local timezone
+  localDateStr: string; // 'YYYY-MM-DD' in user's local timezone
+  localTimeStr: string; // 'HH:mm' in user's local timezone
   lastTickUtcIso: string | null; // Used to detect sleep/wake or cold-start gap
-  catchUpWindowMinutes: number;  // Default: 4320 (72 hours)
+  catchUpWindowMinutes: number; // Default: 4320 (72 hours)
   pendingReminders: ReminderRecord[];
   sentDedupeKeys: Set<string>;
   settings: NotificationSettings;
@@ -71,6 +72,7 @@ export interface ComputeRemindersOutput {
 ```
 
 ### Pure Computation Pseudocode
+
 ```text
 FUNCTION computeDueNotifications(input):
   if NOT input.settings.masterEnabled:
@@ -108,6 +110,7 @@ FUNCTION computeDueNotifications(input):
 ```
 
 ### Quiet Hours & DST Rules
+
 - **Quiet Hours**: Supports overnight ranges (e.g., `22:00` to `07:00` means `time >= 22:00 OR time < 07:00`) as well as same-day ranges (`13:00` to `14:00`).
 - **DST / Timezone Safety**:
   - Task/Exam `trigger_at` is computed in UTC from the stored UTC `due_at`/`exam_at`.
@@ -125,22 +128,22 @@ FUNCTION computeDueNotifications(input):
 
 ## 5. Per-OS Tray, Autostart, & Notification Behavior
 
-| Feature | Windows 10/11 | macOS (Intel & Apple Silicon) | Linux (x64 `.deb`) |
-| :--- | :--- | :--- | :--- |
-| **Notifications** | Electron `Notification` requires `app.setAppUserModelId('com.studyplanner.app')` set before `app.whenReady()`. | Uses macOS Notification Center. `Notification.isSupported()` checked; if user denies in System Settings, Settings UI displays "Blocked by OS" with instructions. | Uses `libnotify` (`notify-send` / D-Bus `org.freedesktop.Notifications`). `.deb` declares `libnotify4` / `libnotify-bin` dependency. |
-| **Action Buttons** | Action buttons (`Mark Done`, `Snooze`) have limited/inconsistent support on unpackaged/unsigned Win32 Electron `Notification`; fallback to click-to-open-app with in-app quick actions. | Supports `actions` and `closeButtonText` on `Notification` (when signed/bundled; unsigned may restrict some actions—verified in M8). | Action buttons depend on desktop environment daemon (GNOME/KDE); click-to-open always works. |
-| **System Tray** | Always available in notification area (bottom-right). | Menu bar icon (top-right) using monochrome `Template` PNG (`tray-Template.png`). | Requires StatusNotifier/AppIndicator (`libayatana-appindicator3-1`). **No-Tray Fallback**: On stock GNOME without AppIndicator extension, detect missing tray host / user toggle and quit cleanly on window close instead of hiding an unreachable window. |
-| **Autostart** | `app.setLoginItemSettings({ openAtLogin, args: ['--minimized'] })` | `app.setLoginItemSettings({ openAtLogin, openAsHidden: true, args: ['--minimized'] })` | Write/delete `~/.config/autostart/study-planner.desktop` with `Exec=/opt/Study Planner/study-planner --minimized`. |
+| Feature            | Windows 10/11                                                                                                                                                                           | macOS (Intel & Apple Silicon)                                                                                                                                    | Linux (x64 `.deb`)                                                                                                                                                                                                                                         |
+| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Notifications**  | Electron `Notification` requires `app.setAppUserModelId('com.studyplanner.app')` set before `app.whenReady()`.                                                                          | Uses macOS Notification Center. `Notification.isSupported()` checked; if user denies in System Settings, Settings UI displays "Blocked by OS" with instructions. | Uses `libnotify` (`notify-send` / D-Bus `org.freedesktop.Notifications`). `.deb` declares `libnotify4` / `libnotify-bin` dependency.                                                                                                                       |
+| **Action Buttons** | Action buttons (`Mark Done`, `Snooze`) have limited/inconsistent support on unpackaged/unsigned Win32 Electron `Notification`; fallback to click-to-open-app with in-app quick actions. | Supports `actions` and `closeButtonText` on `Notification` (when signed/bundled; unsigned may restrict some actions—verified in M8).                             | Action buttons depend on desktop environment daemon (GNOME/KDE); click-to-open always works.                                                                                                                                                               |
+| **System Tray**    | Always available in notification area (bottom-right).                                                                                                                                   | Menu bar icon (top-right) using monochrome `Template` PNG (`tray-Template.png`).                                                                                 | Requires StatusNotifier/AppIndicator (`libayatana-appindicator3-1`). **No-Tray Fallback**: On stock GNOME without AppIndicator extension, detect missing tray host / user toggle and quit cleanly on window close instead of hiding an unreachable window. |
+| **Autostart**      | `app.setLoginItemSettings({ openAtLogin, args: ['--minimized'] })`                                                                                                                      | `app.setLoginItemSettings({ openAtLogin, openAsHidden: true, args: ['--minimized'] })`                                                                           | Write/delete `~/.config/autostart/study-planner.desktop` with `Exec=/opt/Study Planner/study-planner --minimized`.                                                                                                                                         |
 
 ---
 
 ## 6. Scheduler & Notification Test Matrix
 
-| Test Case | Layer | Expected Outcome |
-| :--- | :--- | :--- |
-| `computeDueNotifications` with 3 stale reminders | Unit (`scheduler.test.ts`) | Emits 1 `catchup_summary` covering all 3 IDs. |
-| Duplicate tick with same `dedupe_key` | Unit (`scheduler.test.ts`) | Emits 0 notifications; no duplicate. |
-| Quiet hours `22:00`–`07:00` at `23:15` | Unit (`scheduler.test.ts`) | Suppresses delivery; records `suppressed_quiet_hours`. |
-| DST fall-back repeating `01:30` | Unit (`scheduler.test.ts`) | `dedupe_key` blocks second delivery on same local date. |
-| Linux missing tray host | Manual / Integration | `hasTray === false`; closing window quits app cleanly with toast/notice. |
-| "Send test notification" button | Manual per OS | Native OS notification appears in current locale (`en`/`vi`/`zh-CN`). |
+| Test Case                                        | Layer                      | Expected Outcome                                                         |
+| :----------------------------------------------- | :------------------------- | :----------------------------------------------------------------------- |
+| `computeDueNotifications` with 3 stale reminders | Unit (`scheduler.test.ts`) | Emits 1 `catchup_summary` covering all 3 IDs.                            |
+| Duplicate tick with same `dedupe_key`            | Unit (`scheduler.test.ts`) | Emits 0 notifications; no duplicate.                                     |
+| Quiet hours `22:00`–`07:00` at `23:15`           | Unit (`scheduler.test.ts`) | Suppresses delivery; records `suppressed_quiet_hours`.                   |
+| DST fall-back repeating `01:30`                  | Unit (`scheduler.test.ts`) | `dedupe_key` blocks second delivery on same local date.                  |
+| Linux missing tray host                          | Manual / Integration       | `hasTray === false`; closing window quits app cleanly with toast/notice. |
+| "Send test notification" button                  | Manual per OS              | Native OS notification appears in current locale (`en`/`vi`/`zh-CN`).    |

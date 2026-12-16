@@ -20,7 +20,7 @@
 ## 2. Error Handling & Comments
 
 - **Never swallow errors**: Catch blocks in main/IPC must log via `rotatingLogger` and return `{ ok: false, error: AppError }`.
-- **Comments**: Explain *why* (e.g., DST calendar-day math, Windows `AppUserModelID` requirement), not *what* the code does. Add concise JSDoc on public core functions.
+- **Comments**: Explain _why_ (e.g., DST calendar-day math, Windows `AppUserModelID` requirement), not _what_ the code does. Add concise JSDoc on public core functions.
 
 ---
 

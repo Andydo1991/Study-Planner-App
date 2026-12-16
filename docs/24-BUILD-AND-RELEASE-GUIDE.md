@@ -24,6 +24,7 @@ pnpm check:offline
 ## 2. Local Platform Builds
 
 ### Windows (`x64` and `arm64` NSIS `.exe`)
+
 ```powershell
 # Windows x64
 pnpm exec electron-builder --win nsis --x64
@@ -38,6 +39,7 @@ node scripts/verify-arch.mjs --target win-arm64
 ```
 
 ### macOS (`x64`, `arm64`, and `universal` `.dmg`)
+
 ```bash
 # Intel x64
 pnpm exec electron-builder --mac dmg --x64
@@ -53,6 +55,7 @@ node scripts/verify-arch.mjs --target mac-universal
 ```
 
 ### Linux (`x64` `.deb` only)
+
 ```bash
 pnpm exec electron-builder --linux deb --x64
 node scripts/verify-arch.mjs --target linux-deb
