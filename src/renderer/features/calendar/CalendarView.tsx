@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SubjectDto, SupportedLocale } from '../../../shared/types/dto';
+import {
+  ALL_HOLIDAY_REGIONS,
+  expandDayOffRange,
+  getPublicHolidaysForYears,
+  type HolidayRegion,
+} from '../../../shared/holidays/publicHolidays';
+import type { SubjectDto, SupportedLocale, TimetableHoliday } from '../../../shared/types/dto';
 import type { NavRoute } from '../../app/RouterShell';
 import { useAppStore } from '../../store/useAppStore';
 import { Badge, Button, Card, Icon, SkeletonList } from '../../ui';
+import { TimetableHolidaysModal } from '../timetable/TimetableModals';
 
-type EventKind = 'task' | 'exam' | 'milestone';
+type EventKind = 'dayoff' | 'holiday' | 'task' | 'exam' | 'milestone';
 
 interface CalendarEvent {
   id: string;
@@ -15,15 +22,28 @@ interface CalendarEvent {
   time: string | null;
   color: string;
   done: boolean;
-  route: NavRoute;
+  route?: NavRoute;
+  regions?: HolidayRegion[];
 }
 
 const KIND_COLOR: Record<EventKind, string> = {
+  dayoff: 'var(--warning)',
+  holiday: 'var(--success)',
   task: 'var(--primary)',
   exam: 'var(--spark)',
   milestone: 'var(--orchid)',
 };
+
+const KIND_ORDER: Record<EventKind, number> = {
+  dayoff: 0,
+  holiday: 1,
+  exam: 2,
+  task: 3,
+  milestone: 4,
+};
+
 const MAX_CHIPS = 3;
+const REGIONS_STORAGE_KEY = 'sp-cal-holiday-regions';
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -43,12 +63,31 @@ function toLocalParts(iso: string): { dateKey: string; time: string | null } {
   };
 }
 
+function loadSavedRegions(): HolidayRegion[] {
+  try {
+    const raw = window.localStorage.getItem(REGIONS_STORAGE_KEY);
+    if (!raw) return [...ALL_HOLIDAY_REGIONS];
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((r): r is HolidayRegion =>
+        ALL_HOLIDAY_REGIONS.includes(r as HolidayRegion),
+      );
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return [...ALL_HOLIDAY_REGIONS];
+}
+
 export function CalendarView(): JSX.Element {
   const { t, i18n } = useTranslation(['modules', 'common']);
   const bootstrap = useAppStore((s) => s.bootstrap);
   const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const setActiveRoute = useAppStore((s) => s.setActiveRoute);
+  const setSettings = useAppStore((s) => s.setSettings);
+  const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
+  const showToast = useAppStore((s) => s.showToast);
 
   const locale = ((i18n.language as SupportedLocale) || 'en') as string;
   const todayKey = bootstrap?.todayIso.slice(0, 10) ?? keyOf(1970, 0, 1);
@@ -58,6 +97,8 @@ export function CalendarView(): JSX.Element {
   });
   const [selected, setSelected] = useState<string>(todayKey);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
+  const [holidaysModalOpen, setHolidaysModalOpen] = useState(false);
+  const [enabledRegions, setEnabledRegions] = useState<HolidayRegion[]>(loadSavedRegions);
 
   const load = useCallback(async () => {
     const [taskRes, examRes, ibRes, subjRes] = await Promise.all([
@@ -128,16 +169,6 @@ export function CalendarView(): JSX.Element {
     void load();
   }, [load, dataRevision]);
 
-  const byDay = useMemo(() => {
-    const map = new Map<string, CalendarEvent[]>();
-    for (const ev of events ?? []) {
-      const list = map.get(ev.dateKey);
-      if (list) list.push(ev);
-      else map.set(ev.dateKey, [ev]);
-    }
-    return map;
-  }, [events]);
-
   const weekStart = settings?.general.firstDayOfWeek === 7 ? 0 : 1; // JS weekday index of column 0
   const cells = useMemo(() => {
     const first = new Date(cursor.year, cursor.month, 1);
@@ -150,9 +181,110 @@ export function CalendarView(): JSX.Element {
         key: keyOf(d.getFullYear(), d.getMonth(), d.getDate()),
         day: d.getDate(),
         inMonth: d.getMonth() === cursor.month,
+        year: d.getFullYear(),
       };
     });
   }, [cursor, weekStart]);
+
+  const userHolidays = useMemo(
+    () => settings?.timetable.holidays ?? [],
+    [settings?.timetable.holidays],
+  );
+
+  const { byDay, dayOffDates } = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+    const offDates = new Set<string>();
+    const pushEvent = (ev: CalendarEvent): void => {
+      const list = map.get(ev.dateKey);
+      if (list) list.push(ev);
+      else map.set(ev.dateKey, [ev]);
+    };
+
+    const minDate = cells[0]?.key ?? todayKey;
+    const maxDate = cells[cells.length - 1]?.key ?? todayKey;
+    const expandedMin = minDate < selected ? minDate : selected;
+    const expandedMax = maxDate > selected ? maxDate : selected;
+
+    for (const h of userHolidays) {
+      for (const dateKey of expandDayOffRange(h.startDate, h.endDate, expandedMin, expandedMax)) {
+        offDates.add(dateKey);
+        pushEvent({
+          id: `dayoff-${h.id}-${dateKey}`,
+          kind: 'dayoff',
+          title: h.title,
+          dateKey,
+          time: null,
+          color: KIND_COLOR.dayoff,
+          done: false,
+          route: 'timetable',
+        });
+      }
+    }
+
+    const years = Array.from(
+      new Set([...cells.map((c) => c.year), Number(selected.slice(0, 4)) || cursor.year]),
+    );
+    for (const pub of getPublicHolidaysForYears(years, enabledRegions)) {
+      pushEvent({
+        id: `pub-${pub.id}`,
+        kind: 'holiday',
+        title: t(pub.nameKey),
+        dateKey: pub.dateKey,
+        time: null,
+        color: KIND_COLOR.holiday,
+        done: false,
+        regions: pub.regions,
+      });
+    }
+
+    for (const ev of events ?? []) {
+      pushEvent(ev);
+    }
+
+    for (const list of map.values()) {
+      list.sort((a, b) => {
+        const orderDiff = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+        if (orderDiff !== 0) return orderDiff;
+        return (a.time ?? '99:99').localeCompare(b.time ?? '99:99');
+      });
+    }
+
+    return { byDay: map, dayOffDates: offDates };
+  }, [cells, cursor.year, enabledRegions, events, selected, t, todayKey, userHolidays]);
+
+  const toggleRegion = (region: HolidayRegion): void => {
+    setEnabledRegions((prev) => {
+      const next = prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region];
+      try {
+        window.localStorage.setItem(REGIONS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const saveHolidays = async (nextHolidays: TimetableHoliday[]): Promise<void> => {
+    if (!settings) return;
+    const res = await window.studyPlanner.settings.update({
+      timetable: { ...settings.timetable, holidays: nextHolidays },
+    });
+    if (res.ok) {
+      setSettings(res.data);
+      bumpDataRevision();
+    } else {
+      showToast(t(res.error.messageKey), 'danger');
+    }
+  };
+
+  const markDateAsDayOff = async (dateKey: string, title: string): Promise<void> => {
+    const next: TimetableHoliday[] = [
+      ...userHolidays,
+      { id: `hol-${Date.now()}`, title, startDate: dateKey, endDate: dateKey },
+    ].sort((a, b) => a.startDate.localeCompare(b.startDate));
+    await saveHolidays(next);
+    showToast(t('modules:calendar.alreadyDayOff'), 'success');
+  };
 
   const weekdayLabels = useMemo(() => {
     const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' });
@@ -185,6 +317,23 @@ export function CalendarView(): JSX.Element {
     month: 'long',
   }).format(new Date(`${selected}T12:00:00`));
 
+  const regionLabel = (region: HolidayRegion): string =>
+    t(
+      region === 'vn'
+        ? 'modules:calendar.regionVn'
+        : region === 'cn'
+          ? 'modules:calendar.regionCn'
+          : 'modules:calendar.regionIntl',
+    );
+
+  const legendItems: { kind: EventKind; key: string }[] = [
+    { kind: 'task', key: 'modules:calendar.legendTask' },
+    { kind: 'exam', key: 'modules:calendar.legendExam' },
+    { kind: 'milestone', key: 'modules:calendar.legendMilestone' },
+    { kind: 'dayoff', key: 'modules:calendar.legendDayOff' },
+    { kind: 'holiday', key: 'modules:calendar.legendHoliday' },
+  ];
+
   return (
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
@@ -214,21 +363,43 @@ export function CalendarView(): JSX.Element {
             {t('modules:calendar.goToday')}
           </Button>
         </div>
-        <div className="sp-row sp-cal-legend">
-          {(['task', 'exam', 'milestone'] as EventKind[]).map((kind) => (
-            <span key={kind} className="sp-row" style={{ gap: 'var(--space-1)' }}>
-              <span className="sp-cal-dot" style={{ background: KIND_COLOR[kind] }} />
-              <span className="sp-caption">
-                {t(
-                  kind === 'task'
-                    ? 'modules:calendar.legendTask'
-                    : kind === 'exam'
-                      ? 'modules:calendar.legendExam'
-                      : 'modules:calendar.legendMilestone',
-                )}
+
+        <div className="sp-row" style={{ gap: 'var(--space-3)' }}>
+          <div className="sp-row sp-cal-legend" style={{ gap: 'var(--space-3)' }}>
+            {legendItems.map((item) => (
+              <span key={item.kind} className="sp-row" style={{ gap: 'var(--space-1)' }}>
+                <span className="sp-cal-dot" style={{ background: KIND_COLOR[item.kind] }} />
+                <span className="sp-caption">{t(item.key)}</span>
               </span>
-            </span>
-          ))}
+            ))}
+          </div>
+
+          <div
+            className="sp-row"
+            style={{ gap: 'var(--space-1)' }}
+            role="group"
+            aria-label={t('modules:calendar.regionsLabel')}
+          >
+            {ALL_HOLIDAY_REGIONS.map((region) => {
+              const active = enabledRegions.includes(region);
+              return (
+                <button
+                  key={region}
+                  type="button"
+                  aria-pressed={active}
+                  className={`sp-cal-region-btn ${active ? 'is-active' : ''}`}
+                  onClick={() => toggleRegion(region)}
+                >
+                  {regionLabel(region)}
+                </button>
+              );
+            })}
+          </div>
+
+          <Button size="sm" onClick={() => setHolidaysModalOpen(true)}>
+            <Icon name="calendar" size={14} />
+            <span>{t('modules:timetable.daysOff')}</span>
+          </Button>
         </div>
       </div>
 
@@ -245,9 +416,11 @@ export function CalendarView(): JSX.Element {
             {cells.map((cell) => {
               const dayEvents = byDay.get(cell.key) ?? [];
               const isToday = cell.key === todayKey;
+              const isDayOff = dayOffDates.has(cell.key);
               const cls = [
                 'sp-cal-cell',
                 cell.inMonth ? '' : 'is-outside',
+                isDayOff ? 'is-dayoff' : '',
                 cell.key === selected ? 'is-selected' : '',
               ]
                 .join(' ')
@@ -267,7 +440,7 @@ export function CalendarView(): JSX.Element {
                   {dayEvents.slice(0, MAX_CHIPS).map((ev) => (
                     <span
                       key={ev.id}
-                      className={`sp-cal-chip ${ev.done ? 'is-done' : ''}`}
+                      className={`sp-cal-chip ${ev.done ? 'is-done' : ''} ${ev.kind === 'holiday' ? 'is-holiday' : ''}`.trim()}
                       style={{ '--chip-color': ev.color } as CSSProperties}
                       dir="auto"
                     >
@@ -292,40 +465,99 @@ export function CalendarView(): JSX.Element {
             </p>
           ) : (
             <div className="sp-divider-list">
-              {selectedEvents.map((ev) => (
-                <button
-                  key={ev.id}
-                  type="button"
-                  className="sp-divider-row sp-cal-event"
-                  onClick={() => setActiveRoute(ev.route)}
-                >
-                  <span className="sp-row" style={{ gap: 'var(--space-2)', minWidth: 0 }}>
-                    <span className="sp-cal-dot" style={{ background: ev.color }} />
-                    <span
-                      dir="auto"
-                      style={{
-                        textAlign: 'left',
-                        textDecoration: ev.done ? 'line-through' : 'none',
-                        color: ev.done ? 'var(--text-muted)' : 'var(--text)',
-                      }}
+              {selectedEvents.map((ev) => {
+                if (ev.kind === 'holiday') {
+                  return (
+                    <div key={ev.id} className="sp-divider-row">
+                      <div className="sp-stack" style={{ gap: 4, minWidth: 0, flex: 1 }}>
+                        <span className="sp-row" style={{ gap: 'var(--space-2)', minWidth: 0 }}>
+                          <span className="sp-cal-dot" style={{ background: ev.color }} />
+                          <span dir="auto" style={{ color: 'var(--text)', fontWeight: 500 }}>
+                            {ev.title}
+                          </span>
+                        </span>
+                        <div className="sp-row" style={{ gap: 'var(--space-1)' }}>
+                          {(ev.regions ?? []).map((r) => (
+                            <Badge key={r} tone="success">
+                              {regionLabel(r)}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      {!dayOffDates.has(selected) ? (
+                        <Button
+                          size="sm"
+                          onClick={() => void markDateAsDayOff(selected, ev.title)}
+                        >
+                          {t('modules:calendar.markAsDayOff')}
+                        </Button>
+                      ) : null}
+                    </div>
+                  );
+                }
+
+                if (ev.kind === 'dayoff') {
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      className="sp-divider-row sp-cal-event"
+                      onClick={() => setHolidaysModalOpen(true)}
                     >
-                      {ev.title}
+                      <span className="sp-row" style={{ gap: 'var(--space-2)', minWidth: 0 }}>
+                        <span className="sp-cal-dot" style={{ background: ev.color }} />
+                        <span dir="auto" style={{ textAlign: 'left', color: 'var(--text)' }}>
+                          {ev.title}
+                        </span>
+                      </span>
+                      <Badge tone="warning">{t('modules:timetable.dayOffBadge')}</Badge>
+                    </button>
+                  );
+                }
+
+                return (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    className="sp-divider-row sp-cal-event"
+                    onClick={() => ev.route && setActiveRoute(ev.route)}
+                  >
+                    <span className="sp-row" style={{ gap: 'var(--space-2)', minWidth: 0 }}>
+                      <span className="sp-cal-dot" style={{ background: ev.color }} />
+                      <span
+                        dir="auto"
+                        style={{
+                          textAlign: 'left',
+                          textDecoration: ev.done ? 'line-through' : 'none',
+                          color: ev.done ? 'var(--text-muted)' : 'var(--text)',
+                        }}
+                      >
+                        {ev.title}
+                      </span>
                     </span>
-                  </span>
-                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
-                    {ev.done ? (
-                      <Badge tone="success">{t('modules:calendar.done')}</Badge>
-                    ) : ev.dateKey < todayKey ? (
-                      <Badge tone="danger">{t('modules:calendar.overdue')}</Badge>
-                    ) : null}
-                    {ev.time ? <span className="sp-caption num">{ev.time}</span> : null}
-                  </span>
-                </button>
-              ))}
+                    <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                      {ev.done ? (
+                        <Badge tone="success">{t('modules:calendar.done')}</Badge>
+                      ) : ev.dateKey < todayKey ? (
+                        <Badge tone="danger">{t('modules:calendar.overdue')}</Badge>
+                      ) : null}
+                      {ev.time ? <span className="sp-caption num">{ev.time}</span> : null}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </Card>
       </div>
+
+      <TimetableHolidaysModal
+        open={holidaysModalOpen}
+        todayIso={selected || todayKey}
+        holidays={userHolidays}
+        onClose={() => setHolidaysModalOpen(false)}
+        onSaveHolidays={saveHolidays}
+      />
     </div>
   );
 }
