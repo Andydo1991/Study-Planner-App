@@ -290,7 +290,7 @@ async function bootstrapMain(): Promise<void> {
         `--boot-splash=${bootSplash}`,
         `--boot-version=${app.getVersion()}`,
       ],
-      iconPath: resolveIconPath('icon.png'),
+      iconPath: resolveIconPath(process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
       onCloseAttempt: (event, targetWin) => {
         const closeToTray = services?.settings.getAll().startup.closeToTray ?? true;
         if (!isQuitting && hasTray && closeToTray) {
