@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { AppScreen, WeekType } from '../../shared/types/dto';
 import { Badge, Button, Icon, type IconName } from '../ui';
 
@@ -66,11 +66,46 @@ export function RouterShell({
   const mainNav = navItems.filter((item) => item.id !== 'settings');
   const settingsNav = navItems.find((item) => item.id === 'settings');
 
+  const navRef = useRef<HTMLElement | null>(null);
+  const btnRefs = useRef<Map<NavRoute, HTMLButtonElement>>(new Map());
+  const [indicator, setIndicator] = useState({ top: 0, height: 36, ready: false });
+  const [canAnimate, setCanAnimate] = useState(false);
+
+  const measureIndicator = useCallback(() => {
+    const btn = btnRefs.current.get(activeRoute);
+    if (!btn) return;
+    setIndicator({ top: btn.offsetTop, height: btn.offsetHeight, ready: true });
+  }, [activeRoute]);
+
+  useLayoutEffect(() => {
+    measureIndicator();
+  }, [measureIndicator, collapsed, navItems.length]);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measureIndicator());
+    ro.observe(navEl);
+    return () => ro.disconnect();
+  }, [measureIndicator]);
+
+  useEffect(() => {
+    if (!indicator.ready || canAnimate) return;
+    const id = requestAnimationFrame(() => setCanAnimate(true));
+    return () => cancelAnimationFrame(id);
+  }, [indicator.ready, canAnimate]);
+
+  const setBtnRef = (id: NavRoute) => (el: HTMLButtonElement | null): void => {
+    if (el) btnRefs.current.set(id, el);
+    else btnRefs.current.delete(id);
+  };
+
   const renderNavBtn = (item: NavItem): JSX.Element => {
     const active = activeRoute === item.id;
     return (
       <button
         key={item.id}
+        ref={setBtnRef(item.id)}
         type="button"
         title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}
         aria-label={item.label}
@@ -90,15 +125,6 @@ export function RouterShell({
   };
 
   const shellAnimCls = window.boot?.splash === false ? 'sp-shell-restore' : 'sp-shell-enter';
-
-  // Slide direction follows the sidebar order: lower items enter from the right.
-  const activeIdx = navItems.findIndex((item) => item.id === activeRoute);
-  const prevIdx = useRef(activeIdx);
-  const pageAnim = useRef('anim-page-enter');
-  if (prevIdx.current !== activeIdx) {
-    pageAnim.current = activeIdx > prevIdx.current ? 'anim-page-next' : 'anim-page-back';
-    prevIdx.current = activeIdx;
-  }
 
   return (
     <div className={`sp-shell ${shellAnimCls} ${collapsed ? 'is-collapsed' : ''}`.trim()}>
@@ -136,7 +162,17 @@ export function RouterShell({
           </Button>
         </div>
 
-        <nav className="sp-stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
+        <nav ref={navRef} className="sp-nav sp-stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
+          {indicator.ready ? (
+            <span
+              className={`sp-nav-indicator ${canAnimate ? 'is-animated' : ''}`.trim()}
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(0, ${indicator.top}px, 0)`,
+                height: indicator.height,
+              }}
+            />
+          ) : null}
           {mainNav.map(renderNavBtn)}
           <div className="sp-sidebar-spacer" />
           {settingsNav ? renderNavBtn(settingsNav) : null}
@@ -174,7 +210,7 @@ export function RouterShell({
         </header>
 
         <main className="sp-content">
-          <div key={activeRoute} className={`sp-page-container ${pageAnim.current}`}>
+          <div key={activeRoute} className="sp-page-container anim-page-enter">
             {children}
           </div>
         </main>
