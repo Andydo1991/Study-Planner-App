@@ -13,7 +13,7 @@ describe('SQLite migrations & seed data', () => {
     const db = openDatabase(dbPath);
     try {
       const first = await runMigrations(db, resolve('migrations'), join(dir, 'backups'));
-      expect(first).toEqual([1, 2]);
+      expect(first).toEqual([1, 2, 3]);
       expect(runQuickCheck(db)).toBe(true);
 
       const second = await runMigrations(db, resolve('migrations'), join(dir, 'backups'));
@@ -90,11 +90,14 @@ describe('SQLite migrations & seed data', () => {
       ).run('slot-1', 'sub-2', 'A', 1, 1, '08:30', '09:20', now, now);
 
       const step2 = await runMigrations(db, migAllDir, join(dir, 'backups'));
-      expect(step2).toEqual([2]);
+      expect(step2).toEqual([2, 3]);
       expect(runQuickCheck(db)).toBe(true);
       expect(db.pragma('foreign_key_check')).toEqual([]);
 
       const services = createAppServices(db);
+      const installedPrograms = services.programs.listInstalled(false);
+      expect(installedPrograms.some((p) => p.id === 'ib-dp')).toBe(true);
+
       const subjects = services.subjects.list();
       expect(subjects).toHaveLength(2);
       expect(subjects[0]).toMatchObject({
@@ -105,6 +108,7 @@ describe('SQLite migrations & seed data', () => {
         color: '#2563eb',
         countsTowardTotal: true,
         isSample: false,
+        programId: 'ib-dp',
       });
       expect(subjects[1]?.color).toBe('#0d9488');
       expect(services.tasks.list({ status: 'all' })[0]?.subjectId).toBe('sub-1');

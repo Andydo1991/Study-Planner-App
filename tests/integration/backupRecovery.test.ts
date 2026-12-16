@@ -155,6 +155,8 @@ describe('JSON export/import, auto-backup & corrupted-DB recovery', () => {
 
     const impRes = services.export.importBundle(parsed.data);
     expect(impRes.ok).toBe(true);
+    const importedPrograms = services.programs.listInstalled(true);
+    expect(importedPrograms.some((p) => p.id === 'ib-dp')).toBe(true);
     const importedSubjects = services.subjects.list();
     expect(importedSubjects).toHaveLength(1);
     expect(importedSubjects[0]).toMatchObject({
@@ -162,8 +164,63 @@ describe('JSON export/import, auto-backup & corrupted-DB recovery', () => {
       shortName: 'ART',
       color: '#e11d48',
       countsTowardTotal: true,
+      programId: 'ib-dp',
     });
     expect(services.tasks.list({ status: 'all' })).toHaveLength(1);
+    db.close();
+  });
+
+  it('round-trips v3 multi-program bundles and preserves data when switching primary program', async () => {
+    const db = openDatabase(':memory:');
+    await runMigrations(db, resolve('migrations'));
+    const services = createAppServices(db, {
+      nowIso: () => '2026-12-16T10:00:00.000Z',
+      todayLocalDate: () => '2026-12-16',
+    });
+
+    const vn = services.programs.enableProgram('vn-thpt', 'grade-12', true);
+    const ig = services.programs.enableProgram('cambridge-igcse', 'igcse-2', false);
+    expect(vn.ok && ig.ok).toBe(true);
+
+    const customCopy = services.programs.duplicateAsCustom('vn-thpt', 'My VN Copy');
+    expect(customCopy.ok).toBe(true);
+
+    const s1 = services.subjects.upsert({ name: 'Toán', programId: 'vn-thpt', color: '#2563eb' });
+    const s2 = services.subjects.upsert({
+      name: 'Physics (0625)',
+      programId: 'cambridge-igcse',
+      color: '#16a34a',
+    });
+    expect(s1.ok && s2.ok).toBe(true);
+    if (!s1.ok || !s2.ok) return;
+
+    services.grades.upsert({
+      subjectId: s1.data.id,
+      title: 'Thi GK1',
+      assessmentType: 'test',
+      category: 'midterm',
+      termId: 'vn-thpt-hk1',
+      score: 9,
+      maxScore: 10,
+    });
+    services.programs.upsertTarget(s1.data.id, '8.5', 'Goal');
+
+    // Switching primary program preserves existing subjects and grades cleanly
+    services.programs.setPrimary('cambridge-igcse');
+    expect(services.grades.getMultiSummary().find((p) => p.programId === 'vn-thpt')?.subjects[0]?.yearAverage).toBe(9);
+
+    const bundle = services.export.exportBundle('1.0.0-rc.1');
+    expect(bundle.schemaVersion).toBe(3);
+    const parsed = ExportBundleSchema.safeParse(bundle);
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+
+    db.exec('DELETE FROM targets; DELETE FROM grades; DELETE FROM subjects; DELETE FROM terms; DELETE FROM academic_years; DELETE FROM programs;');
+    const reimp = services.export.importBundle(parsed.data);
+    expect(reimp.ok).toBe(true);
+    expect(services.programs.listInstalled(false).length).toBeGreaterThanOrEqual(3);
+    expect(services.programs.listTargets(s1.data.id)[0]?.scaleValue).toBe('8.5');
+    expect(services.grades.getMultiSummary().find((p) => p.programId === 'vn-thpt')?.subjects[0]?.yearAverage).toBe(9);
     db.close();
   });
 });

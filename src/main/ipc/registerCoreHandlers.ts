@@ -30,6 +30,7 @@ import { ok } from '../../shared/types/common';
 import type { AppServices } from '../db/sqliteRepositories';
 import type { RotatingLogger } from '../logger/rotatingLogger';
 import { registerValidatedHandler } from './ipcHelpers';
+import { registerProgramHandlers } from './registerProgramHandlers';
 
 export interface CoreHandlerHooks {
   onFocusComplete?: (mode: 'work' | 'short_break' | 'long_break') => void;
@@ -203,4 +204,6 @@ export function registerCoreHandlers(
   registerValidatedHandler(IPC_CHANNELS.SEARCH_QUERY, SearchQuerySchema, logger, (input) =>
     ok(services.search.query(input.query, input.limit ?? 20)),
   );
+
+  registerProgramHandlers(services, logger);
 }

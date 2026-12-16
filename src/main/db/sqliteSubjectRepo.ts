@@ -17,6 +17,9 @@ interface SubjectRow {
   archived_at: string | null;
   created_at: string;
   updated_at: string;
+  program_id: string | null;
+  scale_override_id: string | null;
+  credit_weight: number;
 }
 
 function mapSubject(r: SubjectRow): SubjectDto {
@@ -35,6 +38,9 @@ function mapSubject(r: SubjectRow): SubjectDto {
     archivedAt: r.archived_at,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
+    programId: r.program_id,
+    scaleOverrideId: r.scale_override_id,
+    creditWeight: r.credit_weight ?? 1,
   };
 }
 
@@ -63,11 +69,13 @@ export function createSubjectRepo(db: Database.Database): SubjectRepository {
       db.prepare(
         `INSERT INTO subjects (
            id, name, short_code, level, color, ib_group, counts_toward_total,
-           teacher, room, sort_order, is_sample, created_at, updated_at
+           teacher, room, sort_order, is_sample, program_id, scale_override_id, credit_weight,
+           created_at, updated_at
          )
          VALUES (
            @id, @name, @shortName, @level, @color, @ibGroup, @countsTowardTotal,
-           @teacher, @room, @sortOrder, @isSample, @nowIso, @nowIso
+           @teacher, @room, @sortOrder, @isSample, @programId, @scaleOverrideId, @creditWeight,
+           @nowIso, @nowIso
          )
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name,
@@ -79,6 +87,9 @@ export function createSubjectRepo(db: Database.Database): SubjectRepository {
            teacher = excluded.teacher,
            room = excluded.room,
            sort_order = excluded.sort_order,
+           program_id = excluded.program_id,
+           scale_override_id = excluded.scale_override_id,
+           credit_weight = excluded.credit_weight,
            updated_at = excluded.updated_at`,
       ).run({
         id: data.id,
@@ -92,6 +103,9 @@ export function createSubjectRepo(db: Database.Database): SubjectRepository {
         room: data.room ?? null,
         sortOrder: data.sortOrder ?? 0,
         isSample: data.isSample ? 1 : 0,
+        programId: data.programId ?? null,
+        scaleOverrideId: data.scaleOverrideId ?? null,
+        creditWeight: data.creditWeight ?? 1,
         nowIso: data.nowIso,
       });
       return this.findById(data.id)!;

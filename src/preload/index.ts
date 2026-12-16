@@ -53,9 +53,39 @@ const api: StudyPlannerAPI = {
   },
   grades: {
     getSummary: () => ipcRenderer.invoke(IPC_CHANNELS.GRADES_GET_SUMMARY),
+    getMultiSummary: () => ipcRenderer.invoke(IPC_CHANNELS.GRADES_GET_MULTI_SUMMARY),
     upsert: (input) => ipcRenderer.invoke(IPC_CHANNELS.GRADES_UPSERT, input),
     delete: (input) => ipcRenderer.invoke(IPC_CHANNELS.GRADES_DELETE, input),
     setCoreBonus: (input) => ipcRenderer.invoke(IPC_CHANNELS.GRADES_SET_CORE_BONUS, input),
+  },
+  programs: {
+    listPresets: () => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_LIST_PRESETS),
+    listInstalled: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_LIST_INSTALLED, input),
+    enable: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_ENABLE, input),
+    disable: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_DISABLE, input),
+    setPrimary: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_SET_PRIMARY, input),
+    setStage: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_SET_STAGE, input),
+    duplicateAsCustom: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_DUPLICATE_AS_CUSTOM, input),
+    saveCustom: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_SAVE_CUSTOM, input),
+    resetToPreset: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_RESET_TO_PRESET, input),
+    deleteCustom: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_DELETE_CUSTOM, input),
+    exportCustomJson: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_EXPORT_CUSTOM_JSON, input),
+    importCustomJson: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_IMPORT_CUSTOM_JSON, input),
+    listTerms: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_LIST_TERMS, input),
+    upsertTerm: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_UPSERT_TERM, input),
+    deleteTerm: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_DELETE_TERM, input),
+    listTargets: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_LIST_TARGETS, input),
+    upsertTarget: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_UPSERT_TARGET, input),
+    deleteTarget: (input) => ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_DELETE_TARGET, input),
+    listTrackerItems: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_LIST_TRACKER_ITEMS, input),
+    upsertTrackerItem: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_UPSERT_TRACKER_ITEM, input),
+    deleteTrackerItem: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.PROGRAMS_DELETE_TRACKER_ITEM, input),
   },
   focus: {
     logSession: (input) => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_LOG_SESSION, input),

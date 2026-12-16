@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ProgramPresetSchema } from '../types/programs';
 
 const idStr = z.string().min(1).max(128);
 const hhMmStr = z.string().regex(/^\d{2}:\d{2}$/);
@@ -32,10 +33,20 @@ export const UpsertSubjectSchema = z.object({
   room: z.string().max(60).nullable().optional(),
   sortOrder: z.number().int().min(0).max(1000).optional(),
   isSample: z.boolean().optional(),
+  programId: idStr.nullable().optional(),
+  scaleOverrideId: idStr.nullable().optional(),
+  creditWeight: z.number().min(0.1).max(20).optional(),
 });
 
 export const ReorderSubjectsSchema = z.object({
   orderedIds: z.array(idStr).min(1),
+});
+
+export const OnboardingTermInputSchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  startDate: dateOnlyStr,
+  endDate: dateOnlyStr,
+  weight: z.number().positive().max(20),
 });
 
 export const OnboardingInputSchema = z.object({
@@ -53,6 +64,10 @@ export const OnboardingInputSchema = z.object({
     })
     .optional(),
   showIbTotal: z.boolean().optional(),
+  primaryProgramId: idStr.optional(),
+  additionalProgramIds: z.array(idStr).max(5).optional(),
+  stageByProgram: z.record(z.string(), z.string()).optional(),
+  terms: z.array(OnboardingTermInputSchema).max(12).optional(),
 });
 
 export const LoadSeedSchema = z.object({ resetExisting: z.boolean() });
@@ -149,6 +164,9 @@ export const UpsertGradeSchema = z.object({
   weight: z.number().min(0).max(100).optional(),
   isPredicted: z.boolean().optional(),
   recordedAt: z.string().optional(),
+  category: z.string().max(64).nullable().optional(),
+  termId: idStr.nullable().optional(),
+  creditWeight: z.number().min(0.1).max(20).nullable().optional(),
 });
 
 export const SetCoreBonusSchema = z.object({
@@ -320,6 +338,14 @@ export const PartialSettingsSchema = z
         globalQuickAdd: z.string().max(64).nullable().optional(),
       })
       .optional(),
+    profile: z
+      .object({
+        primaryProgramId: idStr.optional(),
+        enabledProgramIds: z.array(idStr).min(1).optional(),
+        stageByProgram: z.record(z.string(), z.string()).optional(),
+        academicYearStart: dateOnlyStr.optional(),
+      })
+      .optional(),
     onboardingCompleted: z.boolean().optional(),
   })
   .strict();
@@ -328,4 +354,67 @@ export const RestoreBackupSchema = z.object({ fileName: z.string().min(1).max(25
 export const LogErrorSchema = z.object({
   scope: z.string().min(1).max(64),
   message: z.string().min(1).max(2000),
+});
+
+export const ProgramsListInstalledSchema = z
+  .object({ enabledOnly: z.boolean().optional() })
+  .optional();
+export const EnableProgramSchema = z.object({
+  presetOrProgramId: idStr,
+  stageId: z.string().max(64).optional(),
+  makePrimary: z.boolean().optional(),
+});
+export const SetStageSchema = z.object({
+  programId: idStr,
+  stageId: z.string().min(1).max(64),
+});
+export const DuplicateProgramSchema = z.object({
+  sourceId: idStr,
+  customName: z.string().trim().min(1).max(120),
+});
+export const SaveCustomProgramSchema = z.object({
+  programId: idStr,
+  name: z.string().trim().min(1).max(120),
+  definition: ProgramPresetSchema,
+});
+export const ImportCustomProgramJsonSchema = z.object({
+  jsonText: z.string().min(2).max(500_000),
+});
+export const ProgramIdOptionalSchema = z.object({ programId: idStr.optional() }).optional();
+export const UpsertTermSchema = z.object({
+  id: idStr.optional(),
+  programId: idStr,
+  label: z.string().trim().min(1).max(60),
+  startDate: dateOnlyStr,
+  endDate: dateOnlyStr,
+  weight: z.number().positive().max(20),
+  sortOrder: z.number().int().min(0).max(20).optional(),
+});
+export const SubjectIdOptionalSchema = z.object({ subjectId: idStr.optional() }).optional();
+export const UpsertTargetSchema = z.object({
+  subjectId: idStr,
+  scaleValue: z.string().trim().min(1).max(32),
+  note: z.string().max(500).nullable().optional(),
+});
+export const UpsertTrackerItemSchema = z.object({
+  id: idStr.optional(),
+  programId: idStr,
+  templateKey: z.string().min(1).max(64),
+  subjectId: idStr.nullable().optional(),
+  title: z.string().trim().min(1).max(240),
+  targetDate: dateOnlyStr.nullable().optional(),
+  status: z.enum(['not_started', 'in_progress', 'submitted', 'completed']).optional(),
+  notes: z.string().max(4000).nullable().optional(),
+  milestones: z
+    .array(
+      z.object({
+        id: idStr,
+        title: z.string().trim().min(1).max(240),
+        dueAt: z.string().nullable(),
+        isCompleted: z.boolean(),
+      }),
+    )
+    .max(50)
+    .optional(),
+  isSample: z.boolean().optional(),
 });

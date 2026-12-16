@@ -55,6 +55,8 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
         )
       : 'A';
 
+    const programs = deps.services ? deps.services.programs.listInstalled(true) : [];
+
     const state: BootstrapState = {
       appVersion: app.getVersion(),
       electronVersion: process.versions.electron ?? 'unknown',
@@ -68,6 +70,7 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
       settings,
       weekType,
       todayIso,
+      programs,
     };
     return ok(state);
   });
@@ -79,19 +82,48 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
     (input) => {
       if (!deps.services) return err('DB_CORRUPTED', 'errors:db.corrupted');
       const current = deps.services.settings.getAll();
+      const primaryProgId = input.primaryProgramId ?? current.profile.primaryProgramId ?? 'ib-dp';
+      deps.services.programs.enableProgram(
+        primaryProgId,
+        input.stageByProgram?.[primaryProgId],
+        true,
+      );
+      for (const extraId of input.additionalProgramIds ?? []) {
+        if (extraId !== primaryProgId) {
+          deps.services.programs.enableProgram(extraId, input.stageByProgram?.[extraId], false);
+        }
+      }
+      if (input.terms && input.terms.length > 0) {
+        const existingTerms = deps.services.programs.listTerms(primaryProgId);
+        for (const oldTerm of existingTerms) {
+          deps.services.programs.deleteTerm(oldTerm.id);
+        }
+        input.terms.forEach((tm, idx) => {
+          deps.services!.programs.upsertTerm({
+            programId: primaryProgId,
+            label: tm.label,
+            startDate: tm.startDate,
+            endDate: tm.endDate,
+            weight: tm.weight,
+            sortOrder: idx,
+          });
+        });
+      }
+
+      const freshSettings = deps.services.settings.getAll();
       const updated = deps.services.settings.update({
-        general: { ...current.general, language: input.language },
+        general: { ...freshSettings.general, language: input.language },
         timetable: {
-          ...current.timetable,
+          ...freshSettings.timetable,
           weekAbStartDate: input.weekAbStartDate,
           weekAbStartType: input.weekAbStartType,
         },
-        startup: { ...current.startup, launchAtLogin: input.launchAtLogin },
+        startup: { ...freshSettings.startup, launchAtLogin: input.launchAtLogin },
         grades: {
-          ...current.grades,
+          ...freshSettings.grades,
           ...(input.showIbTotal !== undefined ? { showIbTotal: input.showIbTotal } : {}),
         },
-        ibCore: input.ibCore ? { ...current.ibCore, ...input.ibCore } : current.ibCore,
+        ibCore: input.ibCore ? { ...freshSettings.ibCore, ...input.ibCore } : freshSettings.ibCore,
         onboardingCompleted: true,
       });
       if (input.subjects && input.subjects.length > 0) {
@@ -107,6 +139,13 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
               : {}),
             ...(subj.teacher !== undefined ? { teacher: subj.teacher } : {}),
             ...(subj.room !== undefined ? { room: subj.room } : {}),
+            ...(subj.programId !== undefined
+              ? { programId: subj.programId }
+              : { programId: primaryProgId }),
+            ...(subj.scaleOverrideId !== undefined
+              ? { scaleOverrideId: subj.scaleOverrideId }
+              : {}),
+            ...(subj.creditWeight !== undefined ? { creditWeight: subj.creditWeight } : {}),
             sortOrder: subj.sortOrder ?? idx,
           };
           deps.services!.subjects.upsert(clean);

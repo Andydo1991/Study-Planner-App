@@ -5,6 +5,7 @@ import { ExportService } from '../../core/services/exportService';
 import { FocusService } from '../../core/services/focusService';
 import { GradeService } from '../../core/services/gradeService';
 import { IbCoreService } from '../../core/services/ibCoreService';
+import { ProgramService } from '../../core/services/programService';
 import { SearchService } from '../../core/services/searchService';
 import { SeedService } from '../../core/services/seedService';
 import { SettingsService } from '../../core/services/settingsService';
@@ -28,10 +29,12 @@ import {
   createSettingsRepo,
 } from './sqliteExtraRepos';
 import { createExportRepo } from './sqliteExportRepo';
+import { createProgramRepo } from './sqliteProgramRepo';
 
 export interface AppServices {
   clock: Clock;
   settings: SettingsService;
+  programs: ProgramService;
   subjects: SubjectService;
   timetable: TimetableService;
   tasks: TaskService;
@@ -72,13 +75,15 @@ export function createAppServices(db: Database.Database, clock = createSystemClo
   const settingsRepo = createSettingsRepo(db);
   const searchRepo = createSearchRepo(db);
   const exportRepo = createExportRepo(db);
+  const programRepo = createProgramRepo(db);
 
   const settings = new SettingsService(settingsRepo, clock);
-  const subjects = new SubjectService(subjectRepo, clock, ids);
+  const programs = new ProgramService(programRepo, subjectRepo, settings, clock, ids);
+  const subjects = new SubjectService(subjectRepo, clock, ids, programRepo, settings);
   const timetable = new TimetableService(timetableRepo, settings, clock, ids);
   const tasks = new TaskService(taskRepo, reminders, settings, clock, ids);
   const exams = new ExamService(examRepo, reminders, settings, clock, ids);
-  const grades = new GradeService(gradeRepo, subjectRepo, settings, clock, ids);
+  const grades = new GradeService(gradeRepo, subjectRepo, settings, clock, ids, programRepo);
   const focus = new FocusService(focusRepo, clock, ids);
   const ibCore = new IbCoreService(ibRepo, reminders, settings, clock, ids);
   const today = new TodayService(subjectRepo, timetableRepo, taskRepo, examRepo, ibRepo, settings);
@@ -93,12 +98,14 @@ export function createAppServices(db: Database.Database, clock = createSystemClo
     ibRepo,
     clock,
     ids,
+    programs,
   );
   const exportSvc = new ExportService(exportRepo, clock);
 
   return {
     clock,
     settings,
+    programs,
     subjects,
     timetable,
     tasks,

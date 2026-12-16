@@ -436,6 +436,9 @@ interface GradeRow {
   weight: number;
   is_predicted: number;
   recorded_at: string;
+  category: string | null;
+  term_id: string | null;
+  credit_weight: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -452,6 +455,9 @@ function mapGrade(r: GradeRow): GradeDto {
     weight: r.weight,
     isPredicted: r.is_predicted === 1,
     recordedAt: r.recorded_at,
+    category: r.category,
+    termId: r.term_id,
+    creditWeight: r.credit_weight,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -470,8 +476,8 @@ export function createGradeRepo(db: Database.Database): GradeRepository {
     },
     upsert(data) {
       db.prepare(
-        `INSERT INTO grades (id, subject_id, title, assessment_type, score, max_score, ib_grade, weight, is_predicted, recorded_at, is_sample, created_at, updated_at)
-         VALUES (@id, @subjectId, @title, @assessmentType, @score, @maxScore, @ibGrade, @weight, @isPredicted, @recordedAt, @isSample, @nowIso, @nowIso)
+        `INSERT INTO grades (id, subject_id, title, assessment_type, score, max_score, ib_grade, weight, is_predicted, recorded_at, category, term_id, credit_weight, is_sample, created_at, updated_at)
+         VALUES (@id, @subjectId, @title, @assessmentType, @score, @maxScore, @ibGrade, @weight, @isPredicted, @recordedAt, @category, @termId, @creditWeight, @isSample, @nowIso, @nowIso)
          ON CONFLICT(id) DO UPDATE SET
            subject_id = excluded.subject_id,
            title = excluded.title,
@@ -482,6 +488,9 @@ export function createGradeRepo(db: Database.Database): GradeRepository {
            weight = excluded.weight,
            is_predicted = excluded.is_predicted,
            recorded_at = excluded.recorded_at,
+           category = excluded.category,
+           term_id = excluded.term_id,
+           credit_weight = excluded.credit_weight,
            updated_at = excluded.updated_at`,
       ).run({
         id: data.id,
@@ -494,6 +503,9 @@ export function createGradeRepo(db: Database.Database): GradeRepository {
         weight: data.weight ?? 1.0,
         isPredicted: data.isPredicted ? 1 : 0,
         recordedAt: data.recordedAt ?? data.nowIso,
+        category: data.category ?? null,
+        termId: data.termId ?? null,
+        creditWeight: data.creditWeight ?? null,
         isSample: data.isSample ? 1 : 0,
         nowIso: data.nowIso,
       });

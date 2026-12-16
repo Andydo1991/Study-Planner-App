@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizeSubjectColor } from '../constants/subjectColors';
+import { ProgramPresetSchema } from '../types/programs';
 
 const SubjectExportSchema = z
   .object({
@@ -19,6 +20,9 @@ const SubjectExportSchema = z
     archivedAt: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
+    programId: z.string().nullable().optional(),
+    scaleOverrideId: z.string().nullable().optional(),
+    creditWeight: z.number().optional(),
   })
   .transform((s) => ({
     id: s.id,
@@ -35,6 +39,9 @@ const SubjectExportSchema = z
     archivedAt: s.archivedAt,
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
+    programId: s.programId ?? null,
+    scaleOverrideId: s.scaleOverrideId ?? null,
+    creditWeight: s.creditWeight ?? 1,
   }));
 
 export const ExportBundleSchema = z.object({
@@ -126,6 +133,9 @@ export const ExportBundleSchema = z.object({
         weight: z.number(),
         isPredicted: z.boolean(),
         recordedAt: z.string(),
+        category: z.string().nullable().optional(),
+        termId: z.string().nullable().optional(),
+        creditWeight: z.number().nullable().optional(),
         createdAt: z.string(),
         updatedAt: z.string(),
       }),
@@ -183,5 +193,87 @@ export const ExportBundleSchema = z.object({
         createdAt: z.string(),
       }),
     ),
+    programs: z
+      .array(
+        z.object({
+          id: z.string(),
+          presetId: z.string().nullable(),
+          isCustom: z.boolean(),
+          name: z.string(),
+          definition: ProgramPresetSchema,
+          isEnabled: z.boolean(),
+          stageId: z.string().nullable(),
+          createdAt: z.string(),
+          updatedAt: z.string(),
+        }),
+      )
+      .default([]),
+    academicYears: z
+      .array(
+        z.object({
+          id: z.string(),
+          programId: z.string(),
+          label: z.string(),
+          startDate: z.string(),
+          endDate: z.string(),
+          isCurrent: z.boolean(),
+          createdAt: z.string(),
+          updatedAt: z.string(),
+        }),
+      )
+      .default([]),
+    terms: z
+      .array(
+        z.object({
+          id: z.string(),
+          academicYearId: z.string(),
+          programId: z.string(),
+          label: z.string(),
+          startDate: z.string(),
+          endDate: z.string(),
+          weight: z.number(),
+          sortOrder: z.number(),
+          createdAt: z.string(),
+          updatedAt: z.string(),
+        }),
+      )
+      .default([]),
+    targets: z
+      .array(
+        z.object({
+          id: z.string(),
+          subjectId: z.string(),
+          scaleValue: z.string(),
+          note: z.string().nullable(),
+          createdAt: z.string(),
+          updatedAt: z.string(),
+        }),
+      )
+      .default([]),
+    programTrackerItems: z
+      .array(
+        z.object({
+          id: z.string(),
+          programId: z.string(),
+          templateKey: z.string(),
+          subjectId: z.string().nullable(),
+          title: z.string(),
+          targetDate: z.string().nullable(),
+          status: z.enum(['not_started', 'in_progress', 'submitted', 'completed']),
+          notes: z.string().nullable(),
+          milestones: z.array(
+            z.object({
+              id: z.string(),
+              title: z.string(),
+              dueAt: z.string().nullable(),
+              isCompleted: z.boolean(),
+            }),
+          ),
+          isSample: z.boolean().default(false),
+          createdAt: z.string(),
+          updatedAt: z.string(),
+        }),
+      )
+      .default([]),
   }),
 });

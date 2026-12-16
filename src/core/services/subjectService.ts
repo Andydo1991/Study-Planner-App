@@ -4,9 +4,11 @@ import type { SubjectDto, SubjectLinkedCountsDto } from '../../shared/types/dto'
 import type {
   Clock,
   IdGenerator,
+  ProgramRepository,
   SubjectRepository,
   UpsertSubjectData,
 } from '../types/repositories';
+import type { SettingsService } from './settingsService';
 
 export function deriveDefaultShortName(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -25,6 +27,8 @@ export class SubjectService {
     private readonly repo: SubjectRepository,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
+    private readonly programRepo?: ProgramRepository,
+    private readonly settingsService?: SettingsService,
   ) {}
 
   list(includeArchived = false): SubjectDto[] {
@@ -61,6 +65,13 @@ export class SubjectService {
     }
 
     const id = input.id ?? this.ids.nextId();
+    let programId = input.programId !== undefined ? input.programId : existing?.programId ?? null;
+    if (programId === null && this.programRepo && this.settingsService) {
+      const primaryId = this.settingsService.getAll().profile.primaryProgramId;
+      if (this.programRepo.findProgramById(primaryId)) {
+        programId = primaryId;
+      }
+    }
     const subject = this.repo.upsert({
       ...input,
       id,
@@ -71,6 +82,9 @@ export class SubjectService {
       ibGroup: input.ibGroup ?? existing?.ibGroup ?? 'NONE',
       countsTowardTotal: input.countsTowardTotal ?? existing?.countsTowardTotal ?? true,
       sortOrder: input.sortOrder ?? existing?.sortOrder ?? active.length,
+      programId,
+      scaleOverrideId: input.scaleOverrideId !== undefined ? input.scaleOverrideId : existing?.scaleOverrideId ?? null,
+      creditWeight: input.creditWeight ?? existing?.creditWeight ?? 1,
       nowIso: this.clock.nowIso(),
     });
     return ok(subject);

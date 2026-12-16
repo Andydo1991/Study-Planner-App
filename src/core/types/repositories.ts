@@ -1,4 +1,12 @@
 import type {
+  AcademicYearDto,
+  ProgramPreset,
+  ProgramRecordDto,
+  ProgramTrackerItemDto,
+  TargetDto,
+  TermDto,
+} from '../../shared/types/programs';
+import type {
   CasLogDto,
   ExamRevisionItemDto,
   ExamWithChecklistDto,
@@ -72,6 +80,11 @@ export interface ExportBundleData {
   ibMilestones: IbMilestoneDto[];
   casLogs: CasLogDto[];
   focusSessions: FocusSessionDto[];
+  programs: ProgramRecordDto[];
+  academicYears: AcademicYearDto[];
+  terms: TermDto[];
+  targets: TargetDto[];
+  programTrackerItems: ProgramTrackerItemDto[];
 }
 
 export interface SubjectRepository {
@@ -175,6 +188,46 @@ export interface SettingsRepository {
 
 export interface SearchRepository {
   search(query: string, limit: number): SearchResultDto[];
+}
+
+export interface ProgramRepository {
+  listPrograms(enabledOnly?: boolean): ProgramRecordDto[];
+  findProgramById(id: string): ProgramRecordDto | null;
+  upsertProgram(data: {
+    id: string;
+    presetId: string | null;
+    isCustom: boolean;
+    name: string;
+    definition: ProgramPreset;
+    isEnabled: boolean;
+    stageId: string | null;
+    nowIso: string;
+  }): ProgramRecordDto;
+  setProgramEnabled(id: string, isEnabled: boolean, nowIso: string): void;
+  setProgramStage(id: string, stageId: string | null, nowIso: string): void;
+  deleteProgram(id: string): void;
+  attachOrphanSubjects(programId: string, nowIso: string): void;
+  listAcademicYears(programId?: string): AcademicYearDto[];
+  upsertAcademicYear(data: Omit<AcademicYearDto, 'createdAt' | 'updatedAt'> & { nowIso: string }): AcademicYearDto;
+  listTerms(programId?: string): TermDto[];
+  findTermById(id: string): TermDto | null;
+  upsertTerm(data: Omit<TermDto, 'createdAt' | 'updatedAt'> & { nowIso: string }): TermDto;
+  deleteTerm(id: string): void;
+  listTargets(subjectId?: string): TargetDto[];
+  upsertTarget(data: {
+    id: string;
+    subjectId: string;
+    scaleValue: string;
+    note: string | null;
+    nowIso: string;
+  }): TargetDto;
+  deleteTarget(id: string): void;
+  listTrackerItems(programId?: string): ProgramTrackerItemDto[];
+  findTrackerItemById(id: string): ProgramTrackerItemDto | null;
+  upsertTrackerItem(
+    data: Omit<ProgramTrackerItemDto, 'createdAt' | 'updatedAt'> & { nowIso: string },
+  ): ProgramTrackerItemDto;
+  deleteTrackerItem(id: string): void;
 }
 
 export interface ExportRepository {

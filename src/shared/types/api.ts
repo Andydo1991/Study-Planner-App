@@ -1,3 +1,12 @@
+import type {
+  ProgramGradesSummaryDto,
+  ProgramPreset,
+  ProgramRecordDto,
+  ProgramTrackerItemDto,
+  ProgramTrackerMilestone,
+  TargetDto,
+  TermDto,
+} from './programs';
 import type { Result } from './common';
 import type {
   AppScreen,
@@ -54,6 +63,7 @@ export interface BootstrapState {
   settings: AppSettings;
   weekType: WeekType;
   todayIso: string;
+  programs?: ProgramRecordDto[] | undefined;
 }
 
 export interface OnboardingInput {
@@ -69,6 +79,10 @@ export interface OnboardingInput {
     casEnabled: boolean;
   } | undefined;
   showIbTotal?: boolean | undefined;
+  primaryProgramId?: string | undefined;
+  additionalProgramIds?: string[] | undefined;
+  stageByProgram?: Record<string, string> | undefined;
+  terms?: Array<{ label: string; startDate: string; endDate: string; weight: number }> | undefined;
 }
 
 export interface NotificationStatusDto {
@@ -129,12 +143,70 @@ export interface StudyPlannerAPI {
   };
   grades: {
     getSummary(): Promise<Result<GradesSummaryDto>>;
+    getMultiSummary(): Promise<Result<ProgramGradesSummaryDto[]>>;
     upsert(input: UpsertGradeData): Promise<Result<GradeDto>>;
     delete(input: { id: string }): Promise<Result<void>>;
     setCoreBonus(input: {
       eeGrade: IbCoreGrade;
       tokGrade: IbCoreGrade;
     }): Promise<Result<GradesSummaryDto>>;
+  };
+  programs: {
+    listPresets(): Promise<Result<ProgramPreset[]>>;
+    listInstalled(input?: { enabledOnly?: boolean }): Promise<Result<ProgramRecordDto[]>>;
+    enable(input: {
+      presetOrProgramId: string;
+      stageId?: string;
+      makePrimary?: boolean;
+    }): Promise<Result<ProgramRecordDto>>;
+    disable(input: { id: string }): Promise<Result<void>>;
+    setPrimary(input: { id: string }): Promise<Result<ProgramRecordDto>>;
+    setStage(input: { programId: string; stageId: string }): Promise<Result<void>>;
+    duplicateAsCustom(input: {
+      sourceId: string;
+      customName: string;
+    }): Promise<Result<ProgramRecordDto>>;
+    saveCustom(input: {
+      programId: string;
+      name: string;
+      definition: ProgramPreset;
+    }): Promise<Result<ProgramRecordDto>>;
+    resetToPreset(input: { id: string }): Promise<Result<ProgramRecordDto>>;
+    deleteCustom(input: { id: string }): Promise<Result<void>>;
+    exportCustomJson(input: { id: string }): Promise<Result<string>>;
+    importCustomJson(input: { jsonText: string }): Promise<Result<ProgramRecordDto>>;
+    listTerms(input?: { programId?: string }): Promise<Result<TermDto[]>>;
+    upsertTerm(input: {
+      id?: string;
+      programId: string;
+      label: string;
+      startDate: string;
+      endDate: string;
+      weight: number;
+      sortOrder?: number;
+    }): Promise<Result<TermDto>>;
+    deleteTerm(input: { id: string }): Promise<Result<void>>;
+    listTargets(input?: { subjectId?: string }): Promise<Result<TargetDto[]>>;
+    upsertTarget(input: {
+      subjectId: string;
+      scaleValue: string;
+      note?: string | null;
+    }): Promise<Result<TargetDto>>;
+    deleteTarget(input: { id: string }): Promise<Result<void>>;
+    listTrackerItems(input?: { programId?: string }): Promise<Result<ProgramTrackerItemDto[]>>;
+    upsertTrackerItem(input: {
+      id?: string;
+      programId: string;
+      templateKey: string;
+      subjectId?: string | null;
+      title: string;
+      targetDate?: string | null;
+      status?: 'not_started' | 'in_progress' | 'submitted' | 'completed';
+      notes?: string | null;
+      milestones?: ProgramTrackerMilestone[];
+      isSample?: boolean;
+    }): Promise<Result<ProgramTrackerItemDto>>;
+    deleteTrackerItem(input: { id: string }): Promise<Result<void>>;
   };
   focus: {
     logSession(input: LogFocusSessionData): Promise<Result<FocusSessionDto>>;

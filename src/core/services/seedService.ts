@@ -11,6 +11,7 @@ import type {
   TaskRepository,
   TimetableRepository,
 } from '../types/repositories';
+import type { ProgramService } from './programService';
 
 interface GenericSampleStrings {
   sampleSubjectPrefix: string;
@@ -95,6 +96,7 @@ export class SeedService {
     private readonly ibRepo: IbCoreRepository,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
+    private readonly programService?: ProgramService,
   ) {}
 
   hasSampleData(): boolean {
@@ -121,6 +123,9 @@ export class SeedService {
     const nowIso = this.clock.nowIso();
     const todayDate = this.clock.todayLocalDate();
 
+    const installed = this.programService?.listInstalled(true) ?? [];
+    const primaryProgram = installed[0] ?? null;
+
     let targetSubjects: SubjectDto[] = this.subjectRepo.list(false);
     if (targetSubjects.length === 0) {
       targetSubjects = [0, 1, 2].map((i) =>
@@ -128,12 +133,13 @@ export class SeedService {
           id: this.ids.nextId(),
           name: `${strings.sampleSubjectPrefix} ${i + 1}`,
           shortName: `${strings.sampleCodePrefix}${i + 1}`,
-          level: i === 0 ? 'HL' : 'SL',
+          level: primaryProgram?.presetId === 'ib-dp' || !primaryProgram ? (i === 0 ? 'HL' : 'SL') : 'NONE',
           color: SUBJECT_COLOR_PALETTE[i]!,
           ibGroup: 'NONE',
           countsTowardTotal: true,
           room: `R-${101 + i}`,
           sortOrder: i,
+          programId: primaryProgram?.id ?? null,
           isSample: true,
           nowIso,
         }),
@@ -223,50 +229,102 @@ export class SeedService {
       nowIso,
     });
 
+    const primaryScale =
+      primaryProgram?.definition.gradeScales.find(
+        (s) => s.id === primaryProgram.definition.defaultScaleId,
+      ) ?? primaryProgram?.definition.gradeScales[0];
+    const primaryCatId = primaryProgram?.definition.assessmentCategories[0]?.id ?? null;
+    const primaryTermId = primaryProgram
+      ? (this.programService?.listTerms(primaryProgram.id)[0]?.id ?? null)
+      : null;
+
     targetSubjects.forEach((subj, i) => {
-      this.gradeRepo.upsert({
+      if (!primaryScale || primaryScale.id === 'ib-1-7') {
+        this.gradeRepo.upsert({
+          id: this.ids.nextId(),
+          subjectId: subj.id,
+          title: strings.gradeTitle,
+          assessmentType: 'test',
+          ibGrade: i % 2 === 0 ? 6 : 5,
+          category: primaryCatId,
+          termId: primaryTermId,
+          isPredicted: false,
+          recordedAt: nowIso,
+          isSample: true,
+          nowIso,
+        });
+      } else {
+        const sampleRatio = i % 2 === 0 ? 0.85 : 0.78;
+        const maxScore = primaryScale.max;
+        const score = Math.round(maxScore * sampleRatio * 10) / 10;
+        this.gradeRepo.upsert({
+          id: this.ids.nextId(),
+          subjectId: subj.id,
+          title: strings.gradeTitle,
+          assessmentType: 'test',
+          score,
+          maxScore,
+          category: primaryCatId,
+          termId: primaryTermId,
+          isPredicted: false,
+          recordedAt: nowIso,
+          isSample: true,
+          nowIso,
+        });
+      }
+    });
+
+    const isIb = !primaryProgram || primaryProgram.presetId === 'ib-dp';
+    if (isIb) {
+      const iaSubj = pickSubj(0);
+      const iaItem = this.ibRepo.upsertCoreItem({
         id: this.ids.nextId(),
-        subjectId: subj.id,
-        title: strings.gradeTitle,
-        assessmentType: 'test',
-        ibGrade: i % 2 === 0 ? 6 : 5,
-        isPredicted: false,
-        recordedAt: nowIso,
+        category: 'IA',
+        subjectId: iaSubj.id,
+        title: `${strings.iaSuffix} — ${iaSubj.name}`,
+        status: 'in_progress',
+        targetDate: todayDate,
         isSample: true,
         nowIso,
       });
-    });
+      this.ibRepo.upsertMilestone({
+        id: this.ids.nextId(),
+        ibCoreItemId: iaItem.id,
+        title: strings.iaMilestone,
+        dueAt: new Date(Date.now() + 10 * 86_400_000).toISOString(),
+        isCompleted: false,
+        sortOrder: 0,
+        nowIso,
+      });
 
-    const iaSubj = pickSubj(0);
-    const iaItem = this.ibRepo.upsertCoreItem({
-      id: this.ids.nextId(),
-      category: 'IA',
-      subjectId: iaSubj.id,
-      title: `${strings.iaSuffix} — ${iaSubj.name}`,
-      status: 'in_progress',
-      targetDate: todayDate,
-      isSample: true,
-      nowIso,
-    });
-    this.ibRepo.upsertMilestone({
-      id: this.ids.nextId(),
-      ibCoreItemId: iaItem.id,
-      title: strings.iaMilestone,
-      dueAt: new Date(Date.now() + 10 * 86_400_000).toISOString(),
-      isCompleted: false,
-      sortOrder: 0,
-      nowIso,
-    });
-
-    this.ibRepo.upsertCasLog({
-      id: this.ids.nextId(),
-      strand: 'service',
-      title: strings.casTitle,
-      activityDate: todayDate,
-      hours: 2.0,
-      reflection: strings.casReflection,
-      isSample: true,
-      nowIso,
-    });
+      this.ibRepo.upsertCasLog({
+        id: this.ids.nextId(),
+        strand: 'service',
+        title: strings.casTitle,
+        activityDate: todayDate,
+        hours: 2.0,
+        reflection: strings.casReflection,
+        isSample: true,
+        nowIso,
+      });
+    } else if (this.programService && primaryProgram.definition.trackerTemplates.length > 0) {
+      const tpl = primaryProgram.definition.trackerTemplates[0]!;
+      const subj = pickSubj(0);
+      this.programService.upsertTrackerItem({
+        programId: primaryProgram.id,
+        templateKey: tpl.id,
+        subjectId: subj.id,
+        title: `${strings.iaSuffix} — ${subj.name}`,
+        targetDate: todayDate,
+        status: 'in_progress',
+        milestones: tpl.defaultMilestones.slice(0, 2).map((m, idx) => ({
+          id: `ms-${idx}-${this.ids.nextId().slice(0, 6)}`,
+          title: m,
+          dueAt: null,
+          isCompleted: idx === 0,
+        })),
+        isSample: true,
+      });
+    }
   }
 }
