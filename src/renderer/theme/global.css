@@ -79,16 +79,19 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease),
     padding var(--dur-slow) var(--ease-inout), gap var(--dur-slow) var(--ease-inout);
 }
-.sp-shell.is-collapsed .sp-nav-btn { padding-left: 11px; padding-right: 6px; gap: 0; }
+.sp-shell.is-collapsed .sp-sidebar .sp-nav-btn { padding-left: 11px; padding-right: 6px; gap: 0; }
 .sp-nav-btn .sp-kbd, .sp-nav-label {
   transition: opacity var(--dur-base) var(--ease-out), max-width var(--dur-slow) var(--ease-inout);
 }
 .sp-nav-btn .sp-kbd { max-width: 60px; overflow: hidden; white-space: nowrap; }
-.sp-shell.is-collapsed .sp-nav-label,
-.sp-shell.is-collapsed .sp-nav-btn .sp-kbd { opacity: 0; max-width: 0; flex: 0 0 auto; padding-left: 0; padding-right: 0; border-width: 0; pointer-events: none; }
+.sp-shell.is-collapsed .sp-sidebar .sp-nav-label,
+.sp-shell.is-collapsed .sp-sidebar .sp-nav-btn .sp-kbd { opacity: 0; max-width: 0; flex: 0 0 auto; padding-left: 0; padding-right: 0; border-width: 0; pointer-events: none; }
 .sp-nav-btn:not(.is-active):hover { background: var(--surface-hover); color: var(--text); }
 .sp-nav-btn.is-active {
-  color: var(--primary-text); font-weight: 600;
+  background: var(--primary-tint); color: var(--primary-text); border-left-color: var(--primary); font-weight: 600;
+}
+.sp-sidebar .sp-nav-btn.is-active {
+  background: transparent; border-left-color: transparent;
 }
 .sp-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-sidebar-spacer { flex: 1; }
