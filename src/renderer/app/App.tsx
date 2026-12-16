@@ -9,6 +9,7 @@ import { useTimerStore } from '../store/useTimerStore';
 import {
   Card,
   Toast,
+  WindowTitleBar,
   finishSplash,
   startSplashSlowTimer,
   updateSplashStatus,
@@ -173,43 +174,71 @@ export function App(): JSX.Element {
     onOpenQuickAdd: () => setQuickAddOpen(true),
   });
 
+  const titleBarEl = (
+    <WindowTitleBar
+      title={t('common:app.name')}
+      offlineLabel={t('common:app.offlineBadge')}
+      platform={bootstrap?.osPlatform}
+    />
+  );
+
   if (errorMsg) {
     return (
-      <div style={{ padding: 'var(--space-6)' }}>
-        <Card title={t('common:app.name')}>
-          <p className="sp-error-text">{t(errorMsg)}</p>
-        </Card>
-      </div>
+      <>
+        {titleBarEl}
+        <div className="sp-app-body" style={{ overflowY: 'auto', padding: 'var(--space-6)' }}>
+          <Card title={t('common:app.name')}>
+            <p className="sp-error-text">{t(errorMsg)}</p>
+          </Card>
+        </div>
+      </>
     );
   }
 
   if (!bootstrap) {
-    return <div style={{ padding: 'var(--space-6)' }}>{t('common:labels.loading')}</div>;
+    return (
+      <>
+        {titleBarEl}
+        <div className="sp-app-body" style={{ padding: 'var(--space-6)' }}>
+          {t('common:labels.loading')}
+        </div>
+      </>
+    );
   }
 
   if (bootstrap.dbHealth === 'corrupted') {
     return (
-      <RecoveryScreen
-        quarantinedPath={bootstrap.quarantinedDbPath}
-        onRecovered={() => void loadBootstrap()}
-      />
+      <>
+        {titleBarEl}
+        <div className="sp-app-body">
+          <RecoveryScreen
+            quarantinedPath={bootstrap.quarantinedDbPath}
+            onRecovered={() => void loadBootstrap()}
+          />
+        </div>
+      </>
     );
   }
 
   if (bootstrap.isFirstRun || wizardOpen) {
     return (
-      <OnboardingWizard
-        isFirstRun={bootstrap.isFirstRun}
-        initialLocale={bootstrap.locale}
-        initialWeekStart={bootstrap.settings.timetable.weekAbStartDate}
-        initialIbCore={bootstrap.settings.ibCore}
-        onCompleted={() => {
-          setWizardOpen(false);
-          void loadBootstrap();
-          bumpDataRevision();
-        }}
-        onCancel={() => setWizardOpen(false)}
-      />
+      <>
+        {titleBarEl}
+        <div className="sp-app-body">
+          <OnboardingWizard
+            isFirstRun={bootstrap.isFirstRun}
+            initialLocale={bootstrap.locale}
+            initialWeekStart={bootstrap.settings.timetable.weekAbStartDate}
+            initialIbCore={bootstrap.settings.ibCore}
+            onCompleted={() => {
+              setWizardOpen(false);
+              void loadBootstrap();
+              bumpDataRevision();
+            }}
+            onCancel={() => setWizardOpen(false)}
+          />
+        </div>
+      </>
     );
   }
 
@@ -353,24 +382,27 @@ export function App(): JSX.Element {
 
   return (
     <>
-      <RouterShell
-        appTitle={t('common:app.name')}
-        navItems={navItems}
-        activeRoute={safeRoute}
-        onNavigate={setActiveRoute}
-        pageTitle={activeNav?.label ?? t('common:nav.today')}
-        formattedDate={formattedTopDate}
-        weekBadgeLabel={t('modules:today.weekBadge', { week: bootstrap.weekType })}
-        weekType={bootstrap.weekType}
-        showWeekBadge={settings?.timetable.useWeekAb !== false}
-        searchPlaceholder={t('common:actions.search').replace(/\s*\([^)]*\)\s*$/, '')}
-        searchShortcut={`${modKey}K`}
-        quickAddLabel={t('common:actions.quickAdd')}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenQuickAdd={() => setQuickAddOpen(true)}
-      >
-        {renderView()}
-      </RouterShell>
+      {titleBarEl}
+      <div className="sp-app-body">
+        <RouterShell
+          appTitle={t('common:app.name')}
+          navItems={navItems}
+          activeRoute={safeRoute}
+          onNavigate={setActiveRoute}
+          pageTitle={activeNav?.label ?? t('common:nav.today')}
+          formattedDate={formattedTopDate}
+          weekBadgeLabel={t('modules:today.weekBadge', { week: bootstrap.weekType })}
+          weekType={bootstrap.weekType}
+          showWeekBadge={settings?.timetable.useWeekAb !== false}
+          searchPlaceholder={t('common:actions.search').replace(/\s*\([^)]*\)\s*$/, '')}
+          searchShortcut={`${modKey}K`}
+          quickAddLabel={t('common:actions.quickAdd')}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenQuickAdd={() => setQuickAddOpen(true)}
+        >
+          {renderView()}
+        </RouterShell>
+      </div>
 
       <QuickSearchModal
         open={searchOpen}

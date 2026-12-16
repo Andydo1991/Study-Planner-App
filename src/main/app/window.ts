@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BrowserWindow, screen } from 'electron';
+import { BrowserWindow, nativeTheme, screen } from 'electron';
 import { hardenWindowNavigation } from './csp';
 
 interface WindowState {
@@ -63,10 +63,31 @@ function saveWindowState(statePath: string, win: BrowserWindow): void {
   }
 }
 
+export function getTitleBarOverlay(isDark: boolean): Electron.TitleBarOverlayOptions {
+  return isDark
+    ? { color: '#12101b', symbolColor: '#f2efe8', height: 36 }
+    : { color: '#faf8f3', symbolColor: '#1e1b16', height: 36 };
+}
+
+export function applyWindowTitleBarTheme(
+  win: BrowserWindow | null,
+  theme: 'light' | 'dark' | 'system',
+): void {
+  if (!win || win.isDestroyed() || process.platform === 'darwin') return;
+  if (typeof win.setTitleBarOverlay !== 'function') return;
+  const isDark = theme === 'dark' || (theme === 'system' && nativeTheme.shouldUseDarkColors);
+  try {
+    win.setTitleBarOverlay(getTitleBarOverlay(isDark));
+  } catch {
+    // Ignore on window types/platforms without overlay support
+  }
+}
+
 export interface CreateMainWindowOptions {
   userDataPath: string;
   startMinimized: boolean;
   backgroundColor: string;
+  isDark?: boolean | undefined;
   additionalArguments: string[];
   iconPath?: string;
   onCloseAttempt: (event: Electron.Event, win: BrowserWindow) => void;
@@ -76,6 +97,7 @@ export function createMainWindow(opts: CreateMainWindowOptions): BrowserWindow {
   const statePath = join(opts.userDataPath, 'window-state.json');
   const state = loadWindowState(statePath);
 
+  const isMac = process.platform === 'darwin';
   const win = new BrowserWindow({
     width: state.width,
     height: state.height,
@@ -83,6 +105,16 @@ export function createMainWindow(opts: CreateMainWindowOptions): BrowserWindow {
     minWidth: 760,
     minHeight: 540,
     show: false,
+    autoHideMenuBar: true,
+    ...(isMac
+      ? {
+          titleBarStyle: 'hiddenInset' as const,
+          trafficLightPosition: { x: 14, y: 10 },
+        }
+      : {
+          titleBarStyle: 'hidden' as const,
+          titleBarOverlay: getTitleBarOverlay(Boolean(opts.isDark)),
+        }),
     backgroundColor: opts.backgroundColor,
     title: 'Study Planner',
     ...(opts.iconPath && existsSync(opts.iconPath) ? { icon: opts.iconPath } : {}),
@@ -94,6 +126,9 @@ export function createMainWindow(opts: CreateMainWindowOptions): BrowserWindow {
       additionalArguments: opts.additionalArguments,
     },
   });
+  if (!isMac) {
+    win.setMenuBarVisibility(false);
+  }
 
   win.once('ready-to-show', () => {
     if (!opts.startMinimized) {

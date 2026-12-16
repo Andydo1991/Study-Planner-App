@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
-import { app, globalShortcut, nativeTheme, type BrowserWindow } from 'electron';
+import { app, globalShortcut, Menu, nativeTheme, type BrowserWindow } from 'electron';
 import { APP_ID } from '../shared/constants/defaults';
 import { IPC_CHANNELS } from '../shared/constants/ipcChannels';
 import { createMainI18n } from '../shared/i18n/initI18next';
@@ -11,7 +11,7 @@ import type { AppScreen, AppSettings, SupportedLocale } from '../shared/types/dt
 import { applyAutostartSetting } from './autostart/autostartManager';
 import { acquireSingleInstanceLock } from './app/singleInstance';
 import { installSecurityPolicies } from './app/csp';
-import { createMainWindow } from './app/window';
+import { applyWindowTitleBarTheme, createMainWindow } from './app/window';
 import { listBackupFiles, runAutoBackupIfDue } from './db/backup';
 import { openDatabase, runQuickCheck } from './db/connection';
 import {
@@ -65,6 +65,9 @@ function registerGlobalQuickAdd(
 async function bootstrapMain(): Promise<void> {
   if (process.platform === 'win32') {
     app.setAppUserModelId(APP_ID);
+  }
+  if (process.platform !== 'darwin') {
+    Menu.setApplicationMenu(null);
   }
 
   const userDataPath = process.env['STUDY_PLANNER_DATA_DIR'] || app.getPath('userData');
@@ -122,6 +125,11 @@ async function bootstrapMain(): Promise<void> {
   const ensureWindowShown = (navigateTo?: AppScreen, entityId?: string, quickAdd = false): void => {
     if (!mainWindow) {
       mainWindow = createWindowInstance();
+
+  nativeTheme.on('updated', () => {
+    const currentTheme = services?.settings.getAll().general.theme ?? 'system';
+    applyWindowTitleBarTheme(mainWindow, currentTheme);
+  });
     }
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.show();
@@ -171,6 +179,7 @@ async function bootstrapMain(): Promise<void> {
 
   const applySideEffects = (updated: AppSettings): void => {
     nativeTheme.themeSource = updated.general.theme;
+    applyWindowTitleBarTheme(mainWindow, updated.general.theme);
     if (updated.general.language !== mainI18n.language) {
       void mainI18n.changeLanguage(updated.general.language).then(() => trayManager?.rebuildMenu());
       mainWindow?.webContents.send(IPC_CHANNELS.EVENT_LOCALE_CHANGED, {
@@ -276,7 +285,7 @@ async function bootstrapMain(): Promise<void> {
     const rawSettings = services?.settings.getAll();
     const theme = rawSettings?.general.theme ?? 'system';
     const isDark = theme === 'dark' || (theme === 'system' && nativeTheme.shouldUseDarkColors);
-    const backgroundColor = isDark ? '#0B1020' : '#F8FAFC';
+    const backgroundColor = isDark ? '#12101b' : '#faf8f3';
     const hiddenFlag = process.argv.includes('--hidden') || process.argv.includes('--minimized');
     const startMin = hiddenFlag && hasTray && (rawSettings?.startup.startMinimized ?? true);
     const bootSplash = startMin ? '0' : '1';
@@ -284,6 +293,7 @@ async function bootstrapMain(): Promise<void> {
       userDataPath,
       startMinimized: startMin,
       backgroundColor,
+      isDark,
       additionalArguments: [
         `--boot-theme=${theme}`,
         `--boot-lang=${initialLocale}`,
@@ -306,6 +316,11 @@ async function bootstrapMain(): Promise<void> {
   };
 
   mainWindow = createWindowInstance();
+
+  nativeTheme.on('updated', () => {
+    const currentTheme = services?.settings.getAll().general.theme ?? 'system';
+    applyWindowTitleBarTheme(mainWindow, currentTheme);
+  });
 
   if (services) {
     const s = services.settings.getAll();

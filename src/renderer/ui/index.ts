@@ -8,4 +8,5 @@ export * from './Popover';
 export * from './Select';
 export * from './Splash';
 export * from './SubjectBadge';
+export * from './WindowTitleBar';
 export * from './motion';
