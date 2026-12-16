@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 export type IconName =
   | 'today'
   | 'timetable'
+  | 'calendar'
   | 'homework'
   | 'exams'
   | 'grades'
@@ -46,6 +47,13 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="4" width="18" height="17" rx="2" />
       <path d="M16 2v4M8 2v4M3 10h18M9 14h.01M15 14h.01M9 18h.01M15 18h.01" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+      <circle cx="12" cy="15.5" r="1.6" />
     </>
   ),
   homework: (

@@ -1,4 +1,16 @@
 {
+  "calendar": {
+    "prevMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "goToday": "Hôm nay",
+    "legendTask": "Bài tập",
+    "legendExam": "Kỳ thi",
+    "legendMilestone": "Mốc IB",
+    "more": "+{{count}} mục khác",
+    "noEvents": "Không có hạn nào trong ngày này.",
+    "overdue": "Quá hạn",
+    "done": "Đã xong"
+  },
   "today": {
     "title": "Hôm nay",
     "weekBadge": "Tuần {{week}}",

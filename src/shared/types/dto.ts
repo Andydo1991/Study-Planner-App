@@ -3,7 +3,14 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export type TimeFormat = '12h' | '24h';
 export type DateFormat = 'auto' | 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY';
 export type AppScreen =
-  'today' | 'timetable' | 'homework' | 'exams' | 'grades' | 'focus' | 'ib-tracker';
+    | 'today'
+  | 'timetable'
+  | 'calendar'
+  | 'homework'
+  | 'exams'
+  | 'grades'
+  | 'focus'
+  | 'ib-tracker';
 export type WeekType = 'A' | 'B';
 export type SlotWeekType = 'A' | 'B' | 'BOTH';
 export type SubjectLevel = 'SL' | 'HL' | 'NONE';

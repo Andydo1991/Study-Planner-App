@@ -12,6 +12,7 @@ import { FocusView } from '../features/focus/FocusView';
 import { GradesView } from '../features/grades/GradesView';
 import { HomeworkView } from '../features/homework/HomeworkView';
 import { TaskFormModal } from '../features/homework/TaskFormModal';
+import { CalendarView } from '../features/calendar/CalendarView';
 import { IbTrackerView } from '../features/ib-tracker/IbTrackerView';
 import { OnboardingWizard } from '../features/onboarding/OnboardingWizard';
 import { RecoveryScreen } from '../features/onboarding/RecoveryScreen';
@@ -198,6 +199,12 @@ export function App(): JSX.Element {
       icon: 'timetable',
       shortcut: `${modKey}2`,
     },
+    {
+      id: 'calendar',
+      label: t('common:nav.calendar'),
+      icon: 'calendar',
+      shortcut: `${modKey}8`,
+    },
     { id: 'homework', label: t('common:nav.homework'), icon: 'homework', shortcut: `${modKey}3` },
     { id: 'exams', label: t('common:nav.exams'), icon: 'exams', shortcut: `${modKey}4` },
     { id: 'grades', label: t('common:nav.grades'), icon: 'grades', shortcut: `${modKey}5` },
@@ -219,6 +226,8 @@ export function App(): JSX.Element {
         return <TodayDashboard />;
       case 'timetable':
         return <TimetableView />;
+      case 'calendar':
+        return <CalendarView />;
       case 'homework':
         return <HomeworkView />;
       case 'exams':

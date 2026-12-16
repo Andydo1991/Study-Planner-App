@@ -12,6 +12,7 @@ export const WeekTypeSchema = z.enum(['A', 'B']);
 export const AppScreenSchema = z.enum([
   'today',
   'timetable',
+  'calendar',
   'homework',
   'exams',
   'grades',

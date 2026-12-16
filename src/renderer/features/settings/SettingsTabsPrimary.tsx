@@ -49,6 +49,7 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
   const screens: AppScreen[] = [
     'today',
     'timetable',
+    'calendar',
     'homework',
     'exams',
     'grades',

@@ -1,4 +1,16 @@
 {
+  "calendar": {
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "goToday": "Today",
+    "legendTask": "Homework",
+    "legendExam": "Exam",
+    "legendMilestone": "IB milestone",
+    "more": "+{{count}} more",
+    "noEvents": "Nothing due on this day.",
+    "overdue": "Overdue",
+    "done": "Done"
+  },
   "today": {
     "title": "Today",
     "weekBadge": "Week {{week}}",
