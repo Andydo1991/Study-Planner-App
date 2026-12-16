@@ -74,3 +74,17 @@
 3. **Swap Primitives**: Replace component internals in `src/renderer/ui/` while keeping the exact TypeScript prop interfaces (`ButtonProps`, `CardProps`, `ModalProps`, etc.).
 4. **Update Shell & Feature Layouts**: Update `RouterShell.tsx` and the JSX inside `src/renderer/features/*/` using the existing feature hooks and `t('...')` i18n keys.
 5. **Verify**: Run `pnpm check:i18n`, `pnpm typecheck`, `pnpm test`, and visually test `en`, `vi`, and `zh-CN` in both light and dark modes.
+
+---
+
+## Multi-Curriculum UI Components (`CR-002`)
+
+All new surfaces reuse `tokens.css` variables and `global.css` ruled-sheet primitives (`.sp-card`, `.sp-stat-row`, `.sp-divider-row`, `.sp-badge`, `.sp-modal`):
+
+| Component | Path | Responsibility |
+| :--- | :--- | :--- |
+| `WizardProgramStep` | `src/renderer/features/onboarding/WizardProgramStep.tsx` | Searchable, region-filterable curriculum preset cards + stage & second-program selector. |
+| `ProgramSettingsTab` | `src/renderer/features/settings/ProgramSettingsTab.tsx` | Primary/enabled programs, stage, verified badge, terms CRUD, duplicate/import/export/reset. |
+| `CustomProgramModal` | `src/renderer/features/settings/CustomProgramModal.tsx` | Structured editor for scales, bands, rounding, categories/coefficients, year roll-up, live preview. |
+| `ProgramSummaryCards` | `src/renderer/features/grades/ProgramSummaryCards.tsx` | Per-program aggregate cards (IB `/45`, VN avg + 3-subject combo, GPA, UCAS Tariff, Gaokao total). |
+| `ProgramTrackerView` | `src/renderer/features/ib-tracker/ProgramTrackerView.tsx` | Template-based milestone checklist tracker for non-IB curricula. |

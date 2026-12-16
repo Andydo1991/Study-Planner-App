@@ -161,3 +161,11 @@
   - `Ctrl/Cmd+1`..`7`: Switch primary modules (Today, Timetable, Homework, Exams, Grades, Focus, IB Tracker)
   - `Ctrl/Cmd+,`: Open Settings
   - Optional Global Shortcut (default `Disabled`, user-configurable e.g. `CommandOrControl+Shift+Space`): Focus window and open Quick-Add Task modal.
+
+---
+
+## 11. Multi-Curriculum Adaptation (`CR-002`)
+
+- **Onboarding Wizard**: Step 1 presents searchable, region-filtered `ProgramPreset` cards (Vietnam, China, IB, UK, Cambridge, Edexcel, US, Custom, plus Tier 2), a stage picker, and an optional second program selector. Step 2 provides program-specific subject suggestion chips (free text always allowed; IB retains its 6-group preset flow). Step 3 allows editing terms pre-filled from the preset.
+- **Grades Screen**: Renders strictly separated per-program summary cards for enabled programs (never mixing scores between programs), shows the visible *"Estimate. Check your school or exam board for official rules."* banner, adapts score entry controls to the selected subject's scale (numeric range/decimals, band picker, or IB 1–7), displays term averages + year roll-up + target gap, and provides Vietnam's interactive 3-subject combination helper.
+- **Program Tracker**: Adapts the sidebar label and icon to the active primary program (`IB Tracker` with IA/EE/TOK/CAS for IB; template-based milestone tracker for Vietnam/UK/China/US; hidden when the active program has no templates and no user items).

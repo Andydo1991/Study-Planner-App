@@ -126,3 +126,16 @@ _Display Table in Group 8_: Read-only reference of in-app shortcuts (`Ctrl/Cmd+K
 ### Group 9: About
 
 Displays: App Name, Version (`app.getVersion()`), Electron/Node/SQLite versions, Offline Mode status badge (`100% Local`), License (`MIT`), and a button to open the built-in **User Manual** (`docs/25-USER-MANUAL.md` rendered offline).
+
+---
+
+## Program & Grading (`profile` Settings Group — `CR-002`)
+
+| Key | Type | Default | Applied Where | Restart |
+| :--- | :--- | :--- | :--- | :---: |
+| `profile.primaryProgramId` | `string` | `'ib-dp'` (or chosen in wizard) | Grades summary, Program Tracker sidebar, Subject defaults | No |
+| `profile.enabledProgramIds` | `string[]` | `['ib-dp']` | Multi-program summaries, Subject pickers | No |
+| `profile.stageByProgram` | `Record<string, string>` | `{}` | Settings -> Program & Grading | No |
+| `profile.academicYearStart` | `YYYY-MM-DD` | `<year>-09-01` | Term generation & roll-up | No |
+
+Includes: Primary/additional program management, verified badge + `lastReviewed` + estimate disclaimer, **Duplicate as Custom Program**, **Edit Custom Program** (scales, bands, rounding, pass mark, assessment categories/coefficients, term roll-up, live preview), JSON import/export, reset to preset, and academic term editor.

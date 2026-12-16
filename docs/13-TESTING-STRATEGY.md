@@ -41,3 +41,8 @@
    - 100% key and `{{placeholder}}` parity across `en`, `vi`, and `zh-CN`.
 8. **`subjects.test.ts` & `seed.test.ts`**:
    - User-defined subject CRUD, duplicate active-name conflict check, `shortName <= 6` & hex color validation, Up/Down reorder, archive/restore, `getLinkedCounts`, `deletePermanent` confirmation cleanup, generic sample data generation from user subjects, and clean `removeSampleData()` preserving real user data.
+   - **Multi-Curriculum (`CR-002`)**:
+     - `tests/unit/programPresets.test.ts`: validates all 18 bundled presets against `ProgramPresetSchema`, tests `extends` resolution & cycle detection, and verifies custom JSON overlay validation.
+     - `tests/unit/programCalculators.test.ts`: verifies exact `half_up` rounding boundaries, Vietnam THPT test vector (`7.9` term / `8.3` year), US GPA (`3.67` unweighted / `4.00` weighted + mixed credits + 0 courses), UK A-Level UCAS Tariff (`144` Best-3), Gaokao `subject_total_estimator` (`640/750`), IB `/45` regression parity, and strict multi-program non-mixing.
+     - `tests/integration/migrations.test.ts`: verifies v1 -> v2 -> v3 (`0003_multi_curriculum.sql`) upgrade preserves all legacy IB subjects & data attached to `ib-dp`.
+     - `tests/integration/backupRecovery.test.ts`: verifies v1/v2 legacy import auto-creates `ib-dp` and v3 multi-program export/import round-trips while preserving data when switching primary program.

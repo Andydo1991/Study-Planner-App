@@ -97,6 +97,12 @@
 - **Decision**: Replace fixed subject assumptions with user-configurable subjects (`0002_user_subjects.sql`), hex colors with contrast-safe badges, a 4-step Subject Setup Wizard (IB Diploma 6-group quick-pick preset / Blank list / Skip), Settings -> Subjects management (archive vs confirmed permanent deletion), flexible grading scales (`ib_1_7`, `percentage`, `custom_max`), and `is_sample`-tagged generic sample data derived from the user's subjects.
 - **Consequences**: Requires a forward-only schema migration (`0002_user_subjects.sql`) and v2 JSON export schema with automatic v1 backward-compatible import; keeps existing user databases intact.
 
+### ADR-015: Programs as Data, Multi-Program Support, and Raw Score Storage (`CR-002`)
+
+- **Context**: Hardcoding IB 1–7 / `/45` and IB Tracker excluded students in Vietnam (THPT 10-point 1/2/3 weighted system), China (100-point / Gaokao 750), UK (GCSE 9–1, A-Level A*–E / UCAS Tariff), Cambridge IGCSE/IAL, Edexcel, US (4.0 GPA weighted/unweighted), or dual-curriculum students studying two systems simultaneously.
+- **Decision**: Model curricula as Zod-validated JSON presets (`ProgramPreset` in `src/core/programs/presets/*.json`) supporting `"extends"` inheritance and bundled 100% offline. Store raw assessment scores (`score`, `max_score`, `category`, `term_id`, `credit_weight`) and compute derived letters, bands, term averages, year roll-ups, GPAs, and point totals at display time via pure parameterized calculators in `src/core/programs/`. Allow one primary program plus optional additional programs with strict per-program aggregation (never mixed), a forward-only migration `0003_multi_curriculum.sql` that attaches existing IB installs to `ib-dp`, and v3 JSON exports that backward-import v1/v2 IB-only exports automatically. Never execute arbitrary user code or `eval`; every preset shows `verified`, `lastReviewed`, and *"Estimate. Check your school or exam board for official rules."*
+- **Consequences**: Adding a curriculum requires only a JSON preset and i18n keys; existing IB functionality, data, and tests retain 100% backward compatibility.
+
 ---
 
 ## 2. Risk Register

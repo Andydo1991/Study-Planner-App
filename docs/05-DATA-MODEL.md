@@ -317,15 +317,18 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
   2. Import from a JSON export file.
   3. Start fresh with an empty database (quarantined file preserved).
 
-### Versioned JSON Export Format (`schemaVersion: 2`, backward-compatible with v1)
+### Versioned JSON Export Format (`schemaVersion: 3`, backward-compatible with v1 & v2)
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "exportedAt": "2026-12-16T12:00:00.000Z",
   "appVersion": "1.0.0-rc.1",
   "data": {
     "settings": [],
+    "programs": [],
+    "academicYears": [],
+    "terms": [],
     "subjects": [
       {
         "id": "...",
@@ -335,6 +338,9 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
         "color": "#2563eb",
         "ibGroup": "1..6 | OTHER | NONE",
         "countsTowardTotal": true,
+        "programId": "vn-thpt | ib-dp | ...",
+        "scaleOverrideId": null,
+        "creditWeight": 1,
         "teacher": null,
         "room": null,
         "sortOrder": 0,
@@ -342,6 +348,8 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
         "archivedAt": null
       }
     ],
+    "targets": [],
+    "programTrackerItems": [],
     "timetableSlots": [],
     "tasks": [],
     "subtasks": [],
@@ -357,4 +365,15 @@ CREATE INDEX IF NOT EXISTS idx_cas_strand_date ON cas_logs(strand, activity_date
 }
 ```
 
-Import validates the JSON payload with `zod` (`ExportBundleSchema`), transforms legacy `schemaVersion: 1` (`shortCode`/`colorToken`) subjects automatically with hex/default values, checks `schemaVersion <= CURRENT_EXPORT_SCHEMA_VERSION`, and replaces all tables inside a single SQLite transaction.
+Import validates the JSON payload with `zod` (`ExportBundleSchema`), transforms legacy `schemaVersion: 1` (`shortCode`/`colorToken`) subjects automatically, auto-creates the `ib-dp` program if importing an older v1/v2 IB-only bundle without `programs`, checks `schemaVersion <= CURRENT_EXPORT_SCHEMA_VERSION`, and replaces all tables inside a single SQLite transaction.
+
+---
+
+## 6. Multi-Curriculum Tables (`migrations/0003_multi_curriculum.sql`)
+
+- **`programs`**: `id`, `preset_id`, `is_custom`, `name`, `json_definition`, `is_enabled`, `stage_id`, `created_at`, `updated_at`.
+- **`academic_years`**: `id`, `program_id`, `label`, `start_date`, `end_date`, `is_current`, timestamps.
+- **`terms`**: `id`, `academic_year_id`, `program_id`, `label`, `start_date`, `end_date`, `weight`, `sort_order`, timestamps.
+- **`targets`**: `id`, `subject_id` (unique FK), `scale_value`, `note`, timestamps.
+- **`program_tracker_items`**: `id`, `program_id`, `template_key`, `subject_id`, `title`, `target_date`, `status`, `notes`, `milestones_json`, `is_sample`, timestamps.
+- **Altered columns**: `subjects` adds `program_id`, `scale_override_id`, `credit_weight`; `grades` adds `category`, `term_id`, `credit_weight`. Existing v1/v2 installs are migrated automatically into `ib-dp`.

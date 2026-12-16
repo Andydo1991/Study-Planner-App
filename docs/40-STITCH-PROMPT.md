@@ -334,3 +334,14 @@ Hard rules:
 - Zero network calls or external fonts/CDNs. Preserve CSP (default-src 'self').
 - After applying, run: pnpm check:i18n && pnpm check:boundaries && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:offline.
 ```
+
+---
+
+## Multi-Curriculum Surfaces Added (`CR-002`)
+
+Include these additional surfaces in Stitch iterations using the same `DESIGN.md` v2 tokens and ruled-sheet cards:
+
+- **Program Picker (Wizard Step 1)**: Search bar, region filter pills (`All`, `VN`, `CN`, `Intl`, `UK`, `US`, `Custom`), 2-column selectable curriculum cards with region & verified badges, stage dropdown, and optional second-program dropdown.
+- **Settings -> Program & Grading**: Estimate disclaimer banner, primary program selector, active program cards with `verified` / `lastReviewed` metadata, term weights table, and **Custom Program Editor** modal (scale bounds, rounding, band table, assessment category weights, live preview badge).
+- **Multi-Program Grades View**: Stacked per-program summary cards (strictly separated; never mixed), adaptive score modal (scale-aware input + category + term), term average badges, target gap badge, and Vietnam 3-subject combination selector.
+- **Program Tracker**: Adapts sidebar label/icon to the primary curriculum (IB keeps IA/EE/TOK/CAS; Vietnam/UK/US/China display template milestone checklists).

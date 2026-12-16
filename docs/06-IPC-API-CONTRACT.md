@@ -139,3 +139,26 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
 | `event:openQuickAdd`  | `void`                                 | Global quick-add shortcut pressed.                                       |
 | `event:dataChanged`   | `{ scopes: string[] }`                 | Main process mutated data (e.g., "Mark Done" clicked on a notification). |
 | `event:localeChanged` | `{ locale: SupportedLocale }`          | Language changed via tray or settings.                                   |
+
+---
+
+## Multi-Curriculum IPC Channels (`CR-002`)
+
+| Channel | Payload | Returns |
+| :--- | :--- | :--- |
+| `programs:listPresets` | none | `ProgramPreset[]` |
+| `programs:listInstalled` | `{ enabledOnly?: boolean }` | `ProgramRecordDto[]` |
+| `programs:enable` | `{ presetOrProgramId, stageId?, makePrimary? }` | `ProgramRecordDto` |
+| `programs:disable` | `{ id }` | `void` (rejects primary program) |
+| `programs:setPrimary` | `{ id }` | `ProgramRecordDto` |
+| `programs:setStage` | `{ programId, stageId }` | `void` |
+| `programs:duplicateAsCustom` | `{ sourceId, customName }` | `ProgramRecordDto` |
+| `programs:saveCustom` | `{ programId, name, definition }` | `ProgramRecordDto` |
+| `programs:resetToPreset` | `{ id }` | `ProgramRecordDto` |
+| `programs:deleteCustom` | `{ id }` | `void` |
+| `programs:exportCustomJson` | `{ id }` | JSON string |
+| `programs:importCustomJson` | `{ jsonText }` | `ProgramRecordDto` |
+| `programs:listTerms` / `upsertTerm` / `deleteTerm` | Term DTO / ID | `TermDto[]` / `TermDto` / `void` |
+| `programs:listTargets` / `upsertTarget` / `deleteTarget` | Subject ID / Target input | `TargetDto[]` / `TargetDto` / `void` |
+| `programs:listTrackerItems` / `upsertTrackerItem` / `deleteTrackerItem` | Program ID / Item input | `ProgramTrackerItemDto[]` / item / `void` |
+| `grades:getMultiSummary` | none | `ProgramGradesSummaryDto[]` |

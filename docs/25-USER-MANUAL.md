@@ -82,3 +82,12 @@ When you open Study Planner for the first time (or click **Run Setup Wizard** in
   - macOS: `~/Library/Application Support/Study Planner/`
   - Linux: `~/.config/Study Planner/`
 - **Uninstalling**: Use your OS app uninstaller (`Add or Remove Programs`, move to Trash on Mac, or `sudo apt remove study-planner` on Linux). Your data folder is preserved unless you delete it manually.
+
+---
+
+## Multi-Curriculum Guide
+
+- **Choosing or Adding Programs**: During first-run setup (or anytime in **Settings -> Program & Grading**), pick your primary curriculum (e.g., Vietnam National THPT, China Gaozhong, IB DP, UK GCSE/A-Level, Cambridge IGCSE/IAL, Edexcel, US High School, or Custom). You can add a second program at any time and assign each subject to its curriculum in **Settings -> Subjects**.
+- **How Grades Are Calculated**: Study Planner stores your raw scores and computes averages, GPAs, point totals, and classification bands locally using the active scale of each subject's program. Two enabled programs are never mixed in averages or point totals. Switching primary programs never deletes or alters existing subjects or grades.
+- **Customizing Rules**: Click **Duplicate as Custom Program** on any preset in **Settings -> Program & Grading** to customize scale min/max, rounding, pass mark, grade bands, assessment coefficients, or term weights, or share definitions via JSON export/import.
+- **Estimate Disclaimer**: All calculations are *estimates for personal planning* — always check your school, province, or exam board for official rules.

@@ -158,3 +158,11 @@ Every requirement maps to specification docs, a milestone, tasks, and verificati
 | NFR-013 | 12-BUILD §7, 25-USER §2   | M7, M8    | T-M7-05, T-M8-01          | Unsigned install QA on Win/macOS        |
 | NFR-014 | 13-TEST §4                | M8        | T-M8-03                   | Startup & search timing benchmark       |
 | NFR-015 | 13-TEST §1-2              | M1..M8    | T-M1-08, T-M8-01          | Full Vitest suite in CI                 |
+| FR-050  | 41-PRESETS §1             | CR-002    | programPresets.test.ts    | Bundled JSON presets validated with Zod + `extends` resolution |
+| FR-051  | 07-FEATURES / 41-PRESETS  | CR-002    | programCalculators.test   | Pure scale engine & 5 calculators (weighted avg, GPA, ordinal/UCAS/IB, total estimator, target gap) |
+| FR-052  | 07-FEATURES               | CR-002    | backupRecovery.test.ts    | Multi-program support (primary + additional), strict per-program non-mixing |
+| FR-053  | 05-DATA-MODEL             | CR-002    | migrations.test.ts        | Migration `0003_multi_curriculum.sql` attaches legacy IB installs to `ib-dp` |
+| FR-054  | 10-SETTINGS               | CR-002    | programPresets.test.ts    | Custom program duplication, band/weight/rollup editing, JSON import/export |
+| FR-055  | 07-FEATURES               | CR-002    | check-i18n-parity.mjs     | Adaptive Program Tracker (`IB Tracker` preserved for IB; templates for VN/UK/CN/US) |
+| FR-056  | 05-DATA-MODEL             | CR-002    | backupRecovery.test.ts    | Export schema v3 round-trip + automatic v1/v2 IB legacy import |
+| FR-057  | 41-PRESETS §1             | CR-002    | App manual QA             | Visible estimate disclaimer + `verified` / `lastReviewed` metadata per preset |
