@@ -1,0 +1,76 @@
+appId: com.studyplanner.app
+productName: Study Planner
+copyright: Copyright © 2026 Study Planner Contributors
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.map'
+
+asar: true
+asarUnpack:
+  - '**/better-sqlite3/**'
+
+extraResources:
+  - from: migrations
+    to: migrations
+  - from: build/icons
+    to: icons
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+  icon: build/icons/icon.ico
+  signAndEditExecutable: false
+  artifactName: Study-Planner-${version}-win-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+mac:
+  category: public.app-category.education
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+        - universal
+  icon: build/icons/icon.png
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  entitlements: build/entitlements/entitlements.mac.plist
+  entitlementsInherit: build/entitlements/entitlements.mac.plist
+  artifactName: Study-Planner-${version}-mac-${arch}.${ext}
+
+linux:
+  target:
+    - target: deb
+      arch:
+        - x64
+  icon: build/icons
+  category: Education
+  artifactName: study-planner_${version}_amd64.${ext}
+  desktop:
+    entry:
+      Name: Study Planner
+      Comment: Offline IB Diploma personal study planner
+      Categories: Education;
+
+deb:
+  depends:
+    - libnotify4
+    - libayatana-appindicator3-1
+    - libxtst6
+    - libnss3
+    - libasound2

@@ -45,11 +45,11 @@
 | `T-M6-02` |    M6     | Implement versioned JSON export & zod-validated import                                | [x] Done | AI Agent | 2026-12-16 | ExportBundleSchema round-trip tested |
 | `T-M6-03` |    M6     | Implement automatic rolling `db.backup()` & manual restore                            | [x] Done | AI Agent | 2026-12-16 | Auto-backup + retention pruning tested |
 | `T-M6-04` |    M6     | Implement startup `quick_check`, quarantine, & Recovery screen                        | [x] Done | AI Agent | 2026-12-16 | Corrupt DB handle release & restore tested |
-| `T-M7-01` |    M7     | Configure `electron-builder.yml` for Win `x64`/`arm64` `.exe`                         | [ ] Pending |   —   |  —   |       |
-| `T-M7-02` |    M7     | Configure macOS `x64`/`arm64`/`universal` `.dmg`                                      | [ ] Pending |   —   |  —   |       |
-| `T-M7-03` |    M7     | Configure Linux `x64` `.deb` with `libnotify4` & tray deps                            | [ ] Pending |   —   |  —   |       |
-| `T-M7-04` |    M7     | Implement `verify-arch.mjs` and `check-offline.mjs`                                   | [ ] Pending |   —   |  —   |       |
-| `T-M7-05` |    M7     | Create GitHub Actions CI & release workflows                                          | [ ] Pending |   —   |  —   |       |
+| `T-M7-01` |    M7     | Configure `electron-builder.yml` for Win `x64`/`arm64` `.exe`                         | [x] Done | AI Agent | 2026-12-16 | win-x64 NSIS built & verified; win-arm64 NOT VERIFIED locally |
+| `T-M7-02` |    M7     | Configure macOS `x64`/`arm64`/`universal` `.dmg`                                      | [x] Done | AI Agent | 2026-12-16 | Configured + entitlements; NOT VERIFIED on Windows host |
+| `T-M7-03` |    M7     | Configure Linux `x64` `.deb` with `libnotify4` & tray deps                            | [x] Done | AI Agent | 2026-12-16 | Configured top-level deb.depends; NOT VERIFIED on Windows host |
+| `T-M7-04` |    M7     | Implement `verify-arch.mjs` and `check-offline.mjs`                                   | [x] Done | AI Agent | 2026-12-16 | Passed win-x64 PE arch check & offline bundle scan |
+| `T-M7-05` |    M7     | Create GitHub Actions CI & release workflows                                          | [x] Done | AI Agent | 2026-12-16 | ci-verify.yml & release-build.yml created; CI run NOT VERIFIED |
 | `T-M8-01` |    M8     | Execute `32-QA-CHECKLISTS.md` across all 6 targets                                    | [ ] Pending |   —   |  —   |       |
 | `T-M8-02` |    M8     | Run offline firewall, CSP, and IPC security audit                                     | [ ] Pending |   —   |  —   |       |
 | `T-M8-03` |    M8     | Verify performance, `vi`/`zh-CN` overflow, `CHANGELOG.md`, RC tag                     | [ ] Pending |   —   |  —   |       |

@@ -1,0 +1,110 @@
+name: Release Build
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm check:offline
+      - name: Package Windows x64 NSIS
+        # Signing placeholders (unsigned initially): CSC_LINK, CSC_KEY_PASSWORD
+        run: pnpm exec electron-builder --win nsis --x64 --publish never
+      - run: node scripts/verify-arch.mjs --target win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x64
+          path: dist/*.exe
+
+  build-windows-arm64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Rebuild better-sqlite3 for arm64
+        shell: pwsh
+        run: |
+          $env:npm_config_arch = "arm64"
+          $env:npm_config_target_arch = "arm64"
+          pnpm exec electron-rebuild -f -w better-sqlite3 --arch=arm64
+      - run: pnpm exec electron-builder --win nsis --arm64 --publish never
+      - run: node scripts/verify-arch.mjs --target win-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-arm64
+          path: dist/*.exe
+
+  build-macos:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            target: mac-x64
+          - arch: arm64
+            target: mac-arm64
+          - arch: universal
+            target: mac-universal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm check:offline
+      - name: Package macOS dmg
+        # Signing/notarization placeholders: CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+        run: pnpm exec electron-builder --mac dmg --${{ matrix.arch }} --publish never
+      - run: node scripts/verify-arch.mjs --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*.dmg
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm check:offline
+      - run: pnpm exec electron-builder --linux deb --x64 --publish never
+      - run: node scripts/verify-arch.mjs --target linux-deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-deb
+          path: dist/*.deb

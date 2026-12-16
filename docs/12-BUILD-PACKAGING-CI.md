@@ -47,7 +47,7 @@
 
 ## 3. Linux `.deb` Dependencies
 
-In `electron-builder.yml` under `linux.deb.depends`:
+In `electron-builder.yml` under top-level `deb.depends`:
 
 - `libnotify4` (native notifications)
 - `libayatana-appindicator3-1` (system tray / AppIndicator support where available)

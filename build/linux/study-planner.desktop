@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Study Planner
+Comment=Offline IB Diploma personal study planner
+Exec="/opt/Study Planner/study-planner" %U
+Icon=study-planner
+Terminal=false
+Categories=Education;
+StartupWMClass=Study Planner
