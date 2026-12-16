@@ -101,10 +101,11 @@ export function CalendarView(): JSX.Element {
   const [enabledRegions, setEnabledRegions] = useState<HolidayRegion[]>(loadSavedRegions);
 
   const load = useCallback(async () => {
-    const [taskRes, examRes, ibRes, subjRes] = await Promise.all([
+    const [taskRes, examRes, ibRes, progTrRes, subjRes] = await Promise.all([
       window.studyPlanner.tasks.list({ status: 'all' }),
       window.studyPlanner.exams.list({ includeCompleted: true }),
       window.studyPlanner.ib.listCoreItems(),
+      window.studyPlanner.programs.listTrackerItems(),
       window.studyPlanner.subjects.list({ includeArchived: true }),
     ]);
     const subjects: SubjectDto[] = subjRes.ok ? subjRes.data : [];
@@ -155,6 +156,37 @@ export function CalendarView(): JSX.Element {
             dateKey: p.dateKey,
             time: p.time,
             color: KIND_COLOR.milestone,
+            done: ms.isCompleted,
+            route: 'ib-tracker',
+          });
+        }
+      }
+    }
+    if (progTrRes.ok) {
+      for (const item of progTrRes.data) {
+        if (item.targetDate) {
+          const p = toLocalParts(item.targetDate);
+          out.push({
+            id: `prog-tr-${item.id}`,
+            kind: 'milestone',
+            title: item.title,
+            dateKey: p.dateKey,
+            time: p.time,
+            color: colorOf(item.subjectId, KIND_COLOR.milestone),
+            done: item.status === 'completed',
+            route: 'ib-tracker',
+          });
+        }
+        for (const ms of item.milestones) {
+          if (!ms.dueAt) continue;
+          const p = toLocalParts(ms.dueAt);
+          out.push({
+            id: `prog-ms-${ms.id}`,
+            kind: 'milestone',
+            title: `${item.title} · ${ms.title}`,
+            dateKey: p.dateKey,
+            time: p.time,
+            color: colorOf(item.subjectId, KIND_COLOR.milestone),
             done: ms.isCompleted,
             route: 'ib-tracker',
           });

@@ -53,8 +53,8 @@
     "types": {
       "tasks": "Aufgaben-Erinnerungen",
       "exams": "Prüfungs-Erinnerungen",
-      "classes": "Stunden-Erinnerungen (Woche A/B)",
-      "ibMilestones": "IB-Meilenstein-Erinnerungen",
+      "classes": "Stunden-Erinnerungen",
+      "ibMilestones": "Programm-Meilenstein-Erinnerungen",
       "dailySummary": "Tagesübersicht",
       "focusEnd": "Fokus-Timer-Ende"
     },

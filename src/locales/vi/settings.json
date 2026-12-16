@@ -53,8 +53,8 @@
     "types": {
       "tasks": "Nhắc hạn bài tập",
       "exams": "Nhắc lịch thi",
-      "classes": "Nhắc giờ học (Tuần A/B)",
-      "ibMilestones": "Nhắc mốc Cốt lõi IB",
+      "classes": "Nhắc giờ học",
+      "ibMilestones": "Nhắc mốc lộ trình học tập",
       "dailySummary": "Tóm tắt hằng ngày",
       "focusEnd": "Kết thúc phiên tập trung"
     },

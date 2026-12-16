@@ -42,7 +42,7 @@ function parseIntList(raw: string): number[] {
 }
 
 export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element {
-  const { t } = useTranslation(['settings', 'common']);
+  const { t } = useTranslation(['settings', 'common', 'modules']);
   const motionLevel = useMotion();
   const [startupAnim, setStartupAnim] = useState<boolean>(() => getStartupAnimationEnabled());
   const g = settings.general;
@@ -146,7 +146,12 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
               .filter((s) => s === 'today' || enabledModules.includes(s))
               .map((s) => ({
                 value: s,
-                label: t(`common:nav.${s === 'ib-tracker' ? 'ibTracker' : s}`),
+                label:
+                  s === 'ib-tracker'
+                    ? settings.profile.primaryProgramId === 'ib-dp'
+                      ? t('common:nav.ibTracker')
+                      : t('modules:programs.trackerTitles.programTracker')
+                    : t(`common:nav.${s}`),
               }))}
           />
         </div>

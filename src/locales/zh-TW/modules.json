@@ -55,7 +55,7 @@
     "noTasksDue": "今天沒有到期的作業。",
     "noOverdue": "沒有逾期作業。",
     "noUpcomingExams": "暫無近期考試。",
-    "noMilestones": "暫無近期 IB 里程碑。",
+    "noMilestones": "尚無近期重要節點。",
     "greetingMorning": "早安。",
     "greetingAfternoon": "午安。",
     "greetingEvening": "晚安。",
@@ -154,7 +154,7 @@
     "empty": "尚未安排任何考試。"
   },
   "grades": {
-    "title": "成績與 IB 預估總分",
+    "title": "成績統計",
     "predictedTotal": "預估總分：{{score}}/45",
     "subjectPoints": "科目總分：{{points}}（已登錄 {{count}} 科）",
     "coreBonus": "EE / TOK 加分：+{{bonus}}",
@@ -234,7 +234,7 @@
   },
   "search": {
     "title": "快速搜尋",
-    "placeholder": "搜尋作業、考試、科目或 IB 項目...",
+    "placeholder": "搜尋作業、考試、科目或進度節點...",
     "noResults": "找不到相符結果。",
     "hint": "按 Enter 跳轉，按 Esc 關閉。"
   },
@@ -273,7 +273,7 @@
     "ibGroupNone": "無",
     "ibGroupOther": "其他",
     "ibGroupBadge": "第 {{group}} 組",
-    "countsTowardTotal": "計入文憑總分（如 IB 滿分 45）",
+    "countsTowardTotal": "計入課程體系總分",
     "countedLabel": "計入總分",
     "teacher": "任課教師（選填）",
     "room": "預設教室（選填）",
@@ -285,7 +285,7 @@
     "linkedSummary": "{{tasks}} 項作業 · {{exams}} 場考試 · {{classes}} 堂課程",
     "deleteConfirmTitle": "永久刪除科目？",
     "deleteConfirmBody": "刪除「{{name}}」後無法復原。以下關聯紀錄將受影響：",
-    "deleteCountsLine": "將刪除 {{tasks}} 項作業、{{exams}} 場考試、{{grades}} 筆成績、{{classes}} 堂課程、{{ibItems}} 項 IB 紀錄；{{sessions}} 筆專注紀錄將解除關聯。",
+    "deleteCountsLine": "將刪除 {{tasks}} 項作業、{{exams}} 場考試、{{grades}} 筆成績、{{classes}} 堂課程、{{ibItems}} 項進度追蹤紀錄；{{sessions}} 筆專注紀錄將解除關聯。",
     "deleteArchiveHint": "提示：若只想隱藏此科目並保留歷史紀錄，建議選擇「封存」。",
     "deletePermanentConfirm": "永久刪除"
   },

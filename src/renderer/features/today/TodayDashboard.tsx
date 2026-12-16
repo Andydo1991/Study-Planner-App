@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatRelativeDaysLocal } from '../../../shared/i18n/formatters';
 import type { SupportedLocale, TodayDashboardDto } from '../../../shared/types/dto';
+import type { ProgramTrackerItemDto } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
 import {
   Badge,
@@ -34,17 +35,50 @@ export function TodayDashboard(): JSX.Element {
   const setQuickAddOpen = useAppStore((s) => s.setQuickAddOpen);
 
   const [data, setData] = useState<TodayDashboardDto | null>(null);
+  const [programMilestones, setProgramMilestones] = useState<
+    Array<{ id: string; badge: string; title: string; date: string | null }>
+  >([]);
   const [hasSubjects, setHasSubjects] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!bootstrap) return;
-    const [res, subjRes] = await Promise.all([
+    const primaryProgId = settings?.profile.primaryProgramId ?? 'ib-dp';
+    const [res, subjRes, trRes] = await Promise.all([
       window.studyPlanner.today.getDashboard({ dateIso: bootstrap.todayIso }),
       window.studyPlanner.subjects.list({ includeArchived: false }),
+      primaryProgId !== 'ib-dp'
+        ? window.studyPlanner.programs.listTrackerItems({ programId: primaryProgId })
+        : Promise.resolve({ ok: true as const, data: [] as ProgramTrackerItemDto[] }),
     ]);
     if (subjRes.ok) {
       setHasSubjects(subjRes.data.length > 0);
+    }
+    if (trRes.ok) {
+      const nextMs: Array<{ id: string; badge: string; title: string; date: string | null }> = [];
+      for (const item of trRes.data) {
+        if (item.status === 'completed') continue;
+        const openSteps = item.milestones.filter((m) => !m.isCompleted);
+        if (openSteps.length > 0) {
+          for (const step of openSteps) {
+            nextMs.push({
+              id: `${item.id}-${step.id}`,
+              badge: item.title,
+              title: step.title,
+              date: step.dueAt?.slice(0, 10) ?? item.targetDate?.slice(0, 10) ?? null,
+            });
+          }
+        } else {
+          nextMs.push({
+            id: item.id,
+            badge: t('modules:programs.milestonesLabel'),
+            title: item.title,
+            date: item.targetDate?.slice(0, 10) ?? null,
+          });
+        }
+      }
+      nextMs.sort((a, b) => (a.date ?? '9999-99-99').localeCompare(b.date ?? '9999-99-99'));
+      setProgramMilestones(nextMs.slice(0, 5));
     }
     if (res.ok) {
       setData(res.data);
@@ -52,7 +86,7 @@ export function TodayDashboard(): JSX.Element {
     } else {
       setError(res.error.messageKey);
     }
-  }, [bootstrap]);
+  }, [bootstrap, settings?.profile.primaryProgramId, t]);
 
   useEffect(() => {
     void load();
@@ -349,21 +383,33 @@ export function TodayDashboard(): JSX.Element {
             </Button>
           }
         >
-          {data.nearestMilestones.length === 0 ? (
-            <EmptyState icon="ib-tracker" title={t('modules:today.noMilestones')} />
-          ) : (
-            <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
-              {data.nearestMilestones.map(({ item, milestone }) => (
-                <div key={milestone.id} className="sp-list-item">
-                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
-                    <Badge tone="accent">{item.category}</Badge>
-                    <strong>{milestone.title}</strong>
-                  </span>
-                  <span className="sp-caption num">{milestone.dueAt?.slice(0, 10) ?? '—'}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          {(() => {
+            const rows =
+              primaryProgramId === 'ib-dp'
+                ? data.nearestMilestones.map(({ item, milestone }) => ({
+                    id: milestone.id,
+                    badge: item.category,
+                    title: milestone.title,
+                    date: milestone.dueAt?.slice(0, 10) ?? null,
+                  }))
+                : programMilestones;
+            if (rows.length === 0) {
+              return <EmptyState icon="ib-tracker" title={t('modules:today.noMilestones')} />;
+            }
+            return (
+              <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+                {rows.map((row) => (
+                  <div key={row.id} className="sp-list-item">
+                    <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                      <Badge tone="accent">{row.badge}</Badge>
+                      <strong>{row.title}</strong>
+                    </span>
+                    <span className="sp-caption num">{row.date ?? '—'}</span>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </Card>
       ) : null}
     </div>

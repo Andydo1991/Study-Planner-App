@@ -53,8 +53,8 @@
     "types": {
       "tasks": "Rappels d'échéance de devoirs",
       "exams": "Rappels d'examens",
-      "classes": "Rappels de cours (Semaine A/B)",
-      "ibMilestones": "Rappels d'étapes IB",
+      "classes": "Rappels de cours",
+      "ibMilestones": "Rappels de jalons du programme",
       "dailySummary": "Résumé quotidien",
       "focusEnd": "Fin du minuteur de concentration"
     },

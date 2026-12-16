@@ -17,7 +17,7 @@
     "invalidTimeRange": "La hora de fin debe ser posterior a la hora de inicio."
   },
   "grades": {
-    "scoreOrIbRequired": "Introduce una nota IB (1–7) o una puntuación numérica.",
+    "scoreOrIbRequired": "Introduce una calificación o una puntuación numérica.",
     "maxScoreRequired": "La puntuación máxima debe ser mayor que 0."
   },
   "data": {

@@ -17,7 +17,7 @@
     "invalidTimeRange": "结束时间必须晚于开始时间。"
   },
   "grades": {
-    "scoreOrIbRequired": "请输入 IB 1–7 等级或具体分数。",
+    "scoreOrIbRequired": "请输入等级或具体分数。",
     "maxScoreRequired": "输入得分时，满分必须大于 0。"
   },
   "data": {

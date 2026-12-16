@@ -17,7 +17,7 @@
     "invalidTimeRange": "Die Endzeit muss nach der Startzeit liegen."
   },
   "grades": {
-    "scoreOrIbRequired": "Geben Sie eine IB-Note (1–7) oder eine Punktzahl ein.",
+    "scoreOrIbRequired": "Geben Sie eine Note oder eine Punktzahl ein.",
     "maxScoreRequired": "Die Maximalpunktzahl muss größer als 0 sein."
   },
   "data": {

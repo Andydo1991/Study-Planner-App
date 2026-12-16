@@ -55,7 +55,7 @@
     "noTasksDue": "No tasks due today.",
     "noOverdue": "No overdue tasks.",
     "noUpcomingExams": "No upcoming exams.",
-    "noMilestones": "No upcoming IB milestones.",
+    "noMilestones": "No upcoming milestones.",
     "greetingMorning": "Good morning.",
     "greetingAfternoon": "Good afternoon.",
     "greetingEvening": "Good evening.",
@@ -154,7 +154,7 @@
     "empty": "No exams scheduled yet."
   },
   "grades": {
-    "title": "Grades & IB Predicted Score",
+    "title": "Grades",
     "predictedTotal": "Predicted Total: {{score}}/45",
     "subjectPoints": "Subject Points: {{points}} ({{count}} subjects entered)",
     "coreBonus": "EE / TOK Bonus: +{{bonus}}",
@@ -234,7 +234,7 @@
   },
   "search": {
     "title": "Quick Search",
-    "placeholder": "Search tasks, exams, subjects, or IB items...",
+    "placeholder": "Search tasks, exams, subjects, or milestones...",
     "noResults": "No matching items found.",
     "hint": "Press Enter to jump, Esc to close."
   },
@@ -273,7 +273,7 @@
     "ibGroupNone": "None",
     "ibGroupOther": "Other",
     "ibGroupBadge": "Group {{group}}",
-    "countsTowardTotal": "Counts toward IB Diploma total (out of 45)",
+    "countsTowardTotal": "Counts toward program total",
     "countedLabel": "Counted in total",
     "teacher": "Teacher (optional)",
     "room": "Default Room (optional)",
@@ -285,7 +285,7 @@
     "linkedSummary": "{{tasks}} tasks · {{exams}} exams · {{classes}} classes",
     "deleteConfirmTitle": "Delete Subject Permanently?",
     "deleteConfirmBody": "Deleting \"{{name}}\" cannot be undone. These linked records exist:",
-    "deleteCountsLine": "{{tasks}} tasks, {{exams}} exams, {{grades}} grades, {{classes}} classes, {{ibItems}} IB items will be deleted; {{sessions}} focus sessions will be unlinked.",
+    "deleteCountsLine": "{{tasks}} tasks, {{exams}} exams, {{grades}} grades, {{classes}} classes, {{ibItems}} tracker items will be deleted; {{sessions}} focus sessions will be unlinked.",
     "deleteArchiveHint": "Tip: Archive instead if you want to hide this subject from pickers while keeping your history.",
     "deletePermanentConfirm": "Delete Permanently"
   },

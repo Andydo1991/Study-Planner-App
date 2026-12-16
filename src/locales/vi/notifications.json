@@ -20,7 +20,7 @@
     "upcomingTitleBody": "{{subject}} bắt đầu lúc {{time}} ({{room}})."
   },
   "ibMilestone": {
-    "upcomingTitle": "Nhắc mốc IB",
+    "upcomingTitle": "Nhắc mốc quan trọng",
     "upcomingTitleBody": "{{title}} đến hạn sau {{minutes}} phút."
   },
   "dailySummary": {

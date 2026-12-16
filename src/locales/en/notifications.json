@@ -20,7 +20,7 @@
     "upcomingTitleBody": "{{subject}} starts at {{time}} ({{room}})."
   },
   "ibMilestone": {
-    "upcomingTitle": "IB Milestone Reminder",
+    "upcomingTitle": "Milestone Reminder",
     "upcomingTitleBody": "{{title}} is due in {{minutes}} minutes."
   },
   "dailySummary": {

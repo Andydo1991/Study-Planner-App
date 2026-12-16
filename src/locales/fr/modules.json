@@ -55,7 +55,7 @@
     "noTasksDue": "Aucun devoir dû aujourd'hui.",
     "noOverdue": "Aucun devoir en retard.",
     "noUpcomingExams": "Aucun examen à venir.",
-    "noMilestones": "Aucune étape IB proche.",
+    "noMilestones": "Aucun jalon à venir.",
     "greetingMorning": "Bonjour.",
     "greetingAfternoon": "Bon après-midi.",
     "greetingEvening": "Bonsoir.",
@@ -154,7 +154,7 @@
     "empty": "Aucun examen prévu."
   },
   "grades": {
-    "title": "Notes & Score IB prédit",
+    "title": "Notes",
     "predictedTotal": "Total prédit : {{score}}/45",
     "subjectPoints": "Points matières : {{points}} ({{count}} saisies)",
     "coreBonus": "Bonus EE / TOK : +{{bonus}}",
@@ -234,7 +234,7 @@
   },
   "search": {
     "title": "Recherche rapide",
-    "placeholder": "Rechercher devoirs, examens, matières...",
+    "placeholder": "Rechercher devoirs, examens, matières ou jalons...",
     "noResults": "Aucun résultat.",
     "hint": "Entrée pour ouvrir, Échap pour fermer."
   },
@@ -285,7 +285,7 @@
     "linkedSummary": "{{tasks}} devoirs · {{exams}} examens · {{classes}} cours",
     "deleteConfirmTitle": "Supprimer définitivement la matière ?",
     "deleteConfirmBody": "La suppression de « {{name}} » est irréversible. Éléments liés :",
-    "deleteCountsLine": "{{tasks}} devoirs, {{exams}} examens, {{grades}} notes, {{classes}} cours, {{ibItems}} éléments IB seront supprimés ; {{sessions}} sessions focus dissociées.",
+    "deleteCountsLine": "{{tasks}} devoirs, {{exams}} examens, {{grades}} notes, {{classes}} cours, {{ibItems}} éléments de suivi seront supprimés ; {{sessions}} sessions focus dissociées.",
     "deleteArchiveHint": "Astuce : archivez plutôt pour masquer la matière sans perdre l'historique.",
     "deletePermanentConfirm": "Supprimer définitivement"
   },

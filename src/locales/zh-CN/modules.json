@@ -55,7 +55,7 @@
     "noTasksDue": "今天没有到期的作业。",
     "noOverdue": "没有逾期作业。",
     "noUpcomingExams": "暂无近期考试。",
-    "noMilestones": "暂无近期 IB 里程碑。",
+    "noMilestones": "暂无近期重要节点。",
     "greetingMorning": "早上好。",
     "greetingAfternoon": "下午好。",
     "greetingEvening": "晚上好。",
@@ -154,7 +154,7 @@
     "empty": "暂未安排任何考试。"
   },
   "grades": {
-    "title": "成绩与 IB 预估总分",
+    "title": "成绩统计",
     "predictedTotal": "预估总分：{{score}}/45",
     "subjectPoints": "科目总分：{{points}}（已录入 {{count}} 门）",
     "coreBonus": "EE / TOK 奖励分：+{{bonus}}",
@@ -234,7 +234,7 @@
   },
   "search": {
     "title": "快速搜索",
-    "placeholder": "搜索作业、考试、科目或 IB 项目...",
+    "placeholder": "搜索作业、考试、科目或进度节点...",
     "noResults": "未找到匹配结果。",
     "hint": "按 Enter 跳转，按 Esc 关闭。"
   },
@@ -273,7 +273,7 @@
     "ibGroupNone": "无",
     "ibGroupOther": "其他",
     "ibGroupBadge": "第 {{group}} 组",
-    "countsTowardTotal": "计入 IB 文凭总分（满分 45）",
+    "countsTowardTotal": "计入课程体系总分",
     "countedLabel": "计入总分",
     "teacher": "任课教师（可选）",
     "room": "默认教室（可选）",
@@ -285,7 +285,7 @@
     "linkedSummary": "{{tasks}} 项作业 · {{exams}} 场考试 · {{classes}} 节课程",
     "deleteConfirmTitle": "永久删除科目？",
     "deleteConfirmBody": "删除“{{name}}”后无法撤销。以下关联记录将受影响：",
-    "deleteCountsLine": "将删除 {{tasks}} 项作业、{{exams}} 场考试、{{grades}} 条成绩、{{classes}} 节课程、{{ibItems}} 项 IB 记录；{{sessions}} 条专注记录将解除关联。",
+    "deleteCountsLine": "将删除 {{tasks}} 项作业、{{exams}} 场考试、{{grades}} 条成绩、{{classes}} 节课程、{{ibItems}} 项进度追踪记录；{{sessions}} 条专注记录将解除关联。",
     "deleteArchiveHint": "提示：如果您只想隐藏此科目并保留历史记录，建议选择“归档”。",
     "deletePermanentConfirm": "永久删除"
   },

@@ -20,7 +20,7 @@
     "upcomingTitleBody": "{{subject}} 将于 {{time}} 开始（{{room}}）。"
   },
   "ibMilestone": {
-    "upcomingTitle": "IB 里程碑提醒",
+    "upcomingTitle": "重要节点提醒",
     "upcomingTitleBody": "{{title}} 将在 {{minutes}} 分钟后到期。"
   },
   "dailySummary": {

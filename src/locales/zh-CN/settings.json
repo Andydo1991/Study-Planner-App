@@ -53,8 +53,8 @@
     "types": {
       "tasks": "作业截止提醒",
       "exams": "考试提醒",
-      "classes": "上课提醒（A/B 周）",
-      "ibMilestones": "IB 核心里程碑提醒",
+      "classes": "上课提醒",
+      "ibMilestones": "课程进度节点提醒",
       "dailySummary": "每日摘要",
       "focusEnd": "专注计时结束提醒"
     },

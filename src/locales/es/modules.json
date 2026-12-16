@@ -55,7 +55,7 @@
     "noTasksDue": "No hay tareas para hoy.",
     "noOverdue": "No hay tareas atrasadas.",
     "noUpcomingExams": "No hay exámenes próximos.",
-    "noMilestones": "No hay hitos IB próximos.",
+    "noMilestones": "No hay hitos próximos.",
     "greetingMorning": "Buenos días.",
     "greetingAfternoon": "Buenas tardes.",
     "greetingEvening": "Buenas noches.",
@@ -154,7 +154,7 @@
     "empty": "No hay exámenes programados."
   },
   "grades": {
-    "title": "Notas y Puntuación IB prevista",
+    "title": "Notas",
     "predictedTotal": "Total previsto: {{score}}/45",
     "subjectPoints": "Puntos asignaturas: {{points}} ({{count}} introducidas)",
     "coreBonus": "Puntos extra EE / TOK: +{{bonus}}",
@@ -234,7 +234,7 @@
   },
   "search": {
     "title": "Búsqueda rápida",
-    "placeholder": "Buscar tareas, exámenes, asignaturas...",
+    "placeholder": "Buscar tareas, exámenes, asignaturas o hitos...",
     "noResults": "No hay coincidencias.",
     "hint": "Pulsa Intro para abrir, Esc para cerrar."
   },
@@ -285,7 +285,7 @@
     "linkedSummary": "{{tasks}} tareas · {{exams}} exámenes · {{classes}} clases",
     "deleteConfirmTitle": "¿Eliminar asignatura permanentemente?",
     "deleteConfirmBody": "Eliminar \"{{name}}\" no se puede deshacer. Elementos vinculados:",
-    "deleteCountsLine": "Se eliminarán {{tasks}} tareas, {{exams}} exámenes, {{grades}} notas, {{classes}} clases y {{ibItems}} elementos IB; {{sessions}} sesiones Focus se desvincularán.",
+    "deleteCountsLine": "Se eliminarán {{tasks}} tareas, {{exams}} exámenes, {{grades}} notas, {{classes}} clases y {{ibItems}} elementos de seguimiento; {{sessions}} sesiones Focus se desvincularán.",
     "deleteArchiveHint": "Consejo: archívala para ocultarla de los selectores conservando el historial.",
     "deletePermanentConfirm": "Eliminar definitivamente"
   },

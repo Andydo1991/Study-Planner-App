@@ -53,8 +53,8 @@
     "types": {
       "tasks": "Recordatorios de tareas",
       "exams": "Recordatorios de exámenes",
-      "classes": "Recordatorios de clase (Semana A/B)",
-      "ibMilestones": "Recordatorios de hitos IB",
+      "classes": "Recordatorios de clase",
+      "ibMilestones": "Recordatorios de hitos del programa",
       "dailySummary": "Resumen diario",
       "focusEnd": "Fin del temporizador Focus"
     },

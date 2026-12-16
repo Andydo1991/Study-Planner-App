@@ -55,7 +55,7 @@
     "noTasksDue": "Không có bài tập đến hạn hôm nay.",
     "noOverdue": "Không có bài tập quá hạn.",
     "noUpcomingExams": "Chưa có kỳ thi sắp tới.",
-    "noMilestones": "Chưa có mốc IB sắp tới.",
+    "noMilestones": "Chưa có mốc quan trọng nào sắp tới.",
     "greetingMorning": "Chào buổi sáng.",
     "greetingAfternoon": "Chào buổi chiều.",
     "greetingEvening": "Chào buổi tối.",
@@ -154,7 +154,7 @@
     "empty": "Chưa có kỳ thi nào được lên lịch."
   },
   "grades": {
-    "title": "Điểm số & Điểm dự kiến IB",
+    "title": "Điểm số",
     "predictedTotal": "Tổng điểm dự kiến: {{score}}/45",
     "subjectPoints": "Điểm môn học: {{points}} ({{count}} môn đã nhập)",
     "coreBonus": "Điểm cộng EE / TOK: +{{bonus}}",
@@ -234,7 +234,7 @@
   },
   "search": {
     "title": "Tìm kiếm nhanh",
-    "placeholder": "Tìm bài tập, kỳ thi, môn học hoặc mục IB...",
+    "placeholder": "Tìm bài tập, kỳ thi, môn học hoặc mốc lộ trình...",
     "noResults": "Không tìm thấy kết quả phù hợp.",
     "hint": "Nhấn Enter để mở, Esc để đóng."
   },
@@ -273,7 +273,7 @@
     "ibGroupNone": "Không có",
     "ibGroupOther": "Khác",
     "ibGroupBadge": "Nhóm {{group}}",
-    "countsTowardTotal": "Tính vào tổng điểm IB Diploma (thang 45)",
+    "countsTowardTotal": "Tính vào tổng điểm chương trình",
     "countedLabel": "Tính vào tổng IB",
     "teacher": "Giáo viên (tùy chọn)",
     "room": "Phòng học mặc định (tùy chọn)",
@@ -285,7 +285,7 @@
     "linkedSummary": "{{tasks}} bài tập · {{exams}} kỳ thi · {{classes}} tiết học",
     "deleteConfirmTitle": "Xóa vĩnh viễn môn học?",
     "deleteConfirmBody": "Không thể hoàn tác khi xóa \"{{name}}\". Các dữ liệu liên kết hiện có:",
-    "deleteCountsLine": "{{tasks}} bài tập, {{exams}} kỳ thi, {{grades}} điểm, {{classes}} tiết học, {{ibItems}} mục IB sẽ bị xóa; {{sessions}} phiên tập trung sẽ được bỏ liên kết.",
+    "deleteCountsLine": "{{tasks}} bài tập, {{exams}} kỳ thi, {{grades}} điểm, {{classes}} tiết học, {{ibItems}} mục lộ trình sẽ bị xóa; {{sessions}} phiên tập trung sẽ được bỏ liên kết.",
     "deleteArchiveHint": "Gợi ý: Hãy chọn Lưu trữ nếu bạn chỉ muốn ẩn môn này khỏi danh sách chọn mà vẫn giữ lịch sử.",
     "deletePermanentConfirm": "Xóa vĩnh viễn"
   },

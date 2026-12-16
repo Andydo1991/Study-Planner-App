@@ -17,7 +17,7 @@
     "invalidTimeRange": "End time must be later than start time."
   },
   "grades": {
-    "scoreOrIbRequired": "Enter either an IB 1–7 grade or a numerical score.",
+    "scoreOrIbRequired": "Enter a grade or a numerical score.",
     "maxScoreRequired": "Max score must be greater than 0 when entering a score."
   },
   "data": {

@@ -53,8 +53,8 @@
     "types": {
       "tasks": "Task deadline reminders",
       "exams": "Exam reminders",
-      "classes": "Class reminders (Week A/B)",
-      "ibMilestones": "IB Core milestone reminders",
+      "classes": "Class reminders",
+      "ibMilestones": "Program milestone reminders",
       "dailySummary": "Daily summary",
       "focusEnd": "Focus timer completion"
     },

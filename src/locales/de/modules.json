@@ -154,7 +154,7 @@
     "empty": "Noch keine Prüfungen eingetragen."
   },
   "grades": {
-    "title": "Noten & IB-Prognose",
+    "title": "Noten",
     "predictedTotal": "Prognose gesamt: {{score}}/45",
     "subjectPoints": "Fachpunkte: {{points}} ({{count}} Fächer)",
     "coreBonus": "EE / TOK Bonus: +{{bonus}}",
@@ -234,7 +234,7 @@
   },
   "search": {
     "title": "Schnellsuche",
-    "placeholder": "Aufgaben, Prüfungen, Fächer durchsuchen...",
+    "placeholder": "Aufgaben, Prüfungen, Fächer oder Meilensteine durchsuchen...",
     "noResults": "Keine Treffer.",
     "hint": "Enter zum Öffnen, Esc zum Schließen."
   },
@@ -285,7 +285,7 @@
     "linkedSummary": "{{tasks}} Aufgaben · {{exams}} Prüfungen · {{classes}} Stunden",
     "deleteConfirmTitle": "Fach dauerhaft löschen?",
     "deleteConfirmBody": "Das Löschen von „{{name}}“ kann nicht rückgängig gemacht werden. Verknüpfte Daten:",
-    "deleteCountsLine": "{{tasks}} Aufgaben, {{exams}} Prüfungen, {{grades}} Noten, {{classes}} Stunden, {{ibItems}} IB-Einträge werden gelöscht; {{sessions}} Fokus-Sitzungen entknüpft.",
+    "deleteCountsLine": "{{tasks}} Aufgaben, {{exams}} Prüfungen, {{grades}} Noten, {{classes}} Stunden, {{ibItems}} Tracker-Einträge werden gelöscht; {{sessions}} Fokus-Sitzungen entknüpft.",
     "deleteArchiveHint": "Tipp: Archivieren Sie stattdessen, um den Verlauf zu behalten.",
     "deletePermanentConfirm": "Endgültig löschen"
   },
