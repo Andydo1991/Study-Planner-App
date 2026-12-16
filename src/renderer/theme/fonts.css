@@ -1,6 +1,11 @@
 :root {
+  --font-display:
+    'Iowan Old Style', Georgia, 'Palatino Linotype', 'Book Antiqua', Cambria,
+    'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', 'Segoe UI Variable', Roboto, 'Helvetica Neue',
+    'Inter', system-ui, -apple-system, 'Segoe UI', 'Segoe UI Variable', Roboto, 'Helvetica Neue',
     'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans', Arial, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  --font-mono:
+    'JetBrains Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Consolas, 'Liberation Mono',
+    monospace;
 }

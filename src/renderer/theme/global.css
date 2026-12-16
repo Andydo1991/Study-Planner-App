@@ -35,12 +35,21 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 .sp-brand-row {
   display: flex; align-items: center; justify-content: space-between;
-  gap: var(--space-2); margin-bottom: var(--space-3); padding: 0 var(--space-1); min-height: 36px;
+  gap: var(--space-2); margin-bottom: var(--space-2); padding: 0 var(--space-1); min-height: 36px;
 }
 .sp-brand {
   display: flex; align-items: center; gap: var(--space-2);
-  font-size: var(--text-lg); font-weight: 600; color: var(--text); min-width: 0;
+  font-family: var(--font-display); font-size: 19px; font-weight: 400; letter-spacing: -0.015em;
+  color: var(--text); min-width: 0;
 }
+.sp-brand-bar {
+  display: flex; height: 3px; width: 76px; border-radius: var(--radius-pill);
+  overflow: hidden; margin: 0 var(--space-1) var(--space-3);
+}
+.sp-brand-bar > span { flex: 1; }
+.sp-brand-bar > span:nth-child(1) { background: var(--primary); }
+.sp-brand-bar > span:nth-child(2) { background: var(--orchid); }
+.sp-brand-bar > span:nth-child(3) { background: var(--spark); }
 .sp-nav-btn {
   display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0;
   min-height: 36px; padding: 6px var(--space-3);
@@ -71,11 +80,23 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   min-height: 64px; padding: var(--space-3) var(--space-6);
   background: var(--surface); border-bottom: 1px solid var(--border);
 }
-.sp-page-title { margin: 0; font-size: var(--text-2xl); font-weight: 600; line-height: 1.25; }
+.sp-page-title {
+  margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 400;
+  line-height: 1.2; letter-spacing: -0.02em;
+}
+.sp-display {
+  margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 400;
+  line-height: 1.2; letter-spacing: -0.02em;
+}
+.sp-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sp-eyebrow-spark { color: var(--spark); }
 .sp-search-trigger {
   display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2);
   width: 240px; height: 36px; padding: 0 var(--space-3);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  border: 1px solid var(--border); border-radius: var(--radius-pill);
   background: var(--surface-2); color: var(--text-muted); cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
@@ -89,6 +110,47 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: var(--space-5); box-shadow: var(--shadow-sm); min-width: 0;
 }
+.sp-card-focus {
+  background: var(--hero-focus-bg); border-color: var(--hero-focus-border); color: var(--hero-focus-text);
+}
+.sp-card-focus .sp-eyebrow { color: var(--hero-focus-muted); }
+.sp-card-focus .sp-muted,
+.sp-card-focus .sp-caption { color: var(--hero-focus-muted); }
+.sp-card-focus .sp-label { color: var(--hero-focus-text); }
+.sp-card-focus .sp-segmented { background: rgba(255, 255, 255, 0.08); }
+.sp-card-focus .sp-seg-btn { color: var(--hero-focus-muted); }
+.sp-card-focus .sp-seg-btn.is-active {
+  background: rgba(255, 255, 255, 0.16); color: var(--hero-focus-text); box-shadow: none;
+}
+.sp-card-focus .sp-select {
+  background: rgba(18, 16, 21, 0.45); border-color: rgba(255, 255, 255, 0.16); color: var(--hero-focus-text);
+}
+.sp-card-focus .sp-btn:not(.sp-btn-primary):not(.sp-btn-ghost) {
+  background: rgba(255, 255, 255, 0.14); color: var(--hero-focus-text);
+}
+.sp-card-focus .sp-btn:not(.sp-btn-primary):not(.sp-btn-ghost):hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+}
+.sp-card-focus .sp-btn-ghost { color: var(--hero-focus-muted); }
+.sp-card-focus .sp-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12); color: var(--hero-focus-text);
+}
+.sp-card-focus circle:first-of-type { stroke: rgba(255, 255, 255, 0.16) !important; }
+.sp-card-exam { background: var(--surface-exam); border-color: var(--surface-exam-border); }
+.sp-card-review { background: var(--surface-review); border-color: var(--surface-review-border); }
+.sp-divider-list { display: flex; flex-direction: column; }
+.sp-divider-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: 44px; padding: var(--space-2) 2px; border-bottom: 1px solid var(--border);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.sp-divider-row:last-child { border-bottom: none; }
+.sp-divider-row:hover { background: var(--surface-hover); border-radius: var(--radius-sm); }
+.sp-multi-bar {
+  display: flex; width: 100%; height: 6px; border-radius: var(--radius-pill);
+  overflow: hidden; background: var(--surface-2); gap: 2px;
+}
+.sp-multi-bar > span { height: 100%; border-radius: var(--radius-pill); transition: width var(--dur-base) var(--ease); }
 .sp-card-header {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3);
@@ -104,9 +166,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 /* Buttons */
 .sp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-width: 0; min-height: 36px; padding: 6px var(--space-3);
-  border-radius: var(--radius-md); border: 1px solid var(--border-strong);
-  background: var(--surface); color: var(--text); cursor: pointer;
+  min-width: 0; min-height: 36px; padding: 6px var(--space-4);
+  border-radius: var(--radius-pill); border: 1px solid transparent;
+  background: var(--surface-2); color: var(--text); cursor: pointer;
   font-size: var(--text-base); font-weight: 600; white-space: normal; text-align: center;
   transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
@@ -118,9 +180,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 .sp-btn-danger-outline { background: var(--surface); border-color: var(--border-strong); color: var(--danger); }
 .sp-btn-ghost { border-color: transparent; background: transparent; color: var(--text-muted); font-weight: 500; }
 .sp-btn-ghost:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
-.sp-btn-sm { min-height: 30px; padding: 4px var(--space-2); font-size: var(--text-sm); }
+.sp-btn-sm { min-height: 30px; padding: 4px var(--space-3); font-size: var(--text-sm); }
 .sp-btn-lg { min-height: 44px; padding: var(--space-2) var(--space-6); font-size: 15px; }
-.sp-btn-icon { width: 32px; height: 32px; min-height: 32px; padding: 0; }
+.sp-btn-icon { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: var(--radius-md); }
 
 /* Inputs */
 .sp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -147,9 +209,9 @@ input[type='checkbox'] {
   background: var(--surface-2); color: var(--text-muted); white-space: nowrap;
 }
 .sp-badge-accent { background: var(--primary-tint); color: var(--primary-text); }
-.sp-badge-success { background: var(--success-tint); color: var(--success); }
-.sp-badge-warning { background: var(--warning-tint); color: var(--warning); }
-.sp-badge-danger { background: var(--danger-tint); color: var(--danger); }
+.sp-badge-success { background: var(--success-tint); color: var(--success-text, var(--success)); }
+.sp-badge-warning { background: var(--spark-tint, var(--warning-tint)); color: var(--spark-text, var(--warning)); }
+.sp-badge-danger { background: var(--danger-tint); color: var(--spark-text, var(--danger)); }
 .sp-badge-info { background: var(--info-tint); color: var(--info); }
 
 .subject-chip {

@@ -2,36 +2,53 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* ---------- Neutral surfaces (LIGHT) ---------- */
-  --bg: #f8fafc;
-  --sidebar-bg: #ffffff;
+  /* ---------- Warm Paper Surfaces (LIGHT) ---------- */
+  --bg: #faf8f5;
+  --sidebar-bg: #f5f2eb;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --surface-hover: #eef2f7;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --surface-2: #f3f0e8;
+  --surface-hover: #ebe6dc;
+  --border: #e8e3d9;
+  --border-strong: #d6cfc2;
 
-  /* ---------- Text ---------- */
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --text-faint: #94a3b8;
+  /* ---------- Ink Text ---------- */
+  --text: #1f1b16;
+  --text-muted: #6b6257;
+  --text-faint: #9a9083;
   --text-on-primary: #ffffff;
 
-  /* ---------- Brand ---------- */
+  /* ---------- Brand: Calm Indigo + Orchid + Spark Coral ---------- */
   --primary: #4f46e5;
   --primary-hover: #4338ca;
-  --primary-tint: #eef2ff;
-  --primary-text: #4338ca;
+  --primary-tint: #e6e4fc;
+  --primary-text: #3d35b8;
+  --orchid: #8b5ce0;
+  --spark: #f26b4a;
+  --spark-tint: #fde7df;
+  --spark-text: #c24124;
 
   /* ---------- Status ---------- */
-  --success: #16a34a;
-  --success-tint: #dcfce7;
-  --warning: #b45309;
-  --warning-tint: #fef3c7;
-  --danger: #dc2626;
-  --danger-tint: #fee2e2;
-  --info: #0369a1;
-  --info-tint: #e0f2fe;
+  --success: #1f8a65;
+  --success-tint: #d7f2e7;
+  --success-text: #16684c;
+  --warning: #c98a28;
+  --warning-tint: #fbf0d9;
+  --danger: #d9483b;
+  --danger-tint: #fde5e2;
+  --info: #4f46e5;
+  --info-tint: #e6e4fc;
+
+  /* ---------- Editorial Feature Surfaces ---------- */
+  --hero-focus-bg:
+    radial-gradient(ellipse at 78% 35%, rgba(139, 92, 224, 0.42), transparent 58%),
+    linear-gradient(135deg, #272163 0%, #3d3394 100%);
+  --hero-focus-border: #3b3286;
+  --hero-focus-text: #faf8f5;
+  --hero-focus-muted: #d9d4f7;
+  --surface-exam: #fdf7f5;
+  --surface-exam-border: #f4dcd4;
+  --surface-review: #f2faf6;
+  --surface-review-border: #cce8da;
 
   /* ---------- Priority ---------- */
   --prio-high: var(--danger);
@@ -39,12 +56,12 @@
   --prio-low: var(--text-faint);
 
   /* ---------- Elevation ---------- */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --shadow-sm: 0 1px 2px rgba(31, 27, 22, 0.04);
+  --shadow-md: 0 4px 14px rgba(31, 27, 22, 0.07);
+  --shadow-lg: 0 14px 36px rgba(31, 27, 22, 0.13);
 
   /* ---------- Focus ---------- */
-  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.35);
+  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.32);
 
   /* ---------- Semantic aliases ---------- */
   --bg-canvas: var(--bg);

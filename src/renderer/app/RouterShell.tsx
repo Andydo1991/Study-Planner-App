@@ -122,6 +122,13 @@ export function RouterShell({
             <Icon name="sidebar" size={18} />
           </Button>
         </div>
+        {!collapsed ? (
+          <div className="sp-brand-bar" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        ) : null}
 
         <nav className="sp-stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
           {mainNav.map(renderNavBtn)}

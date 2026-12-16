@@ -25,7 +25,7 @@ import {
 function formatMmSs(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
   const s = totalSeconds % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')} : ${String(s).padStart(2, '0')}`;
 }
 
 export function FocusView(): JSX.Element {
@@ -72,9 +72,17 @@ export function FocusView(): JSX.Element {
   const elapsedPct = Math.max(0, Math.min(100, ((totalSec - timer.remainingSeconds) / totalSec) * 100));
 
   return (
-    <div className="sp-stack" style={{ maxWidth: 640, margin: '0 auto' }}>
-      <Card>
+    <div className="sp-stack" style={{ maxWidth: 680, margin: '0 auto' }}>
+      <Card className="sp-card-focus">
         <div className="sp-stack" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <span className="sp-eyebrow">{t('modules:focus.title')}</span>
+          <h2 className="sp-display" style={{ color: 'var(--hero-focus-text)' }}>
+            {timer.mode === 'work'
+              ? t('modules:focus.work')
+              : timer.mode === 'short_break'
+                ? t('modules:focus.shortBreak')
+                : t('modules:focus.longBreak')}
+          </h2>
           <SegmentedControl
             activeId={timer.mode}
             onChange={(id) => timer.setMode(id as FocusMode, minutesForMode(id as FocusMode))}
@@ -95,8 +103,8 @@ export function FocusView(): JSX.Element {
                 aria-live="off"
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  fontSize: 'var(--text-display)',
-                  fontWeight: 600,
+                  fontSize: '42px',
+                  fontWeight: 500,
                   lineHeight: 1.1,
                 }}
               >

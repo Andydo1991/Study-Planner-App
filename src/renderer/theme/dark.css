@@ -1,42 +1,59 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* ---------- Neutral surfaces (DARK) ---------- */
-  --bg: #0b1020;
-  --sidebar-bg: #080c18;
-  --surface: #151b2e;
-  --surface-2: #1c2440;
-  --surface-hover: #222b4a;
-  --border: #26304a;
-  --border-strong: #344063;
+  /* ---------- Night Ink Surfaces (DARK) ---------- */
+  --bg: #121015;
+  --sidebar-bg: #0d0b10;
+  --surface: #181826;
+  --surface-2: #222033;
+  --surface-hover: #2a2740;
+  --border: #28263a;
+  --border-strong: #3b3754;
 
   /* ---------- Text ---------- */
-  --text: #e5e7eb;
-  --text-muted: #94a3b8;
-  --text-faint: #64748b;
-  --text-on-primary: #0b1020;
+  --text: #f4f2ee;
+  --text-muted: #a49fb3;
+  --text-faint: #6f6a80;
+  --text-on-primary: #121015;
 
-  /* ---------- Brand ---------- */
-  --primary: #818cf8;
-  --primary-hover: #a5b4fc;
-  --primary-tint: #1e2347;
-  --primary-text: #c7d2fe;
+  /* ---------- Brand: Night Indigo + Moonlight + Spark ---------- */
+  --primary: #918bff;
+  --primary-hover: #a8a3ff;
+  --primary-tint: #252242;
+  --primary-text: #dad8ff;
+  --orchid: #a87cff;
+  --spark: #ff8a6b;
+  --spark-tint: #381f22;
+  --spark-text: #ffc6b0;
 
   /* ---------- Status ---------- */
-  --success: #4ade80;
-  --success-tint: #12301f;
-  --warning: #fbbf24;
-  --warning-tint: #3a2e0e;
-  --danger: #f87171;
-  --danger-tint: #3b1517;
-  --info: #38bdf8;
-  --info-tint: #0f2a3d;
+  --success: #6ee7b7;
+  --success-tint: #103a2c;
+  --success-text: #c4f1e3;
+  --warning: #f5b841;
+  --warning-tint: #352911;
+  --danger: #ff8a6b;
+  --danger-tint: #3b1b20;
+  --info: #918bff;
+  --info-tint: #252242;
+
+  /* ---------- Editorial Feature Surfaces ---------- */
+  --hero-focus-bg:
+    radial-gradient(ellipse at 82% 28%, rgba(139, 92, 224, 0.38), transparent 58%),
+    linear-gradient(135deg, #161332 0%, #241d52 100%);
+  --hero-focus-border: #352e63;
+  --hero-focus-text: #f5f3ff;
+  --hero-focus-muted: #c6c1e2;
+  --surface-exam: #261422;
+  --surface-exam-border: #4a2438;
+  --surface-review: #103a2c;
+  --surface-review-border: #1d5744;
 
   /* ---------- Elevation (prefer borders over shadows) ---------- */
   --shadow-sm: none;
   --shadow-md: 0 0 0 1px var(--border);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
 
   /* ---------- Focus ---------- */
-  --focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.45);
+  --focus-ring: 0 0 0 3px rgba(145, 139, 255, 0.45);
 }

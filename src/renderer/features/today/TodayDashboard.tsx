@@ -77,6 +77,9 @@ export function TodayDashboard(): JSX.Element {
   const totalToday = data.dueTodayTasks.length;
   const doneToday = data.dueTodayTasks.filter((tk) => tk.status === 'completed').length;
   const ringPct = totalToday > 0 ? (doneToday / totalToday) * 100 : 100;
+  const totalLoad = Math.max(1, totalToday + data.overdueTasks.length);
+  const doneBarPct = Math.round((doneToday / totalLoad) * 100);
+  const overdueBarPct = Math.round((data.overdueTasks.length / totalLoad) * 100);
 
   return (
     <div className="sp-stack">
@@ -90,8 +93,9 @@ export function TodayDashboard(): JSX.Element {
                 </span>
               </ProgressRing>
             </div>
-            <div className="sp-stack" style={{ gap: 'var(--space-1)' }}>
+            <div className="sp-stack" style={{ gap: 'var(--space-1)', minWidth: 220 }}>
               <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <span className="sp-eyebrow">{t('modules:today.title')}</span>
                 <Badge tone="accent">{t('modules:today.weekBadge', { week: data.weekType })}</Badge>
                 {data.overdueTasks.length > 0 ? (
                   <Badge tone="danger">
@@ -100,14 +104,28 @@ export function TodayDashboard(): JSX.Element {
                 ) : null}
               </div>
               <span className="sp-muted">{t('modules:onboarding.subtitle')}</span>
+              <div className="sp-multi-bar" aria-hidden="true">
+                {doneBarPct > 0 ? (
+                  <span style={{ width: `${doneBarPct}%`, background: 'var(--primary)' }} />
+                ) : null}
+                {overdueBarPct > 0 ? (
+                  <span style={{ width: `${overdueBarPct}%`, background: 'var(--spark)' }} />
+                ) : null}
+                <span
+                  style={{
+                    flex: 1,
+                    background: totalToday === 0 && data.overdueTasks.length === 0 ? 'var(--success)' : 'transparent',
+                  }}
+                />
+              </div>
             </div>
           </div>
           <div className="sp-row">
-            <Button variant="secondary" onClick={() => setActiveRoute('focus')}>
+            <Button variant="primary" onClick={() => setActiveRoute('focus')}>
               <Icon name="focus" size={16} />
               <span>{t('modules:focus.title')}</span>
             </Button>
-            <Button variant="primary" onClick={() => setQuickAddOpen(true)}>
+            <Button variant="secondary" onClick={() => setQuickAddOpen(true)}>
               <Icon name="plus" size={16} />
               <span>{t('common:actions.quickAdd')}</span>
             </Button>
@@ -182,13 +200,12 @@ export function TodayDashboard(): JSX.Element {
           {data.dueTodayTasks.length === 0 ? (
             <EmptyState icon="homework" title={t('modules:today.noTasksDue')} />
           ) : (
-            <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+            <div className="sp-divider-list">
               {data.dueTodayTasks.map((task) => (
-                <label key={task.id} className="sp-list-item" style={{ cursor: 'pointer' }}>
+                <label key={task.id} className="sp-divider-row" style={{ cursor: 'pointer' }}>
                   <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
                     <input
                       type="checkbox"
-                      style={{ width: 18, height: 18 }}
                       checked={task.status === 'completed'}
                       onChange={() => void toggleTask(task.id, task.status)}
                     />
@@ -208,6 +225,7 @@ export function TodayDashboard(): JSX.Element {
         </Card>
 
         <Card
+          className="sp-card-exam"
           title={t('modules:today.upcomingExams')}
           actions={
             <Button size="sm" variant="ghost" onClick={() => setActiveRoute('exams')}>
@@ -245,6 +263,7 @@ export function TodayDashboard(): JSX.Element {
       </Stagger>
 
       <Card
+        className="sp-card-review"
         title={t('modules:today.ibMilestones')}
         actions={
           <Button size="sm" variant="ghost" onClick={() => setActiveRoute('ib-tracker')}>
