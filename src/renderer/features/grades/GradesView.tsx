@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { AssessmentType, GradesSummaryDto, IbCoreGrade } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import {
+  AnimatedNumber,
   Badge,
   Button,
   Card,
@@ -12,6 +13,7 @@ import {
   Modal,
   Select,
   SkeletonList,
+  Stagger,
   SubjectBadge,
 } from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
@@ -97,7 +99,7 @@ export function GradesView(): JSX.Element {
               <div className="sp-stack" style={{ gap: 2 }}>
                 <span className="sp-caption">{t('modules:grades.title')}</span>
                 <strong className="num" style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}>
-                  {t('modules:grades.predictedTotal', { score: summary.predictedTotal })}
+                  <AnimatedNumber value={summary.predictedTotal} suffix="/45" />
                 </strong>
               </div>
               <div className="sp-row">
@@ -177,7 +179,7 @@ export function GradesView(): JSX.Element {
       {summary.subjects.length === 0 ? (
         <ZeroSubjectsEmptyState />
       ) : (
-        <div className="sp-grid-3">
+        <Stagger className="sp-grid-3">
           {summary.subjects.map(
             ({ subject, entries, averagePercentage, predictedIbGrade, convertedGrade }) => (
               <Card
@@ -256,7 +258,7 @@ export function GradesView(): JSX.Element {
               </Card>
             ),
           )}
-        </div>
+        </Stagger>
       )}
 
       <Modal

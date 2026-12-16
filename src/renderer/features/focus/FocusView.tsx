@@ -85,7 +85,10 @@ export function FocusView(): JSX.Element {
             ]}
           />
 
-          <div style={{ margin: 'var(--space-2) 0' }}>
+          <div
+            className={timer.remainingSeconds === 0 ? 'anim-pulse-once' : undefined}
+            style={{ margin: 'var(--space-2) 0' }}
+          >
             <ProgressRing percent={elapsedPct} size={260} strokeWidth={10}>
               <div
                 className="num"

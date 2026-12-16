@@ -63,6 +63,7 @@ export function ColorSwatchPicker({
             <button
               key={hex}
               type="button"
+              className={`sp-swatch ${selected ? 'is-selected' : ''}`}
               aria-label={hex}
               aria-pressed={selected}
               onClick={() => onChange(hex)}

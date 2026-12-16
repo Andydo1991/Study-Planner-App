@@ -13,6 +13,7 @@ import {
   ProgressBar,
   ProgressRing,
   SkeletonList,
+  Stagger,
   SubjectBadge,
 } from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
@@ -82,11 +83,13 @@ export function TodayDashboard(): JSX.Element {
       <Card>
         <div className="sp-row" style={{ justifyContent: 'space-between' }}>
           <div className="sp-row">
-            <ProgressRing percent={ringPct} size={64} strokeWidth={6}>
-              <span className="sp-caption num" style={{ fontWeight: 600 }}>
-                {doneToday}/{totalToday}
-              </span>
-            </ProgressRing>
+            <div className={totalToday > 0 && doneToday === totalToday ? 'anim-pulse-once' : undefined}>
+              <ProgressRing percent={ringPct} size={64} strokeWidth={6}>
+                <span className="sp-caption num" style={{ fontWeight: 600 }}>
+                  {doneToday}/{totalToday}
+                </span>
+              </ProgressRing>
+            </div>
             <div className="sp-stack" style={{ gap: 'var(--space-1)' }}>
               <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
                 <Badge tone="accent">{t('modules:today.weekBadge', { week: data.weekType })}</Badge>
@@ -114,7 +117,7 @@ export function TodayDashboard(): JSX.Element {
 
       {!hasSubjects ? <ZeroSubjectsEmptyState /> : null}
 
-      <div className="sp-grid-3">
+      <Stagger className="sp-grid-3">
         <Card
           title={t('modules:today.classesTitle')}
           actions={
@@ -239,7 +242,7 @@ export function TodayDashboard(): JSX.Element {
             </div>
           )}
         </Card>
-      </div>
+      </Stagger>
 
       <Card
         title={t('modules:today.ibMilestones')}

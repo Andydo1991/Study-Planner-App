@@ -14,6 +14,7 @@ import {
   ProgressBar,
   Select,
   SkeletonList,
+  Stagger,
   SubjectBadge,
 } from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
@@ -134,7 +135,7 @@ export function ExamsView(): JSX.Element {
       ) : (
         <div className="sp-stack">
           {upcoming.length > 0 ? (
-            <div className="sp-grid-2">
+            <Stagger className="sp-grid-2">
               {upcoming.map((exam) => {
                 const subj = subjectMap.get(exam.subjectId);
                 const days = daysBetween(exam.examAt, todayIso);
@@ -260,7 +261,7 @@ export function ExamsView(): JSX.Element {
                   </Card>
                 );
               })}
-            </div>
+            </Stagger>
           ) : null}
 
           {completed.length > 0 ? (

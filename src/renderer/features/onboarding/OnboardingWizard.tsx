@@ -33,6 +33,7 @@ export function OnboardingWizard({
   const { settings } = useAppStore();
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [stepDir, setStepDir] = useState<'next' | 'back'>('next');
   const [startMode, setStartMode] = useState<WizardStartMode>('ib_preset');
   const [language, setLanguage] = useState<SupportedLocale>(initialLocale);
   const [weekAbStartDate, setWeekAbStartDate] = useState(initialWeekStart);
@@ -56,6 +57,7 @@ export function OnboardingWizard({
     } else if (isFirstRun) {
       setIbCore({ eeEnabled: false, tokEnabled: false, casEnabled: false });
     }
+    setStepDir('next');
     setStep(2);
   };
 
@@ -103,6 +105,7 @@ export function OnboardingWizard({
     }
     setError(null);
     setReviewDrafts(rawList);
+    setStepDir('next');
     setStep(3);
   };
 
@@ -130,6 +133,7 @@ export function OnboardingWizard({
       seen.add(key);
     }
     setError(null);
+    setStepDir('next');
     setStep(4);
   };
 
@@ -219,6 +223,7 @@ export function OnboardingWizard({
                 />
               ))}
             </div>
+            <div key={step} className={`sp-stack ${stepDir === 'back' ? 'anim-wizard-back' : 'anim-wizard-next'}`} style={{ gap: 'var(--space-3)' }}>
             {step === 1 ? (
               <>
                 <p className="sp-muted" style={{ margin: 0 }}>
@@ -285,7 +290,13 @@ export function OnboardingWizard({
                 )}
                 {error ? <p className="sp-error-text">{error}</p> : null}
                 <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <Button variant="secondary" onClick={() => setStep(1)}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setStepDir('back');
+                      setStep(1);
+                    }}
+                  >
                     {t('common:actions.back')}
                   </Button>
                   <Button variant="primary" onClick={goFromStep2ToReview}>
@@ -300,7 +311,13 @@ export function OnboardingWizard({
                 <WizardReviewStep drafts={reviewDrafts} onChange={setReviewDrafts} />
                 {error ? <p className="sp-error-text">{error}</p> : null}
                 <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <Button variant="secondary" onClick={() => setStep(2)}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setStepDir('back');
+                      setStep(2);
+                    }}
+                  >
                     {t('common:actions.back')}
                   </Button>
                   <Button variant="primary" onClick={goFromReviewToOptions}>
@@ -364,7 +381,13 @@ export function OnboardingWizard({
 
                 {error ? <p className="sp-error-text">{error}</p> : null}
                 <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <Button variant="secondary" onClick={() => setStep(3)}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setStepDir('back');
+                      setStep(3);
+                    }}
+                  >
                     {t('common:actions.back')}
                   </Button>
                   <Button
@@ -377,6 +400,7 @@ export function OnboardingWizard({
                 </div>
               </>
             ) : null}
+            </div>
           </div>
         </Card>
       </div>

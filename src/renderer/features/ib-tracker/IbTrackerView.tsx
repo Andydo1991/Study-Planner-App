@@ -19,6 +19,7 @@ import {
   ProgressBar,
   ProgressRing,
   Select,
+  Stagger,
   SubjectBadge,
   Tabs,
 } from '../../ui';
@@ -138,7 +139,7 @@ export function IbTrackerView(): JSX.Element {
 
       {effectiveTab === 'CAS' && casSummary ? (
         <div className="sp-stack">
-          <div className="sp-grid-3">
+          <Stagger className="sp-grid-3">
             {(['creativity', 'activity', 'service'] as CasStrand[]).map((strand) => {
               const pct = Math.min(
                 100,
@@ -164,7 +165,7 @@ export function IbTrackerView(): JSX.Element {
                 </Card>
               );
             })}
-          </div>
+          </Stagger>
 
           <Card title={t('modules:ibTracker.cas.totalHours', { hours: casSummary.totalHours })}>
             {casSummary.logs.length === 0 ? (
@@ -228,7 +229,7 @@ export function IbTrackerView(): JSX.Element {
           />
         </Card>
       ) : (
-        <div className="sp-stack">
+        <Stagger className="sp-stack">
           {coreItems.map((item) => {
             const subj = item.subjectId ? subjects.find((s) => s.id === item.subjectId) : undefined;
             const doneMs = item.milestones.filter((m) => m.isCompleted).length;
@@ -331,7 +332,7 @@ export function IbTrackerView(): JSX.Element {
               </Card>
             );
           })}
-        </div>
+        </Stagger>
       )}
 
       <IbCoreItemModal

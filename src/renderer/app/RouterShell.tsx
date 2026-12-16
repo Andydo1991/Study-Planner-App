@@ -85,8 +85,10 @@ export function RouterShell({
     );
   };
 
+  const shellAnimCls = window.boot?.splash === false ? 'sp-shell-restore' : 'sp-shell-enter';
+
   return (
-    <div className={`sp-shell ${collapsed ? 'is-collapsed' : ''}`}>
+    <div className={`sp-shell ${shellAnimCls} ${collapsed ? 'is-collapsed' : ''}`.trim()}>
       <aside className="sp-sidebar" aria-label={appTitle}>
         <div className="sp-brand-row">
           {!collapsed ? (
@@ -156,7 +158,9 @@ export function RouterShell({
         </header>
 
         <main className="sp-content">
-          <div className="sp-page-container">{children}</div>
+          <div key={activeRoute} className="sp-page-container anim-page-enter">
+            {children}
+          </div>
         </main>
       </div>
     </div>

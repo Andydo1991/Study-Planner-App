@@ -18,6 +18,7 @@ import {
   SegmentedControl,
   Select,
   SkeletonList,
+  Stagger,
   SubjectBadge,
 } from '../../ui';
 import { TaskFormModal } from './TaskFormModal';
@@ -158,7 +159,7 @@ export function HomeworkView(): JSX.Element {
           />
         </Card>
       ) : (
-        <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+        <Stagger className="sp-stack">
           {tasks.map((task) => {
             const subj = task.subjectId ? subjectMap.get(task.subjectId) : undefined;
             const doneCount = task.subtasks.filter((s) => s.isCompleted).length;
@@ -317,7 +318,7 @@ export function HomeworkView(): JSX.Element {
               </Card>
             );
           })}
-        </div>
+        </Stagger>
       )}
 
       <TaskFormModal

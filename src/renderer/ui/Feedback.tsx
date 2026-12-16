@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
@@ -183,7 +183,7 @@ export function EmptyState({
 }: EmptyStateProps): JSX.Element {
   return (
     <div
-      className="sp-stack"
+      className="sp-stack anim-empty-rise"
       style={{
         padding: 'var(--space-6)',
         textAlign: 'center',
@@ -206,8 +206,17 @@ export function EmptyState({
 }
 
 export function SkeletonList({ count = 3 }: { count?: number }): JSX.Element {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => setVisible(true), 150);
+    return () => clearTimeout(id);
+  }, []);
+
+  if (!visible) return <div aria-busy="true" />;
+
   return (
-    <div className="sp-stack" aria-busy="true">
+    <div className="sp-stack anim-fade-up" aria-busy="true">
       {Array.from({ length: count }).map((_, idx) => (
         <div key={idx} className="sp-skeleton" />
       ))}
@@ -262,13 +271,14 @@ export function Toast({
     <div
       role="status"
       aria-live="polite"
-      className="sp-toast"
+      className="sp-toast anim-toast"
       style={{ borderLeft: `4px solid ${borderColor}` }}
     >
       <span style={{ flex: 1 }}>{message}</span>
       <Button variant="ghost" iconOnly onClick={onDismiss} aria-label={dismissLabel}>
         <Icon name="close" size={16} />
       </Button>
+      <div className="sp-toast-bar" aria-hidden="true" />
     </div>
   );
 }

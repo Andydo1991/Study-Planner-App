@@ -38,7 +38,7 @@ export function Modal({
 
   return (
     <div
-      className="sp-modal-backdrop"
+      className="sp-modal-backdrop anim-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -46,7 +46,7 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`sp-modal ${sizeCls} sp-stack`.trim()}>
+      <div className={`sp-modal ${sizeCls} sp-stack anim-modal-dialog`.trim()}>
         <header className="sp-card-header" style={{ marginBottom: 0 }}>
           <h2 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 600 }}>{title}</h2>
           <Button variant="ghost" iconOnly onClick={onClose} aria-label={closeLabel} title={closeLabel}>

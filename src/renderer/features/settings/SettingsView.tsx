@@ -133,7 +133,7 @@ export function SettingsView(): JSX.Element {
         ))}
       </nav>
 
-      <div>
+      <div key={activeGroup} className="anim-page-enter">
           {activeGroup === 'general' ? (
             <GeneralSettingsTab
               settings={settings}

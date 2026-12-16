@@ -11,6 +11,7 @@ import {
   Modal,
   Select,
   SkeletonList,
+  Stagger,
   SubjectBadge,
 } from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
@@ -136,7 +137,7 @@ export function TimetableView(): JSX.Element {
       ) : subjects.length === 0 ? (
         <ZeroSubjectsEmptyState descriptionKey="modules:timetable.noSubjects" />
       ) : (
-        <div className="sp-grid-3">
+        <Stagger className="sp-grid-3">
           {schoolDays.map((day) => {
             const slots = (schedule?.slots ?? []).filter((s) => s.dayOfWeek === day);
             const isTodayCol = isCurrentWeek && day === todayDow;
@@ -199,7 +200,7 @@ export function TimetableView(): JSX.Element {
               </Card>
             );
           })}
-        </div>
+        </Stagger>
       )}
 
       <Modal
