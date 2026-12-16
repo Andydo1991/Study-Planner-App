@@ -2,7 +2,7 @@
   "name": "study-planner",
   "version": "1.0.0-rc.1",
   "private": true,
-  "description": "Offline IB Diploma personal study planner desktop app",
+  "description": "Offline K-12+ multi-curriculum personal study planner desktop app",
   "main": "./out/main/index.js",
   "author": "Study Planner Contributors",
   "license": "MIT",
@@ -19,6 +19,11 @@
     "check:i18n": "node scripts/check-i18n-parity.mjs",
     "check:offline": "node scripts/check-offline.mjs",
     "verify:arch": "node scripts/verify-arch.mjs",
+    "pack:win": "pnpm build && pnpm exec electron-builder --win nsis zip --x64 --publish never",
+    "pack:win:all": "pnpm build && pnpm exec electron-builder --win nsis zip --x64 --arm64 --publish never",
+    "pack:mac": "pnpm build && pnpm exec electron-builder --mac dmg pkg --x64 --arm64 --universal --publish never",
+    "pack:linux": "pnpm build && pnpm exec electron-builder --linux deb rpm --x64 --publish never",
+    "pack:linux:arm64": "pnpm build && pnpm exec electron-builder --linux deb rpm --arm64 --publish never",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {

@@ -27,6 +27,10 @@ win:
       arch:
         - x64
         - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
   icon: build/icons/icon.ico
   signAndEditExecutable: false
   artifactName: Study-Planner-${version}-win-${arch}.${ext}
@@ -37,11 +41,21 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
+  shortcutName: Study Planner
+  installerIcon: build/icons/icon.ico
+  uninstallerIcon: build/icons/icon.ico
+  installerHeaderIcon: build/icons/icon.ico
+  deleteAppDataOnUninstall: false
 
 mac:
   category: public.app-category.education
   target:
     - target: dmg
+      arch:
+        - x64
+        - arm64
+        - universal
+    - target: pkg
       arch:
         - x64
         - arm64
@@ -53,18 +67,29 @@ mac:
   entitlementsInherit: build/entitlements/entitlements.mac.plist
   artifactName: Study-Planner-${version}-mac-${arch}.${ext}
 
+pkg:
+  allowAnywhere: true
+  allowCurrentUserHome: true
+  allowRootDirectory: true
+  isRelocatable: false
+
 linux:
   target:
     - target: deb
       arch:
         - x64
+        - arm64
+    - target: rpm
+      arch:
+        - x64
+        - arm64
   icon: build/icons
   category: Education
-  artifactName: study-planner_${version}_amd64.${ext}
+  artifactName: study-planner-${version}-linux-${arch}.${ext}
   desktop:
     entry:
       Name: Study Planner
-      Comment: Offline IB Diploma personal study planner
+      Comment: Offline K-12+ multi-curriculum personal study planner
       Categories: Education;
 
 deb:
@@ -74,3 +99,10 @@ deb:
     - libxtst6
     - libnss3
     - libasound2
+
+rpm:
+  depends:
+    - libnotify
+    - libXtst
+    - nss
+    - alsa-lib

@@ -58,9 +58,9 @@ A **100% offline**, single-user, cross-platform **K–12+ multi-curriculum deskt
 
 ## Target Installers
 
-- **Windows 10 / 11**: NSIS `.exe` (`x64` and `arm64`, built separately)
-- **macOS**: `.dmg` (`x64` Intel, `arm64` Apple Silicon, and `universal`)
-- **Linux**: `.deb` (`x64`)
+- **Windows 10 / 11**: NSIS installer/uninstaller `.exe` & portable `.zip` (`x64` and `arm64`)
+- **macOS**: `.dmg` & `.pkg` (`x64` Intel, `arm64` Apple Silicon, and `universal`)
+- **Linux**: `.deb` & `.rpm` (`x64` and `arm64`)
 
 > Apps are currently distributed unsigned (see [docs/25-USER-MANUAL.md](docs/25-USER-MANUAL.md) for OS-specific first-launch notes).
 
@@ -82,6 +82,11 @@ pnpm test                # Run Vitest unit & integration suite under Electron No
 pnpm build               # Build main, preload, and renderer production bundles into out/
 pnpm check:offline       # Audit out/ to ensure zero external URLs or auto-updaters
 pnpm verify:arch         # Verify native module / packaged binary architectures
+pnpm pack:win            # Build Windows x64 NSIS (.exe) & portable (.zip)
+pnpm pack:win:all        # Build Windows x64 + arm64 (.exe & .zip)
+pnpm pack:mac            # Build macOS x64/arm64/universal (.dmg & .pkg) (macOS host)
+pnpm pack:linux          # Build Linux x64 (.deb & .rpm) (Linux host)
+pnpm pack:linux:arm64    # Build Linux arm64 (.deb & .rpm) (Linux arm64 host)
 ```
 
 ---

@@ -12,6 +12,8 @@ const VALID_TARGETS = [
   'mac-x64',
   'mac-arm64',
   'mac-universal',
+  'linux-x64',
+  'linux-arm64',
   'linux-deb',
 ];
 if (!target || !VALID_TARGETS.includes(target)) {
@@ -98,16 +100,20 @@ if (target === 'win-x64' || target === 'win-arm64') {
     process.exit(1);
   }
   console.log(`verify-arch passed (${target}): exe=${exeArch}, better_sqlite3.node=${nodeArch}`);
-} else if (target === 'linux-deb') {
-  const unpackedDir = join(DIST_DIR, 'linux-unpacked');
+} else if (target === 'linux-deb' || target === 'linux-x64' || target === 'linux-arm64') {
+  const expected = target === 'linux-arm64' ? 'arm64' : 'x64';
+  const unpackedDir =
+    target === 'linux-arm64' && existsSync(join(DIST_DIR, 'linux-arm64-unpacked'))
+      ? join(DIST_DIR, 'linux-arm64-unpacked')
+      : join(DIST_DIR, 'linux-unpacked');
   const nodePath = findFileRecursive(unpackedDir, 'better_sqlite3.node');
   if (!nodePath) {
     console.error(`Missing better_sqlite3.node in ${unpackedDir}`);
     process.exit(1);
   }
   const arch = readElfMachine(nodePath);
-  if (arch !== 'x64') {
-    console.error(`Linux arch mismatch: ${arch}`);
+  if (arch !== expected) {
+    console.error(`Linux arch mismatch (${target}): expected ${expected}, got ${arch}`);
     process.exit(1);
   }
   console.log(`verify-arch passed (${target}): better_sqlite3.node=${arch}`);
