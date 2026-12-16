@@ -9,6 +9,7 @@ export interface ModalProps {
   title: string;
   closeLabel?: string;
   size?: 'sm' | 'md' | 'lg';
+  glass?: boolean;
   footer?: ReactNode;
   children: ReactNode;
 }
@@ -19,6 +20,7 @@ export function Modal({
   title,
   closeLabel = 'Close',
   size = 'sm',
+  glass = false,
   footer,
   children,
 }: ModalProps): JSX.Element | null {
@@ -36,6 +38,7 @@ export function Modal({
   if (!open) return null;
 
   const sizeCls = size === 'sm' ? '' : `sp-modal-${size}`;
+  const glassCls = glass ? 'sp-modal-glass' : '';
 
   return createPortal(
     <div
@@ -47,7 +50,7 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`sp-modal ${sizeCls} anim-modal-dialog`.trim()}>
+      <div className={`sp-modal ${sizeCls} ${glassCls} anim-modal-dialog`.trim()}>
         <header className="sp-modal-header">
           <h2 className="sp-modal-title">{title}</h2>
           <Button variant="ghost" iconOnly onClick={onClose} aria-label={closeLabel} title={closeLabel}>

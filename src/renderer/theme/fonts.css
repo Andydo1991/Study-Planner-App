@@ -1,11 +1,17 @@
 :root {
   --font-display:
-    'Iowan Old Style', Georgia, 'Palatino Linotype', 'Book Antiqua', Cambria,
-    'Songti SC', 'SimSun', 'Noto Serif CJK SC', serif;
+    'Fraunces Variable', 'Iowan Old Style', Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
   --font-sans:
-    'Inter', system-ui, -apple-system, 'Segoe UI', 'Segoe UI Variable', Roboto, 'Helvetica Neue',
-    'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans', Arial, sans-serif;
+    'Inter Variable', system-ui, -apple-system, 'Segoe UI', 'Segoe UI Variable', Roboto,
+    'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif;
   --font-mono:
-    'JetBrains Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Consolas, 'Liberation Mono',
-    monospace;
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+}
+
+:root[lang='zh-CN'] {
+  --font-display: var(--font-sans);
+}
+
+body {
+  font-feature-settings: 'cv11', 'ss03';
 }

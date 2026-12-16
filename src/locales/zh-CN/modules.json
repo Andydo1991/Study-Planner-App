@@ -23,7 +23,13 @@
     "noTasksDue": "今天没有到期的作业。",
     "noOverdue": "没有逾期作业。",
     "noUpcomingExams": "暂无近期考试。",
-    "noMilestones": "暂无近期 IB 里程碑。"
+    "noMilestones": "暂无近期 IB 里程碑。",
+    "greetingMorning": "早上好。",
+    "greetingAfternoon": "下午好。",
+    "greetingEvening": "晚上好。",
+    "examChapterTitle": "保持从容。",
+    "examChapterAction": "复习",
+    "nowLabel": "当前"
   },
   "timetable": {
     "title": "课程表",

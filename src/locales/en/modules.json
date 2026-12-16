@@ -23,7 +23,13 @@
     "noTasksDue": "No tasks due today.",
     "noOverdue": "No overdue tasks.",
     "noUpcomingExams": "No upcoming exams.",
-    "noMilestones": "No upcoming IB milestones."
+    "noMilestones": "No upcoming IB milestones.",
+    "greetingMorning": "Good morning.",
+    "greetingAfternoon": "Good afternoon.",
+    "greetingEvening": "Good evening.",
+    "examChapterTitle": "Stay steady.",
+    "examChapterAction": "Review",
+    "nowLabel": "Now"
   },
   "timetable": {
     "title": "Timetable",

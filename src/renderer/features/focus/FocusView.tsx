@@ -16,6 +16,7 @@ import {
   Card,
   EmptyState,
   Icon,
+  ProgressBar,
   ProgressRing,
   SegmentedControl,
   Select,
@@ -72,11 +73,11 @@ export function FocusView(): JSX.Element {
   const elapsedPct = Math.max(0, Math.min(100, ((totalSec - timer.remainingSeconds) / totalSec) * 100));
 
   return (
-    <div className="sp-stack" style={{ maxWidth: 680, margin: '0 auto' }}>
-      <Card className="sp-card-focus">
+    <div className="sp-stack" style={{ maxWidth: 720, margin: '0 auto' }}>
+      <section className="sp-chapter-night">
         <div className="sp-stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <span className="sp-eyebrow">{t('modules:focus.title')}</span>
-          <h2 className="sp-display" style={{ color: 'var(--hero-focus-text)' }}>
+          <h2 className="sp-display" style={{ color: 'var(--night-title)' }}>
             {timer.mode === 'work'
               ? t('modules:focus.work')
               : timer.mode === 'short_break'
@@ -97,20 +98,25 @@ export function FocusView(): JSX.Element {
             className={timer.remainingSeconds === 0 ? 'anim-pulse-once' : undefined}
             style={{ margin: 'var(--space-2) 0' }}
           >
-            <ProgressRing percent={elapsedPct} size={260} strokeWidth={10}>
+            <ProgressRing percent={elapsedPct} size={280} strokeWidth={10}>
               <div
                 className="num"
                 aria-live="off"
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '42px',
+                  fontSize: '56px',
                   fontWeight: 500,
-                  lineHeight: 1.1,
+                  lineHeight: 1,
+                  color: '#F2EFE8',
                 }}
               >
                 {formatMmSs(timer.remainingSeconds)}
               </div>
             </ProgressRing>
+          </div>
+
+          <div style={{ width: '100%', maxWidth: 320 }}>
+            <ProgressBar variant="stripe" percent={elapsedPct} />
           </div>
 
           <div className="sp-row" style={{ justifyContent: 'center' }}>
@@ -179,7 +185,7 @@ export function FocusView(): JSX.Element {
             />
           </div>
         </div>
-      </Card>
+      </section>
 
       <Card title={t('modules:focus.history')}>
         {history.length === 0 ? (

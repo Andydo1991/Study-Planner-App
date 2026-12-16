@@ -74,22 +74,25 @@ export function SegmentedControl({
 export function ProgressBar({
   percent,
   label,
+  variant = 'solid',
 }: {
   percent: number;
   label?: string;
+  variant?: 'solid' | 'stripe';
 }): JSX.Element {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  const isStripe = variant === 'stripe';
   return (
     <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
       <div
-        className="sp-progress-track"
+        className={`sp-progress-track ${isStripe ? 'is-stripe' : ''}`.trim()}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={clamped}
       >
         <div
-          className={`sp-progress-fill ${clamped === 100 ? 'is-complete' : ''}`}
+          className={`sp-progress-fill ${isStripe ? 'is-stripe' : clamped === 100 ? 'is-complete' : ''}`.trim()}
           style={{ width: `${clamped}%` }}
         />
       </div>
@@ -182,19 +185,23 @@ export function EmptyState({
   action,
 }: EmptyStateProps): JSX.Element {
   return (
-    <div
-      className="sp-stack anim-empty-rise"
-      style={{
-        padding: 'var(--space-6)',
-        textAlign: 'center',
-        alignItems: 'center',
-        gap: 'var(--space-2)',
-      }}
-    >
-      <span style={{ color: 'var(--text-faint)' }}>
-        <Icon name={icon} size={40} />
-      </span>
-      <p style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 600 }}>{title}</p>
+    <div className="sp-stack sp-empty-aurora anim-empty-rise">
+      <div className="sp-empty-icon-wrap" aria-hidden="true">
+        <Icon name={icon} size={32} />
+        <span className="sp-spark-dot sp-empty-spark" />
+      </div>
+      <p
+        style={{
+          margin: 0,
+          fontFamily: 'var(--font-display)',
+          fontSize: 22,
+          fontWeight: 400,
+          letterSpacing: '-0.015em',
+          color: 'var(--text)',
+        }}
+      >
+        {title}
+      </p>
       {description ? (
         <p className="sp-muted" style={{ margin: 0, maxWidth: 420 }}>
           {description}

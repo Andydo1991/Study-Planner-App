@@ -68,6 +68,7 @@ export function App(): JSX.Element {
       return;
     }
     setBootstrap(res.data);
+    document.documentElement.lang = res.data.locale;
     void i18n.changeLanguage(res.data.locale);
     applyTheme(res.data.settings.general?.theme ?? 'system');
     const subRes = await window.studyPlanner.subjects.list({ includeArchived: false });
@@ -80,6 +81,10 @@ export function App(): JSX.Element {
   useEffect(() => {
     void loadBootstrap();
   }, [loadBootstrap]);
+
+  useEffect(() => {
+    document.documentElement.lang = i18n.language || 'en';
+  }, [i18n.language]);
 
   useEffect(() => {
     const theme = settings?.general?.theme ?? 'system';
@@ -133,6 +138,7 @@ export function App(): JSX.Element {
     const unsubQuick = window.studyPlanner.events.onOpenQuickAdd(() => setQuickAddOpen(true));
     const unsubData = window.studyPlanner.events.onDataChanged(() => bumpDataRevision());
     const unsubLoc = window.studyPlanner.events.onLocaleChanged(({ locale }) => {
+      document.documentElement.lang = locale;
       void i18n.changeLanguage(locale);
     });
     return () => {

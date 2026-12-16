@@ -3,65 +3,103 @@
   color-scheme: light;
 
   /* ---------- Warm Paper Surfaces (LIGHT) ---------- */
-  --bg: #faf8f5;
-  --sidebar-bg: #f5f2eb;
+  --bg: #faf8f3;
+  --sidebar-bg: #f5f2ea;
   --surface: #ffffff;
   --surface-2: #f3f0e8;
-  --surface-hover: #ebe6dc;
-  --border: #e8e3d9;
-  --border-strong: #d6cfc2;
+  --surface-3: #ece7da;
+  --surface-hover: #f0ede4;
+  --border: #e7e2d6;
+  --border-strong: #d6cfbf;
 
   /* ---------- Ink Text ---------- */
-  --text: #1f1b16;
-  --text-muted: #6b6257;
-  --text-faint: #9a9083;
+  --text: #1e1b16;
+  --text-body: #4a463d;
+  --text-muted: #6f6a5e;
+  --text-faint: #a39d8f;
   --text-on-primary: #ffffff;
 
   /* ---------- Brand: Calm Indigo + Orchid + Spark Coral ---------- */
   --primary: #4f46e5;
   --primary-hover: #4338ca;
-  --primary-tint: #e6e4fc;
-  --primary-text: #3d35b8;
-  --orchid: #8b5ce0;
+  --primary-tint: #ecebfb;
+  --primary-text: #3730a3;
+  --orchid: #b05ce0;
   --spark: #f26b4a;
-  --spark-tint: #fde7df;
-  --spark-text: #c24124;
+  --spark-text: #b83e1f;
+  --spark-tint: #fde8e1;
+  --gold: #c98a2b;
+  --gold-text: #8a5a0b;
+  --gold-tint: #fbf0d9;
 
   /* ---------- Status ---------- */
   --success: #1f8a65;
-  --success-tint: #d7f2e7;
-  --success-text: #16684c;
-  --warning: #c98a28;
-  --warning-tint: #fbf0d9;
-  --danger: #d9483b;
-  --danger-tint: #fde5e2;
-  --info: #4f46e5;
-  --info-tint: #e6e4fc;
+  --success-text: #16694d;
+  --success-tint: #ddf3ea;
+  --warning: var(--gold);
+  --warning-text: var(--gold-text);
+  --warning-tint: var(--gold-tint);
+  --danger: #c93c52;
+  --danger-text: #ae2e44;
+  --danger-tint: #fbe3e7;
+  --info: var(--primary);
+  --info-tint: var(--primary-tint);
 
-  /* ---------- Editorial Feature Surfaces ---------- */
-  --hero-focus-bg:
-    radial-gradient(ellipse at 78% 35%, rgba(139, 92, 224, 0.42), transparent 58%),
-    linear-gradient(135deg, #272163 0%, #3d3394 100%);
-  --hero-focus-border: #3b3286;
-  --hero-focus-text: #faf8f5;
-  --hero-focus-muted: #d9d4f7;
+  /* ---------- Priority ---------- */
+  --prio-high: var(--danger-text);
+  --prio-medium: var(--gold-text);
+  --prio-low: var(--text-muted);
+
+  /* ---------- Task / Revision Stage Pills ---------- */
+  --stage-todo-bg: #ece7da;
+  --stage-todo-fg: #4a463d;
+  --stage-doing-bg: #dad7f7;
+  --stage-doing-fg: #3730a3;
+  --stage-review-bg: #f8d9cc;
+  --stage-review-fg: #8e2f14;
+  --stage-done-bg: #cdebdd;
+  --stage-done-fg: #16694d;
+
+  /* ---------- Deep Chapters ---------- */
+  --night: #1a1240;
+  --night-title: #dad0ff;
+  --night-control: #2c2360;
+  --wine: #2b0f22;
+  --wine-title: #ffc6b0;
+  --wine-control: #43203a;
+  --pine: #0e3a31;
+  --pine-title: #c4f1e3;
+  --pine-control: #1e5246;
+
+  /* ---------- Signature: Study Stripe & Aurora ---------- */
+  --stripe: linear-gradient(90deg, #4f46e5 0 33.33%, #b05ce0 33.33% 66.66%, #f26b4a 66.66% 100%);
+  --aurora:
+    radial-gradient(60% 90% at 12% 0%, rgba(79, 70, 229, 0.14), transparent 62%),
+    radial-gradient(45% 80% at 55% 0%, rgba(176, 92, 224, 0.1), transparent 62%),
+    radial-gradient(50% 90% at 90% 0%, rgba(242, 107, 74, 0.12), transparent 62%);
+
+  /* ---------- Glass (overlays only) ---------- */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --glass-blur: blur(20px) saturate(1.2);
+
+  /* ---------- Legacy chapter aliases (compat) ---------- */
+  --hero-focus-bg: var(--night);
+  --hero-focus-border: var(--night-control);
+  --hero-focus-text: var(--night-title);
+  --hero-focus-muted: #c6c1e2;
   --surface-exam: #fdf7f5;
   --surface-exam-border: #f4dcd4;
   --surface-review: #f2faf6;
   --surface-review-border: #cce8da;
 
-  /* ---------- Priority ---------- */
-  --prio-high: var(--danger);
-  --prio-medium: var(--warning);
-  --prio-low: var(--text-faint);
-
-  /* ---------- Elevation ---------- */
-  --shadow-sm: 0 1px 2px rgba(31, 27, 22, 0.04);
-  --shadow-md: 0 4px 14px rgba(31, 27, 22, 0.07);
-  --shadow-lg: 0 14px 36px rgba(31, 27, 22, 0.13);
+  /* ---------- Depth (hairlines first; shadows only for overlays) ---------- */
+  --shadow-sm: none;
+  --shadow-md: 0 0 0 1px var(--border);
+  --shadow-lg: 0 24px 60px rgba(30, 27, 22, 0.16);
 
   /* ---------- Focus ---------- */
-  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.32);
+  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.35);
 
   /* ---------- Semantic aliases ---------- */
   --bg-canvas: var(--bg);

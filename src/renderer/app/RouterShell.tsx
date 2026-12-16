@@ -135,11 +135,6 @@ export function RouterShell({
             <Icon name="sidebar" size={18} />
           </Button>
         </div>
-        <div className="sp-brand-bar" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
 
         <nav className="sp-stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
           {mainNav.map(renderNavBtn)}
@@ -150,7 +145,10 @@ export function RouterShell({
 
       <div className="sp-main-col">
         <header className="sp-topbar">
-          <h1 className="sp-page-title">{pageTitle}</h1>
+          <div className="sp-title-group">
+            <h1 className="sp-page-title">{pageTitle}</h1>
+            <div key={activeRoute} className="sp-title-stripe anim-title-stripe" aria-hidden="true" />
+          </div>
           <div className="sp-row" style={{ gap: 'var(--space-3)' }}>
             <span className="sp-caption num">{formattedDate}</span>
             <Badge tone="accent">{weekBadgeLabel}</Badge>

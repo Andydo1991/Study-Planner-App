@@ -95,27 +95,29 @@ export function GradesView(): JSX.Element {
       {summary.showIbTotal ? (
         <Card>
           <div className="sp-stack">
-            <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-              <div className="sp-stack" style={{ gap: 2 }}>
-                <span className="sp-caption">{t('modules:grades.title')}</span>
-                <strong className="num" style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}>
+            <div className="sp-stat-row">
+              <div className="sp-stat-cell">
+                <span className="sp-eyebrow">{t('modules:grades.title')}</span>
+                <strong className="sp-stat-value num">
                   <AnimatedNumber value={summary.predictedTotal} suffix="/45" />
                 </strong>
               </div>
-              <div className="sp-row">
-                <Badge tone="accent">
-                  <span className="num">
-                    {t('modules:grades.subjectPoints', {
-                      points: summary.subjectPointsTotal,
-                      count: summary.enteredSubjectsCount,
-                    })}
-                  </span>
-                </Badge>
-                <Badge tone="success">
-                  <span className="num">
-                    {t('modules:grades.coreBonus', { bonus: summary.coreBonusPoints })}
-                  </span>
-                </Badge>
+              <div className="sp-stat-cell">
+                <span className="sp-eyebrow">{t('common:labels.subject')}</span>
+                <strong className="sp-stat-value num">{summary.subjectPointsTotal}</strong>
+                <span className="sp-caption num">
+                  {t('modules:grades.subjectPoints', {
+                    points: summary.subjectPointsTotal,
+                    count: summary.enteredSubjectsCount,
+                  })}
+                </span>
+              </div>
+              <div className="sp-stat-cell">
+                <span className="sp-eyebrow">{t('modules:grades.eeGrade')} / {t('modules:grades.tokGrade')}</span>
+                <strong className="sp-stat-value num">+{summary.coreBonusPoints}</strong>
+                <span className="sp-caption num">
+                  {t('modules:grades.coreBonus', { bonus: summary.coreBonusPoints })}
+                </span>
               </div>
             </div>
 

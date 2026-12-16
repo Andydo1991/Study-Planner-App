@@ -57,6 +57,7 @@ export function QuickSearchModal({
       title={t('modules:search.title')}
       closeLabel={t('common:actions.close')}
       size="md"
+      glass
     >
       <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
         <div style={{ position: 'relative' }}>

@@ -77,51 +77,53 @@ export function TodayDashboard(): JSX.Element {
   const totalToday = data.dueTodayTasks.length;
   const doneToday = data.dueTodayTasks.filter((tk) => tk.status === 'completed').length;
   const ringPct = totalToday > 0 ? (doneToday / totalToday) * 100 : 100;
-  const totalLoad = Math.max(1, totalToday + data.overdueTasks.length);
-  const doneBarPct = Math.round((doneToday / totalLoad) * 100);
-  const overdueBarPct = Math.round((data.overdueTasks.length / totalLoad) * 100);
+  const nowDate = new Date();
+  const hour = nowDate.getHours();
+  const greetingKey =
+    hour < 12
+      ? 'modules:today.greetingMorning'
+      : hour < 18
+        ? 'modules:today.greetingAfternoon'
+        : 'modules:today.greetingEvening';
+  const nowHm = `${String(nowDate.getHours()).padStart(2, '0')}:${String(nowDate.getMinutes()).padStart(2, '0')}`;
+  const urgentExam = data.upcomingExams.find((ex) => {
+    const d = daysBetween(ex.examAt, bootstrap.todayIso);
+    return d >= 0 && d <= 7;
+  });
+  const urgentExamDays = urgentExam ? daysBetween(urgentExam.examAt, bootstrap.todayIso) : null;
 
   return (
-    <div className="sp-stack">
-      <Card>
+    <div className="sp-stack" style={{ gap: 'var(--space-6)' }}>
+      <section className="sp-aurora-band">
         <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-          <div className="sp-row">
+          <div className="sp-row" style={{ gap: 'var(--space-4)' }}>
             <div className={totalToday > 0 && doneToday === totalToday ? 'anim-pulse-once' : undefined}>
-              <ProgressRing percent={ringPct} size={64} strokeWidth={6}>
-                <span className="sp-caption num" style={{ fontWeight: 600 }}>
+              <ProgressRing percent={ringPct} size={68} strokeWidth={7}>
+                <span className="sp-caption num" style={{ fontWeight: 700 }}>
                   {doneToday}/{totalToday}
                 </span>
               </ProgressRing>
             </div>
-            <div className="sp-stack" style={{ gap: 'var(--space-1)', minWidth: 220 }}>
+            <div className="sp-stack" style={{ gap: 'var(--space-1)', minWidth: 240 }}>
               <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
-                <span className="sp-eyebrow">{t('modules:today.title')}</span>
                 <Badge tone="accent">{t('modules:today.weekBadge', { week: data.weekType })}</Badge>
                 {data.overdueTasks.length > 0 ? (
                   <Badge tone="danger">
-                    {t('modules:today.overdueTasks')}: <span className="num">{data.overdueTasks.length}</span>
+                    <span className="sp-spark-dot" aria-hidden="true" />
+                    {t('modules:today.overdueTasks')}:{' '}
+                    <span className="num">{data.overdueTasks.length}</span>
                   </Badge>
                 ) : null}
               </div>
+              <h2 className="sp-display">{t(greetingKey)}</h2>
               <span className="sp-muted">{t('modules:onboarding.subtitle')}</span>
-              <div className="sp-multi-bar" aria-hidden="true">
-                {doneBarPct > 0 ? (
-                  <span style={{ width: `${doneBarPct}%`, background: 'var(--primary)' }} />
-                ) : null}
-                {overdueBarPct > 0 ? (
-                  <span style={{ width: `${overdueBarPct}%`, background: 'var(--spark)' }} />
-                ) : null}
-                <span
-                  style={{
-                    flex: 1,
-                    background: totalToday === 0 && data.overdueTasks.length === 0 ? 'var(--success)' : 'transparent',
-                  }}
-                />
+              <div style={{ maxWidth: 280, marginTop: 'var(--space-1)' }}>
+                <ProgressBar variant="stripe" percent={ringPct} />
               </div>
             </div>
           </div>
           <div className="sp-row">
-            <Button variant="primary" onClick={() => setActiveRoute('focus')}>
+            <Button variant="primary" arrow onClick={() => setActiveRoute('focus')}>
               <Icon name="focus" size={16} />
               <span>{t('modules:focus.title')}</span>
             </Button>
@@ -131,7 +133,45 @@ export function TodayDashboard(): JSX.Element {
             </Button>
           </div>
         </div>
-      </Card>
+      </section>
+
+      {urgentExam && urgentExamDays !== null ? (
+        <section className="sp-chapter-wine">
+          <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+            <div className="sp-stack" style={{ gap: 'var(--space-2)', flex: '1 1 280px' }}>
+              <span className="sp-eyebrow" style={{ color: 'var(--wine-title)' }}>
+                {t('modules:today.upcomingExams')}
+              </span>
+              <h3 className="sp-display" style={{ color: 'var(--wine-title)' }}>
+                {t('modules:today.examChapterTitle')}
+              </h3>
+              <p className="sp-muted" style={{ margin: 0 }}>
+                {urgentExam.title} ·{' '}
+                {formatRelativeDaysLocal(urgentExam.examAt, bootstrap.todayIso, locale)}
+              </p>
+              <div style={{ maxWidth: 320 }}>
+                <ProgressBar
+                  percent={urgentExam.readinessPercent}
+                  label={t('modules:exams.readiness', { percent: urgentExam.readinessPercent })}
+                />
+              </div>
+            </div>
+            <div className="sp-row" style={{ gap: 'var(--space-4)' }}>
+              <div style={{ textAlign: 'right' }}>
+                <div className="sp-stat-value num" style={{ color: 'var(--wine-title)' }}>
+                  {urgentExamDays}
+                </div>
+                <span className="sp-caption">
+                  {formatRelativeDaysLocal(urgentExam.examAt, bootstrap.todayIso, locale)}
+                </span>
+              </div>
+              <Button arrow onClick={() => setActiveRoute('exams')}>
+                {t('modules:today.examChapterAction')}
+              </Button>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {!hasSubjects ? <ZeroSubjectsEmptyState /> : null}
 
@@ -148,24 +188,33 @@ export function TodayDashboard(): JSX.Element {
             <EmptyState icon="timetable" title={t('modules:today.noClassesToday')} />
           ) : (
             <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
-              {data.todayClasses.map(({ slot, subject }) => (
-                <div
-                  key={slot.id}
-                  className="sp-list-item"
-                  style={{ '--subject-color': subject.color } as CSSProperties}
-                >
-                  <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
-                    <span className="subject-dot" />
-                    <strong dir="auto">{subject.name}</strong>
-                    {subject.shortName ? (
-                      <SubjectBadge name={subject.name} shortName={subject.shortName} color={subject.color} compact />
-                    ) : null}
+              {data.todayClasses.map(({ slot, subject }) => {
+                const isNow = slot.startTime <= nowHm && nowHm < slot.endTime;
+                return (
+                  <div
+                    key={slot.id}
+                    className="sp-list-item"
+                    style={
+                      {
+                        '--subject-color': subject.color,
+                        ...(isNow ? { background: 'var(--primary-tint)', borderColor: 'var(--primary)' } : {}),
+                      } as CSSProperties
+                    }
+                  >
+                    <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                      {isNow ? <span className="sp-spark-dot" aria-hidden="true" /> : <span className="subject-dot" />}
+                      <strong dir="auto">{subject.name}</strong>
+                      {isNow ? <Badge tone="warning">{t('modules:today.nowLabel')}</Badge> : null}
+                      {subject.shortName ? (
+                        <SubjectBadge name={subject.name} shortName={subject.shortName} color={subject.color} compact />
+                      ) : null}
+                    </div>
+                    <span className="sp-caption num">
+                      {slot.startTime}–{slot.endTime} ({slot.roomOverride ?? subject.room ?? '—'})
+                    </span>
                   </div>
-                  <span className="sp-caption num">
-                    {slot.startTime}–{slot.endTime} ({slot.roomOverride ?? subject.room ?? '—'})
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </Card>

@@ -23,7 +23,13 @@
     "noTasksDue": "Không có bài tập đến hạn hôm nay.",
     "noOverdue": "Không có bài tập quá hạn.",
     "noUpcomingExams": "Chưa có kỳ thi sắp tới.",
-    "noMilestones": "Chưa có mốc IB sắp tới."
+    "noMilestones": "Chưa có mốc IB sắp tới.",
+    "greetingMorning": "Chào buổi sáng.",
+    "greetingAfternoon": "Chào buổi chiều.",
+    "greetingEvening": "Chào buổi tối.",
+    "examChapterTitle": "Cứ bình tĩnh.",
+    "examChapterAction": "Ôn tập",
+    "nowLabel": "Đang học"
   },
   "timetable": {
     "title": "Thời khóa biểu",

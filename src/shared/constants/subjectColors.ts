@@ -1,18 +1,18 @@
 import type { IbGroup } from '../types/dto';
 
 export const SUBJECT_COLOR_PALETTE = [
-  '#2563eb', // Blue
-  '#7c3aed', // Purple
-  '#0d9488', // Teal
-  '#16a34a', // Green
-  '#d97706', // Amber
-  '#e11d48', // Rose
-  '#0284c7', // Sky
-  '#4f46e5', // Indigo
-  '#059669', // Emerald
-  '#ea580c', // Orange
-  '#db2777', // Pink
-  '#475569', // Slate
+  '#4f7ce0', // Cobalt
+  '#8b6ce0', // Violet
+  '#5baa7a', // Sage
+  '#ee8a3b', // Tangerine
+  '#e0566b', // Rose
+  '#2fa59a', // Teal
+  '#c25bc9', // Orchid
+  '#d9a02e', // Amber
+  '#3fa6d9', // Sky
+  '#8da32e', // Olive
+  '#c0725a', // Clay
+  '#7c7a72', // Stone
 ] as const;
 
 export const LEGACY_TOKEN_TO_HEX: Record<string, string> = {

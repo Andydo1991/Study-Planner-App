@@ -2,58 +2,84 @@
   color-scheme: dark;
 
   /* ---------- Night Ink Surfaces (DARK) ---------- */
-  --bg: #121015;
-  --sidebar-bg: #0d0b10;
-  --surface: #181826;
-  --surface-2: #222033;
-  --surface-hover: #2a2740;
-  --border: #28263a;
-  --border-strong: #3b3754;
+  --bg: #12101b;
+  --sidebar-bg: #0e0c16;
+  --surface: #1b1826;
+  --surface-2: #242033;
+  --surface-3: #2d2940;
+  --surface-hover: #221f31;
+  --border: #2e2a40;
+  --border-strong: #3e3957;
 
   /* ---------- Text ---------- */
-  --text: #f4f2ee;
-  --text-muted: #a49fb3;
-  --text-faint: #6f6a80;
-  --text-on-primary: #121015;
+  --text: #f2efe8;
+  --text-body: #cfcabd;
+  --text-muted: #a39fb3;
+  --text-faint: #6f6a82;
+  --text-on-primary: #12101b;
 
-  /* ---------- Brand: Night Indigo + Moonlight + Spark ---------- */
-  --primary: #918bff;
-  --primary-hover: #a8a3ff;
-  --primary-tint: #252242;
-  --primary-text: #dad8ff;
-  --orchid: #a87cff;
+  /* ---------- Brand: Night Indigo + Orchid + Spark ---------- */
+  --primary: #9189ff;
+  --primary-hover: #a8a2ff;
+  --primary-tint: #25214a;
+  --primary-text: #d0ccff;
+  --orchid: #c27bef;
   --spark: #ff8a6b;
-  --spark-tint: #381f22;
-  --spark-text: #ffc6b0;
+  --spark-text: #ffa78f;
+  --spark-tint: #3a1e1a;
+  --gold: #e3ae55;
+  --gold-text: #e3ae55;
+  --gold-tint: #3a2e12;
 
   /* ---------- Status ---------- */
-  --success: #6ee7b7;
-  --success-tint: #103a2c;
-  --success-text: #c4f1e3;
-  --warning: #f5b841;
-  --warning-tint: #352911;
-  --danger: #ff8a6b;
-  --danger-tint: #3b1b20;
-  --info: #918bff;
-  --info-tint: #252242;
+  --success: #4fd1a1;
+  --success-text: #4fd1a1;
+  --success-tint: #12302a;
+  --warning: var(--gold);
+  --warning-text: var(--gold-text);
+  --warning-tint: var(--gold-tint);
+  --danger: #ff7a8c;
+  --danger-text: #ff7a8c;
+  --danger-tint: #3b1822;
+  --info: var(--primary);
+  --info-tint: var(--primary-tint);
 
-  /* ---------- Editorial Feature Surfaces ---------- */
-  --hero-focus-bg:
-    radial-gradient(ellipse at 82% 28%, rgba(139, 92, 224, 0.38), transparent 58%),
-    linear-gradient(135deg, #161332 0%, #241d52 100%);
-  --hero-focus-border: #352e63;
-  --hero-focus-text: #f5f3ff;
+  /* ---------- Task / Revision Stage Pills ---------- */
+  --stage-todo-bg: #2d2940;
+  --stage-todo-fg: #cfcabd;
+  --stage-doing-bg: #2c2760;
+  --stage-doing-fg: #d0ccff;
+  --stage-review-bg: #4a2a22;
+  --stage-review-fg: #ffc6b0;
+  --stage-done-bg: #16403a;
+  --stage-done-fg: #c4f1e3;
+
+  /* ---------- Signature: Study Stripe & Aurora ---------- */
+  --stripe: linear-gradient(90deg, #9189ff 0 33.33%, #c27bef 33.33% 66.66%, #ff8a6b 66.66% 100%);
+  --aurora:
+    radial-gradient(60% 90% at 12% 0%, rgba(145, 137, 255, 0.24), transparent 62%),
+    radial-gradient(45% 80% at 55% 0%, rgba(194, 123, 239, 0.16), transparent 62%),
+    radial-gradient(50% 90% at 90% 0%, rgba(255, 138, 107, 0.16), transparent 62%);
+
+  /* ---------- Glass ---------- */
+  --glass-bg: rgba(27, 24, 38, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.08);
+
+  /* ---------- Legacy chapter aliases (compat) ---------- */
+  --hero-focus-bg: var(--night);
+  --hero-focus-border: var(--night-control);
+  --hero-focus-text: var(--night-title);
   --hero-focus-muted: #c6c1e2;
   --surface-exam: #261422;
   --surface-exam-border: #4a2438;
   --surface-review: #103a2c;
   --surface-review-border: #1d5744;
 
-  /* ---------- Elevation (prefer borders over shadows) ---------- */
+  /* ---------- Elevation ---------- */
   --shadow-sm: none;
   --shadow-md: 0 0 0 1px var(--border);
-  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55);
 
   /* ---------- Focus ---------- */
-  --focus-ring: 0 0 0 3px rgba(145, 139, 255, 0.45);
+  --focus-ring: 0 0 0 3px rgba(145, 137, 255, 0.45);
 }
