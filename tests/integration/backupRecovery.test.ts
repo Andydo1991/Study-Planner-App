@@ -93,4 +93,77 @@ describe('JSON export/import, auto-backup & corrupted-DB recovery', () => {
       rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
     }
   });
+
+  it('imports a legacy v1 export bundle and maps colorToken and shortCode cleanly', async () => {
+    const db = openDatabase(':memory:');
+    await runMigrations(db, resolve('migrations'));
+    const services = createAppServices(db);
+
+    const legacyV1Bundle = {
+      schemaVersion: 1,
+      exportedAt: '2026-09-01T10:00:00.000Z',
+      appVersion: '1.0.0-rc.1',
+      data: {
+        settings: [],
+        subjects: [
+          {
+            id: 'legacy-sub-1',
+            name: 'Legacy Visual Arts',
+            shortCode: 'ART',
+            level: 'SL',
+            colorToken: 'subject-rose',
+            teacher: 'Ms. Chen',
+            room: 'Studio 2',
+            sortOrder: 0,
+            archivedAt: null,
+            createdAt: '2026-09-01T10:00:00.000Z',
+            updatedAt: '2026-09-01T10:00:00.000Z',
+          },
+        ],
+        timetableSlots: [],
+        tasks: [
+          {
+            id: 'legacy-task-1',
+            subjectId: 'legacy-sub-1',
+            title: 'Portfolio Sketch',
+            description: null,
+            dueAt: null,
+            status: 'pending',
+            priority: 'medium',
+            estimatedMinutes: 45,
+            source: 'manual',
+            completedAt: null,
+            createdAt: '2026-09-01T10:00:00.000Z',
+            updatedAt: '2026-09-01T10:00:00.000Z',
+          },
+        ],
+        subtasks: [],
+        exams: [],
+        examRevisionItems: [],
+        grades: [],
+        focusSessions: [],
+        ibCoreItems: [],
+        ibMilestones: [],
+        casLogs: [],
+        reminders: [],
+      },
+    };
+
+    const parsed = ExportBundleSchema.safeParse(legacyV1Bundle);
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+
+    const impRes = services.export.importBundle(parsed.data);
+    expect(impRes.ok).toBe(true);
+    const importedSubjects = services.subjects.list();
+    expect(importedSubjects).toHaveLength(1);
+    expect(importedSubjects[0]).toMatchObject({
+      name: 'Legacy Visual Arts',
+      shortName: 'ART',
+      color: '#e11d48',
+      countsTowardTotal: true,
+    });
+    expect(services.tasks.list({ status: 'all' })).toHaveLength(1);
+    db.close();
+  });
 });
