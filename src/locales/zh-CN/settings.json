@@ -3,6 +3,7 @@
   "saved": "设置已保存",
   "groups": {
     "general": "通用",
+    "subjects": "科目设置",
     "startup": "启动与后台",
     "notifications": "通知提醒",
     "timetable": "课程表",
@@ -70,7 +71,14 @@
     "autoStartNext": "自动开始下一阶段"
   },
   "grades": {
-    "targetTotal": "目标 IB 总分 (24-45)"
+    "gradingScale": "评分制",
+    "scaleIb": "IB 1–7 分制",
+    "scalePercentage": "百分比 (0–100%)",
+    "scaleCustomMax": "自定义满分制",
+    "customMaxGrade": "自定义最高分数",
+    "showIbTotal": "显示 IB 文凭预估总分（满分 45）",
+    "ibCoreSection": "IB 核心模块",
+    "targetTotal": "目标 IB 总分 (1-45)"
   },
   "data": {
     "autoBackupEnabled": "启用每日自动 SQLite 备份",
@@ -80,7 +88,10 @@
     "importJson": "导入 JSON",
     "createBackup": "立即创建备份",
     "restoreBackup": "恢复",
-    "loadSample": "加载 IB 示例数据",
+    "loadSample": "加载示例数据",
+    "loadSampleData": "加载示例数据",
+    "removeSampleData": "清除示例数据",
+    "sampleRemoved": "已清除所有示例数据。",
     "resetAndLoadSample": "重置并加载示例数据",
     "dataFolder": "本地数据目录",
     "backupsList": "可用备份列表",

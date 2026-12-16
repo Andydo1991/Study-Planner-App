@@ -28,6 +28,8 @@
     "quickAdd": "Thêm nhanh bài tập",
     "archive": "Lưu trữ",
     "restore": "Khôi phục",
+    "moveUp": "Di chuyển lên",
+    "moveDown": "Di chuyển xuống",
     "reload": "Tải lại"
   },
   "weekdays": {

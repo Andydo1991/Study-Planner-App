@@ -1,6 +1,13 @@
 {
   "validation": {
-    "invalidInput": "请检查您的输入后重试。"
+    "invalidInput": "请检查您的输入后重试。",
+    "required": "此字段为必填项。"
+  },
+  "subjects": {
+    "nameRequired": "科目名称为必填项。",
+    "duplicateName": "已存在同名的活跃科目。",
+    "shortNameTooLong": "简称不能超过 6 个字符。",
+    "invalidColor": "请输入有效的十六进制颜色代码（例如 #2563eb）。"
   },
   "common": {
     "notFound": "未找到请求的项目。",

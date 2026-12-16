@@ -28,6 +28,8 @@
     "quickAdd": "Quick Add Task",
     "archive": "Archive",
     "restore": "Restore",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "reload": "Reload"
   },
   "weekdays": {

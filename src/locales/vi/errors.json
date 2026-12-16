@@ -1,6 +1,13 @@
 {
   "validation": {
-    "invalidInput": "Vui lòng kiểm tra lại thông tin đã nhập."
+    "invalidInput": "Vui lòng kiểm tra lại thông tin đã nhập.",
+    "required": "Trường này là bắt buộc."
+  },
+  "subjects": {
+    "nameRequired": "Tên môn học là bắt buộc.",
+    "duplicateName": "Đã tồn tại một môn học đang hoạt động với tên này.",
+    "shortNameTooLong": "Tên viết tắt không được vượt quá 6 ký tự.",
+    "invalidColor": "Vui lòng nhập mã màu hex hợp lệ (vd: #2563eb)."
   },
   "common": {
     "notFound": "Không tìm thấy mục được yêu cầu.",

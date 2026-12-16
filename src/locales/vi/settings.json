@@ -3,6 +3,7 @@
   "saved": "Đã lưu cài đặt",
   "groups": {
     "general": "Chung",
+    "subjects": "Môn học",
     "startup": "Khởi động & Chạy nền",
     "notifications": "Thông báo",
     "timetable": "Thời khóa biểu",
@@ -70,7 +71,14 @@
     "autoStartNext": "Tự động bắt đầu phiên kế tiếp"
   },
   "grades": {
-    "targetTotal": "Mục tiêu tổng điểm IB (24-45)"
+    "gradingScale": "Thang điểm",
+    "scaleIb": "Thang điểm IB 1–7",
+    "scalePercentage": "Phần trăm (0–100%)",
+    "scaleCustomMax": "Điểm tối đa tùy chỉnh",
+    "customMaxGrade": "Điểm tối đa tùy chỉnh",
+    "showIbTotal": "Hiển thị tổng điểm dự kiến IB (thang 45)",
+    "ibCoreSection": "Các mục Cốt lõi IB",
+    "targetTotal": "Mục tiêu tổng điểm IB (1-45)"
   },
   "data": {
     "autoBackupEnabled": "Tự động sao lưu SQLite hằng ngày",
@@ -80,7 +88,10 @@
     "importJson": "Nhập JSON",
     "createBackup": "Tạo bản sao lưu ngay",
     "restoreBackup": "Khôi phục",
-    "loadSample": "Nạp dữ liệu mẫu IB",
+    "loadSample": "Nạp dữ liệu mẫu",
+    "loadSampleData": "Nạp dữ liệu mẫu",
+    "removeSampleData": "Xóa dữ liệu mẫu",
+    "sampleRemoved": "Đã xóa toàn bộ dữ liệu mẫu.",
     "resetAndLoadSample": "Đặt lại & Nạp dữ liệu mẫu",
     "dataFolder": "Thư mục dữ liệu cục bộ",
     "backupsList": "Các bản sao lưu hiện có",

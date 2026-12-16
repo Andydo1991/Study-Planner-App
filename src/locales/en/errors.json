@@ -1,6 +1,13 @@
 {
   "validation": {
-    "invalidInput": "Please check your input and try again."
+    "invalidInput": "Please check your input and try again.",
+    "required": "This field is required."
+  },
+  "subjects": {
+    "nameRequired": "Subject name is required.",
+    "duplicateName": "An active subject with this name already exists.",
+    "shortNameTooLong": "Short name must be 6 characters or fewer.",
+    "invalidColor": "Please enter a valid hex color (e.g. #2563eb)."
   },
   "common": {
     "notFound": "The requested item was not found.",

@@ -28,6 +28,8 @@
     "quickAdd": "快速添加作业",
     "archive": "归档",
     "restore": "恢复",
+    "moveUp": "上移",
+    "moveDown": "下移",
     "reload": "重新加载"
   },
   "weekdays": {

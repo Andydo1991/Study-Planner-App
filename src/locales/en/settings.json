@@ -3,6 +3,7 @@
   "saved": "Settings saved",
   "groups": {
     "general": "General",
+    "subjects": "Subjects",
     "startup": "Startup & Background",
     "notifications": "Notifications",
     "timetable": "Timetable",
@@ -70,7 +71,14 @@
     "autoStartNext": "Auto-start next session"
   },
   "grades": {
-    "targetTotal": "Target IB Total (24-45)"
+    "gradingScale": "Grading Scale",
+    "scaleIb": "IB 1–7 Scale",
+    "scalePercentage": "Percentage (0–100%)",
+    "scaleCustomMax": "Custom Max Score",
+    "customMaxGrade": "Custom Maximum Grade",
+    "showIbTotal": "Show IB Diploma Predicted Total (out of 45)",
+    "ibCoreSection": "IB Core Modules",
+    "targetTotal": "Target IB Total (1-45)"
   },
   "data": {
     "autoBackupEnabled": "Enable automatic daily SQLite backup",
@@ -80,7 +88,10 @@
     "importJson": "Import JSON",
     "createBackup": "Create Backup Now",
     "restoreBackup": "Restore",
-    "loadSample": "Load Sample IB Data",
+    "loadSample": "Load Sample Data",
+    "loadSampleData": "Load Sample Data",
+    "removeSampleData": "Remove Sample Data",
+    "sampleRemoved": "All sample data has been removed.",
     "resetAndLoadSample": "Reset & Load Sample Data",
     "dataFolder": "Local Data Folder",
     "backupsList": "Available Backups",
