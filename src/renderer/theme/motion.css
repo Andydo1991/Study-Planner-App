@@ -191,7 +191,6 @@
 .anim-pulse-once { animation: sp-pulse-once calc(320ms * var(--motion-scale)) var(--ease-spring) both; }
 
 .anim-toast {
-  position: relative;
   overflow: hidden;
   animation: sp-toast-in calc(var(--dur-slow) * var(--motion-scale)) var(--ease-out) both;
 }
