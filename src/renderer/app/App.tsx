@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SubjectDto } from '../../shared/types/dto';
+import { formatDateTimeLocal } from '../../shared/i18n/formatters';
+import type { SubjectDto, SupportedLocale } from '../../shared/types/dto';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useAppStore } from '../store/useAppStore';
 import { useTimerStore } from '../store/useTimerStore';
@@ -175,6 +176,15 @@ export function App(): JSX.Element {
     }
   };
 
+  const currentLocale = (i18n.language as SupportedLocale) || bootstrap.locale;
+  const formattedTopDate = formatDateTimeLocal(
+    bootstrap.todayIso,
+    currentLocale,
+    settings?.general.dateFormat ?? 'auto',
+    settings?.general.timeFormat ?? '24h',
+    false,
+  );
+
   return (
     <>
       <RouterShell
@@ -182,7 +192,7 @@ export function App(): JSX.Element {
         navItems={navItems}
         activeRoute={activeRoute}
         onNavigate={setActiveRoute}
-        formattedDate={bootstrap.todayIso}
+        formattedDate={formattedTopDate}
         weekBadgeLabel={t('modules:today.weekBadge', { week: bootstrap.weekType })}
         weekType={bootstrap.weekType}
         searchButtonLabel={t('common:actions.search')}

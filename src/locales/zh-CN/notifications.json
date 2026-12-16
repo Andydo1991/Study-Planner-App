@@ -1,0 +1,49 @@
+{
+  "tray": {
+    "openApp": "打开学习规划",
+    "quickAdd": "快速添加作业",
+    "today": "前往今日概览",
+    "quit": "退出"
+  },
+  "task": {
+    "dueTitle": "作业已到期",
+    "dueTitleBody": "{{title}} 现在到期。",
+    "upcomingTitle": "即将到期的作业",
+    "upcomingTitleBody": "{{title}} 将在 {{minutes}} 分钟后到期。"
+  },
+  "exam": {
+    "upcomingTitle": "即将开始的考试",
+    "upcomingTitleBody": "{{title}} 将在 {{minutes}} 分钟后开始。"
+  },
+  "class": {
+    "upcomingTitle": "即将上课",
+    "upcomingTitleBody": "{{subject}} 将于 {{time}} 开始（{{room}}）。"
+  },
+  "ibMilestone": {
+    "upcomingTitle": "IB 里程碑提醒",
+    "upcomingTitleBody": "{{title}} 将在 {{minutes}} 分钟后到期。"
+  },
+  "dailySummary": {
+    "title": "每日学习摘要",
+    "body": "今日 {{classes}} 节课（第 {{week}} 周），{{tasks}} 项作业到期，{{exams}} 场近期考试。"
+  },
+  "focus": {
+    "workCompleteTitle": "专注时段完成",
+    "workCompleteBody": "干得好！休息一下吧。",
+    "breakCompleteTitle": "休息结束",
+    "breakCompleteBody": "准备好开始下一轮专注了吗？"
+  },
+  "catchUp": {
+    "title": "离线提醒汇总",
+    "summary": "离开期间您错过了 {{count}} 条提醒。"
+  },
+  "test": {
+    "title": "学习规划测试通知",
+    "body": "离线通知功能在此设备上正常工作。"
+  },
+  "actions": {
+    "markDone": "标记完成",
+    "snooze": "稍后 {{minutes}} 分钟"
+  },
+  "linuxNoTrayNotice": "当前桌面环境不支持系统托盘。关闭窗口将直接退出应用。"
+}

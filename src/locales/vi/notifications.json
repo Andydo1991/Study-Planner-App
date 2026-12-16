@@ -1,0 +1,49 @@
+{
+  "tray": {
+    "openApp": "Mở Kế hoạch Học tập",
+    "quickAdd": "Thêm nhanh bài tập",
+    "today": "Đi tới Hôm nay",
+    "quit": "Thoát"
+  },
+  "task": {
+    "dueTitle": "Bài tập đến hạn",
+    "dueTitleBody": "{{title}} đã đến hạn.",
+    "upcomingTitle": "Bài tập sắp đến hạn",
+    "upcomingTitleBody": "{{title}} sẽ đến hạn sau {{minutes}} phút."
+  },
+  "exam": {
+    "upcomingTitle": "Nhắc lịch thi sắp tới",
+    "upcomingTitleBody": "{{title}} bắt đầu sau {{minutes}} phút."
+  },
+  "class": {
+    "upcomingTitle": "Tiết học sắp bắt đầu",
+    "upcomingTitleBody": "{{subject}} bắt đầu lúc {{time}} ({{room}})."
+  },
+  "ibMilestone": {
+    "upcomingTitle": "Nhắc mốc IB",
+    "upcomingTitleBody": "{{title}} đến hạn sau {{minutes}} phút."
+  },
+  "dailySummary": {
+    "title": "Tóm tắt học tập hôm nay",
+    "body": "{{classes}} tiết học hôm nay (Tuần {{week}}), {{tasks}} bài tập đến hạn, {{exams}} kỳ thi sắp tới."
+  },
+  "focus": {
+    "workCompleteTitle": "Hoàn thành phiên tập trung",
+    "workCompleteBody": "Làm tốt lắm! Đã đến giờ nghỉ ngơi.",
+    "breakCompleteTitle": "Hết giờ nghỉ",
+    "breakCompleteBody": "Sẵn sàng cho phiên tập trung tiếp theo chưa?"
+  },
+  "catchUp": {
+    "title": "Tóm tắt nhắc nhở đã bỏ lỡ",
+    "summary": "Bạn đã bỏ lỡ {{count}} nhắc nhở khi vắng mặt."
+  },
+  "test": {
+    "title": "Thông báo thử từ Study Planner",
+    "body": "Thông báo ngoại tuyến đang hoạt động trên thiết bị này."
+  },
+  "actions": {
+    "markDone": "Đánh dấu xong",
+    "snooze": "Báo lại {{minutes}}p"
+  },
+  "linuxNoTrayNotice": "Khay hệ thống không khả dụng trên môi trường này. Đóng cửa sổ sẽ thoát ứng dụng."
+}

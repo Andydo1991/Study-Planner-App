@@ -33,10 +33,10 @@
 | `T-M3-07` |    M3     | Build IB Tracker (IA/EE/TOK milestones + CAS hours) (`ib-tracker/`)                   | [x] Done | AI Agent | 2026-12-16 | IA/EE/TOK tabs + CAS strand logs |
 | `T-M3-08` |    M3     | Build Global Quick Search (`Ctrl/Cmd+K`) & shortcuts                                  | [x] Done | AI Agent | 2026-12-16 | Ctrl/Cmd+K, N, 1..7, comma shortcuts |
 | `T-M3-09` |    M3     | Build First-run Onboarding Wizard & Seed trigger                                      | [x] Done | AI Agent | 2026-12-16 | 4-step wizard + localized IB sample seed |
-| `T-M4-01` |    M4     | Implement `shared/i18n/` detection & `i18next` setup                                  | [ ] Pending |   —   |  —   |       |
-| `T-M4-02` |    M4     | Implement runtime language switching across main & renderer                           | [ ] Pending |   —   |  —   |       |
-| `T-M4-03` |    M4     | Populate 5 JSON namespaces for `en`, `vi`, `zh-CN` + `Intl`                           | [ ] Pending |   —   |  —   |       |
-| `T-M4-04` |    M4     | Implement `check-i18n-parity.mjs` & `i18nParity.test.ts`                              | [ ] Pending |   —   |  —   |       |
+| `T-M4-01` |    M4     | Implement `shared/i18n/` detection & `i18next` setup                                  | [x] Done | AI Agent | 2026-12-16 | OS locale detection + shared bundled resources |
+| `T-M4-02` |    M4     | Implement runtime language switching across main & renderer                           | [x] Done | AI Agent | 2026-12-16 | Live changeLanguage + event:localeChanged |
+| `T-M4-03` |    M4     | Populate 5 JSON namespaces for `en`, `vi`, `zh-CN` + `Intl`                           | [x] Done | AI Agent | 2026-12-16 | 100% translated + Intl date/number/relative formatters |
+| `T-M4-04` |    M4     | Implement `check-i18n-parity.mjs` & `i18nParity.test.ts`                              | [x] Done | AI Agent | 2026-12-16 | 100% key & placeholder parity verified |
 | `T-M5-01` |    M5     | Wire `schedulerRunner.ts` (30s tick, `powerMonitor`, `notification_log`)              | [ ] Pending |   —   |  —   |       |
 | `T-M5-02` |    M5     | Implement `nativeNotifier.ts` (per-OS, catch-up, actions, test)                       | [ ] Pending |   —   |  —   |       |
 | `T-M5-03` |    M5     | Implement `trayManager.ts` (translated menu, Linux no-tray fallback)                  | [ ] Pending |   —   |  —   |       |

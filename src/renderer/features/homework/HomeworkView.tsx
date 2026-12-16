@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SubjectDto, TaskPriority, TaskWithSubtasksDto } from '../../../shared/types/dto';
+import { formatDateTimeLocal } from '../../../shared/i18n/formatters';
+import type {
+  SubjectDto,
+  SupportedLocale,
+  TaskPriority,
+  TaskWithSubtasksDto,
+} from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import { Badge, Button, Card, EmptyState, Input, Select } from '../../ui';
 import { TaskFormModal } from './TaskFormModal';
 
 export function HomeworkView(): JSX.Element {
-  const { t } = useTranslation(['modules', 'common']);
+  const { t, i18n } = useTranslation(['modules', 'common']);
+  const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
 
@@ -176,7 +183,14 @@ export function HomeworkView(): JSX.Element {
                   </div>
 
                   {task.dueAt ? (
-                    <span className="sp-muted">{new Date(task.dueAt).toLocaleString()}</span>
+                    <span className="sp-muted">
+                      {formatDateTimeLocal(
+                        task.dueAt,
+                        (i18n.language as SupportedLocale) || 'en',
+                        settings?.general.dateFormat ?? 'auto',
+                        settings?.general.timeFormat ?? '24h',
+                      )}
+                    </span>
                   ) : null}
 
                   <div className="sp-stack" style={{ paddingLeft: 'var(--space-4)' }}>

@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "学习规划",
+    "offlineBadge": "100% 离线"
+  },
+  "nav": {
+    "today": "今日概览",
+    "timetable": "课程表",
+    "homework": "作业任务",
+    "exams": "考试安排",
+    "grades": "成绩统计",
+    "focus": "专注计时",
+    "ibTracker": "IB 核心追踪",
+    "settings": "设置"
+  },
+  "actions": {
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "add": "添加",
+    "close": "关闭",
+    "confirm": "确认",
+    "back": "返回",
+    "next": "下一步",
+    "finish": "完成",
+    "search": "搜索 (Ctrl+K)",
+    "quickAdd": "快速添加作业",
+    "archive": "归档",
+    "restore": "恢复",
+    "reload": "重新加载"
+  },
+  "weekdays": {
+    "1": "星期一",
+    "2": "星期二",
+    "3": "星期三",
+    "4": "星期四",
+    "5": "星期五",
+    "6": "星期六",
+    "7": "星期日"
+  },
+  "labels": {
+    "subject": "科目",
+    "none": "无",
+    "all": "全部",
+    "status": "状态",
+    "title": "标题",
+    "notes": "备注",
+    "date": "日期",
+    "time": "时间",
+    "loading": "加载中..."
+  }
+}

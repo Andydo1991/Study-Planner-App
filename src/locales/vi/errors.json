@@ -1,0 +1,23 @@
+{
+  "validation": {
+    "invalidInput": "Vui lòng kiểm tra lại thông tin đã nhập."
+  },
+  "common": {
+    "notFound": "Không tìm thấy mục được yêu cầu.",
+    "internalError": "Đã xảy ra lỗi nội bộ không mong muốn."
+  },
+  "timetable": {
+    "invalidTimeRange": "Giờ kết thúc phải sau giờ bắt đầu."
+  },
+  "grades": {
+    "scoreOrIbRequired": "Hãy nhập điểm IB (1–7) hoặc điểm số.",
+    "maxScoreRequired": "Điểm tối đa phải lớn hơn 0 khi nhập điểm số."
+  },
+  "data": {
+    "unsupportedSchemaVersion": "Tệp xuất này được tạo bởi phiên bản lược đồ mới hơn.",
+    "invalidImportFile": "Tệp đã chọn không phải là tệp JSON hợp lệ của Study Planner."
+  },
+  "db": {
+    "corrupted": "Kiểm tra toàn vẹn cơ sở dữ liệu thất bại."
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "title": "设置",
+  "saved": "设置已保存",
+  "groups": {
+    "general": "通用",
+    "startup": "启动与后台",
+    "notifications": "通知提醒",
+    "timetable": "课程表",
+    "focus": "专注计时",
+    "grades": "成绩计算",
+    "data": "数据与备份",
+    "shortcuts": "快捷键",
+    "about": "关于"
+  },
+  "general": {
+    "language": "界面语言",
+    "theme": "外观主题",
+    "themes": {
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统"
+    },
+    "firstDayOfWeek": "每周第一天",
+    "monday": "星期一",
+    "sunday": "星期日",
+    "timeFormat": "时间格式",
+    "dateFormat": "日期格式",
+    "defaultScreen": "默认启动页面"
+  },
+  "startup": {
+    "launchAtLogin": "登录时自动启动",
+    "startMinimized": "启动时最小化到托盘（下次登录生效）",
+    "closeToTray": "关闭窗口时最小化到系统托盘",
+    "noTrayWarning": "当前桌面未检测到系统托盘支持；关闭窗口将安全退出应用。"
+  },
+  "notifications": {
+    "masterEnabled": "启用通知提醒",
+    "types": {
+      "tasks": "作业截止提醒",
+      "exams": "考试提醒",
+      "classes": "上课提醒（A/B 周）",
+      "ibMilestones": "IB 核心里程碑提醒",
+      "dailySummary": "每日摘要",
+      "focusEnd": "专注计时结束提醒"
+    },
+    "taskLeadMinutes": "作业提前提醒（分钟，逗号分隔）",
+    "examLeadMinutes": "考试提前提醒（分钟，逗号分隔）",
+    "classReminderMinutes": "上课提前提醒（分钟）",
+    "dailySummaryTime": "每日摘要发送时间",
+    "quietHoursEnabled": "启用免打扰时段",
+    "quietHoursStart": "免打扰开始时间",
+    "quietHoursEnd": "免打扰结束时间",
+    "soundEnabled": "播放提醒提示音",
+    "snoozeDurations": "稍后提醒选项（分钟，逗号分隔）",
+    "sendTest": "发送测试通知",
+    "testSent": "已发送测试通知。",
+    "permissionStatus": "系统通知权限状态：{{status}}"
+  },
+  "timetable": {
+    "weekAbStartDate": "A/B 周参考起始日期",
+    "weekAbStartType": "参考周类型",
+    "schoolDays": "上课日（1=周一 .. 7=周日）",
+    "defaultPeriodMinutes": "默认每节课时长（分钟）"
+  },
+  "focus": {
+    "workMinutes": "专注时长（分钟）",
+    "shortBreakMinutes": "短休息时长（分钟）",
+    "longBreakMinutes": "长休息时长（分钟）",
+    "longBreakInterval": "长休息间隔专注次数",
+    "autoStartNext": "自动开始下一阶段"
+  },
+  "grades": {
+    "targetTotal": "目标 IB 总分 (24-45)"
+  },
+  "data": {
+    "autoBackupEnabled": "启用每日自动 SQLite 备份",
+    "backupRetentionCount": "保留备份数量",
+    "casTargetHours": "CAS 各维度参考目标时长",
+    "exportJson": "导出 JSON",
+    "importJson": "导入 JSON",
+    "createBackup": "立即创建备份",
+    "restoreBackup": "恢复",
+    "loadSample": "加载 IB 示例数据",
+    "resetAndLoadSample": "重置并加载示例数据",
+    "dataFolder": "本地数据目录",
+    "backupsList": "可用备份列表",
+    "exportSuccess": "数据已导出至 {{path}}",
+    "importSuccess": "数据导入成功。",
+    "backupCreated": "已创建备份：{{name}}",
+    "backupRestored": "备份恢复成功。"
+  },
+  "shortcuts": {
+    "globalQuickAdd": "全局快速添加快捷键（例如 CommandOrControl+Shift+Space）",
+    "inAppList": "应用内快捷键",
+    "searchShortcut": "Ctrl/Cmd + K — 快速搜索",
+    "newTaskShortcut": "Ctrl/Cmd + N — 快速添加作业",
+    "navShortcut": "Ctrl/Cmd + 1..7 — 切换模块",
+    "settingsShortcut": "Ctrl/Cmd + , — 打开设置"
+  },
+  "about": {
+    "version": "版本 {{version}}",
+    "runtime": "Electron {{electron}} · Node {{node}}",
+    "offlineStatus": "100% 离线模式 — 无遥测与网络请求",
+    "license": "许可证：MIT",
+    "openManual": "查看用户手册"
+  }
+}

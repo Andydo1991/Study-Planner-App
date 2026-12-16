@@ -1,0 +1,107 @@
+{
+  "title": "Cài đặt",
+  "saved": "Đã lưu cài đặt",
+  "groups": {
+    "general": "Chung",
+    "startup": "Khởi động & Chạy nền",
+    "notifications": "Thông báo",
+    "timetable": "Thời khóa biểu",
+    "focus": "Tập trung",
+    "grades": "Điểm số",
+    "data": "Dữ liệu & Sao lưu",
+    "shortcuts": "Phím tắt",
+    "about": "Giới thiệu"
+  },
+  "general": {
+    "language": "Ngôn ngữ",
+    "theme": "Giao diện",
+    "themes": {
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Theo hệ thống"
+    },
+    "firstDayOfWeek": "Ngày đầu tuần",
+    "monday": "Thứ Hai",
+    "sunday": "Chủ Nhật",
+    "timeFormat": "Định dạng giờ",
+    "dateFormat": "Định dạng ngày",
+    "defaultScreen": "Màn hình mặc định"
+  },
+  "startup": {
+    "launchAtLogin": "Khởi động cùng hệ thống",
+    "startMinimized": "Thu nhỏ xuống khay khi khởi động (áp dụng lần đăng nhập sau)",
+    "closeToTray": "Nút đóng thu nhỏ xuống khay hệ thống",
+    "noTrayWarning": "Không phát hiện khay hệ thống trên màn hình này; đóng cửa sổ sẽ thoát ứng dụng an toàn."
+  },
+  "notifications": {
+    "masterEnabled": "Bật thông báo",
+    "types": {
+      "tasks": "Nhắc hạn bài tập",
+      "exams": "Nhắc lịch thi",
+      "classes": "Nhắc giờ học (Tuần A/B)",
+      "ibMilestones": "Nhắc mốc Cốt lõi IB",
+      "dailySummary": "Tóm tắt hằng ngày",
+      "focusEnd": "Kết thúc phiên tập trung"
+    },
+    "taskLeadMinutes": "Nhắc trước hạn bài tập (phút, cách nhau bởi dấu phẩy)",
+    "examLeadMinutes": "Nhắc trước kỳ thi (phút, cách nhau bởi dấu phẩy)",
+    "classReminderMinutes": "Nhắc trước giờ học (phút)",
+    "dailySummaryTime": "Giờ gửi tóm tắt hằng ngày",
+    "quietHoursEnabled": "Bật giờ yên tĩnh",
+    "quietHoursStart": "Bắt đầu giờ yên tĩnh",
+    "quietHoursEnd": "Kết thúc giờ yên tĩnh",
+    "soundEnabled": "Phát âm thanh thông báo",
+    "snoozeDurations": "Thời gian báo lại (phút, cách nhau bởi dấu phẩy)",
+    "sendTest": "Gửi thông báo thử",
+    "testSent": "Đã gửi thông báo thử.",
+    "permissionStatus": "Trạng thái quyền thông báo hệ điều hành: {{status}}"
+  },
+  "timetable": {
+    "weekAbStartDate": "Ngày bắt đầu tuần tham chiếu A/B",
+    "weekAbStartType": "Loại tuần tham chiếu",
+    "schoolDays": "Ngày đi học (1=T2 .. 7=CN)",
+    "defaultPeriodMinutes": "Thời lượng tiết mặc định (phút)"
+  },
+  "focus": {
+    "workMinutes": "Thời gian tập trung (phút)",
+    "shortBreakMinutes": "Nghỉ ngắn (phút)",
+    "longBreakMinutes": "Nghỉ dài (phút)",
+    "longBreakInterval": "Số phiên trước khi nghỉ dài",
+    "autoStartNext": "Tự động bắt đầu phiên kế tiếp"
+  },
+  "grades": {
+    "targetTotal": "Mục tiêu tổng điểm IB (24-45)"
+  },
+  "data": {
+    "autoBackupEnabled": "Tự động sao lưu SQLite hằng ngày",
+    "backupRetentionCount": "Số bản sao lưu giữ lại",
+    "casTargetHours": "Mục tiêu giờ CAS tham khảo mỗi nhánh",
+    "exportJson": "Xuất JSON",
+    "importJson": "Nhập JSON",
+    "createBackup": "Tạo bản sao lưu ngay",
+    "restoreBackup": "Khôi phục",
+    "loadSample": "Nạp dữ liệu mẫu IB",
+    "resetAndLoadSample": "Đặt lại & Nạp dữ liệu mẫu",
+    "dataFolder": "Thư mục dữ liệu cục bộ",
+    "backupsList": "Các bản sao lưu hiện có",
+    "exportSuccess": "Đã xuất dữ liệu ra {{path}}",
+    "importSuccess": "Đã nhập dữ liệu thành công.",
+    "backupCreated": "Đã tạo bản sao lưu: {{name}}",
+    "backupRestored": "Đã khôi phục bản sao lưu thành công."
+  },
+  "shortcuts": {
+    "globalQuickAdd": "Phím tắt toàn cục thêm nhanh bài tập (vd: CommandOrControl+Shift+Space)",
+    "inAppList": "Phím tắt trong ứng dụng",
+    "searchShortcut": "Ctrl/Cmd + K — Tìm kiếm nhanh",
+    "newTaskShortcut": "Ctrl/Cmd + N — Thêm nhanh bài tập",
+    "navShortcut": "Ctrl/Cmd + 1..7 — Chuyển màn hình",
+    "settingsShortcut": "Ctrl/Cmd + , — Mở Cài đặt"
+  },
+  "about": {
+    "version": "Phiên bản {{version}}",
+    "runtime": "Electron {{electron}} · Node {{node}}",
+    "offlineStatus": "Chế độ Ngoại tuyến 100% — Không thu thập dữ liệu hay kết nối mạng",
+    "license": "Giấy phép: MIT",
+    "openManual": "Xem Hướng dẫn Sử dụng"
+  }
+}

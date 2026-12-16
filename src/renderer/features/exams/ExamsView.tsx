@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ExamWithChecklistDto, SubjectDto } from '../../../shared/types/dto';
+import { formatDateTimeLocal, formatRelativeDaysLocal } from '../../../shared/i18n/formatters';
+import type { ExamWithChecklistDto, SubjectDto, SupportedLocale } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import { Badge, Button, Card, EmptyState, Input, Modal, Select } from '../../ui';
 
 export function ExamsView(): JSX.Element {
-  const { t } = useTranslation(['modules', 'common']);
+  const { t, i18n } = useTranslation(['modules', 'common']);
+  const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
 
@@ -136,8 +138,19 @@ export function ExamsView(): JSX.Element {
               >
                 <div className="sp-stack">
                   <span className="sp-muted">
-                    {new Date(exam.examAt).toLocaleString()} · {exam.durationMinutes}m
-                    {exam.paperName ? ` · ${exam.paperName}` : ''}
+                    {formatDateTimeLocal(
+                      exam.examAt,
+                      (i18n.language as SupportedLocale) || 'en',
+                      settings?.general.dateFormat ?? 'auto',
+                      settings?.general.timeFormat ?? '24h',
+                    )}{' '}
+                    (
+                    {formatRelativeDaysLocal(
+                      exam.examAt,
+                      new Date().toISOString(),
+                      (i18n.language as SupportedLocale) || 'en',
+                    )}
+                    ) · {exam.durationMinutes}m{exam.paperName ? ` · ${exam.paperName}` : ''}
                     {exam.location ? ` · ${exam.location}` : ''}
                   </span>
                   <strong>{t('modules:exams.revisionChecklist')}</strong>

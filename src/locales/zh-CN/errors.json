@@ -1,0 +1,23 @@
+{
+  "validation": {
+    "invalidInput": "请检查您的输入后重试。"
+  },
+  "common": {
+    "notFound": "未找到请求的项目。",
+    "internalError": "发生意外的内部错误。"
+  },
+  "timetable": {
+    "invalidTimeRange": "结束时间必须晚于开始时间。"
+  },
+  "grades": {
+    "scoreOrIbRequired": "请输入 IB 1–7 等级或具体分数。",
+    "maxScoreRequired": "输入得分时，满分必须大于 0。"
+  },
+  "data": {
+    "unsupportedSchemaVersion": "此导出文件由更新版本的数据架构生成。",
+    "invalidImportFile": "所选文件不是有效的学习规划 JSON 导出文件。"
+  },
+  "db": {
+    "corrupted": "数据库完整性检查失败。"
+  }
+}

@@ -2,6 +2,10 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { app, type BrowserWindow } from 'electron';
 import { APP_ID } from '../shared/constants/defaults';
+import { IPC_CHANNELS } from '../shared/constants/ipcChannels';
+import { createMainI18n } from '../shared/i18n/initI18next';
+import { normalizeOsLocale } from '../shared/i18n/locales';
+import type { SupportedLocale } from '../shared/types/dto';
 import { acquireSingleInstanceLock } from './app/singleInstance';
 import { installSecurityPolicies } from './app/csp';
 import { createMainWindow } from './app/window';
@@ -55,6 +59,18 @@ async function bootstrapMain(): Promise<void> {
     );
   }
 
+  const detectedLocale = normalizeOsLocale(app.getLocale());
+  let initialLocale: SupportedLocale = detectedLocale;
+  if (services) {
+    const rawSettings = services.settings.getAll();
+    if (rawSettings.onboardingCompleted) {
+      initialLocale = rawSettings.general.language;
+    } else {
+      services.settings.update({ general: { ...rawSettings.general, language: detectedLocale } });
+    }
+  }
+  const mainI18n = await createMainI18n(initialLocale);
+
   registerIpcHandlers({
     services,
     logger,
@@ -62,7 +78,15 @@ async function bootstrapMain(): Promise<void> {
     quarantinedDbPath: null,
     hasTray: false,
     paths: { userDataPath, dbPath, backupsDir, logsDir },
-    getLocale: () => services?.settings.getAll().general.language ?? 'en',
+    getLocale: () => (mainI18n.language as SupportedLocale) ?? 'en',
+    onSettingsUpdated: (updated) => {
+      if (updated.general.language !== mainI18n.language) {
+        void mainI18n.changeLanguage(updated.general.language);
+        mainWindow?.webContents.send(IPC_CHANNELS.EVENT_LOCALE_CHANGED, {
+          locale: updated.general.language,
+        });
+      }
+    },
   });
 
   mainWindow = createMainWindow({

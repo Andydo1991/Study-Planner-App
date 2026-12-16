@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatDateTimeLocal } from '../../../shared/i18n/formatters';
 import type {
   FocusMode,
   FocusSessionDto,
   SubjectDto,
+  SupportedLocale,
   TaskWithSubtasksDto,
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
@@ -17,7 +19,7 @@ function formatMmSs(totalSeconds: number): string {
 }
 
 export function FocusView(): JSX.Element {
-  const { t } = useTranslation(['modules', 'common']);
+  const { t, i18n } = useTranslation(['modules', 'common']);
   const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
@@ -165,7 +167,14 @@ export function FocusView(): JSX.Element {
                   </Badge>{' '}
                   {t('modules:focus.minutesUnit', { count: s.actualMinutes })}
                 </span>
-                <span className="sp-muted">{new Date(s.endedAt).toLocaleString()}</span>
+                <span className="sp-muted">
+                  {formatDateTimeLocal(
+                    s.endedAt,
+                    (i18n.language as SupportedLocale) || 'en',
+                    settings?.general.dateFormat ?? 'auto',
+                    settings?.general.timeFormat ?? '24h',
+                  )}
+                </span>
               </div>
             ))}
           </div>
