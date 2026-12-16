@@ -31,7 +31,8 @@
     "restore": "Restore",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "reload": "Reload"
+    "reload": "Reload",
+    "clear": "Clear"
   },
   "weekdays": {
     "1": "Monday",

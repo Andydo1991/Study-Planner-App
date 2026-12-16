@@ -224,6 +224,7 @@
 
 .anim-modal-backdrop { animation: sp-fade calc(var(--dur-base) * var(--motion-scale)) var(--ease-out) both; }
 .anim-modal-dialog { animation: sp-modal-in calc(var(--dur-slow) * var(--motion-scale)) var(--ease-out) both; }
+.anim-popover { transform-origin: top center; animation: sp-modal-in calc(140ms * var(--motion-scale)) var(--ease-out) both; }
 
 .anim-toast {
   position: relative;

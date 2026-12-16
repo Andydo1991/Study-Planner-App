@@ -4,6 +4,7 @@ export * from './Feedback';
 export * from './Icon';
 export * from './Input';
 export * from './Modal';
+export * from './Popover';
 export * from './Select';
 export * from './Splash';
 export * from './SubjectBadge';

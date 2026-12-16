@@ -31,7 +31,8 @@
     "restore": "恢复",
     "moveUp": "上移",
     "moveDown": "下移",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "clear": "清除"
   },
   "weekdays": {
     "1": "星期一",

@@ -31,7 +31,8 @@
     "restore": "Khôi phục",
     "moveUp": "Di chuyển lên",
     "moveDown": "Di chuyển xuống",
-    "reload": "Tải lại"
+    "reload": "Tải lại",
+    "clear": "Xóa"
   },
   "weekdays": {
     "1": "Thứ Hai",
