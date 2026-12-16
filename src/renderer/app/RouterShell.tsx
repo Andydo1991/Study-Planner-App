@@ -1,6 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import gsap from 'gsap';
 import type { AppScreen, WeekType } from '../../shared/types/dto';
 import { Badge, Button, Icon, type IconName } from '../ui';
+import { useMotion, useSmoothScroll } from '../ui/motion';
 
 export type NavRoute = AppScreen | 'settings';
 
@@ -43,6 +52,7 @@ export function RouterShell({
   onOpenQuickAdd,
   children,
 }: RouterShellProps): JSX.Element {
+  const motionLevel = useMotion();
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('sp-sidebar-collapsed') === '1';
@@ -67,33 +77,90 @@ export function RouterShell({
   const settingsNav = navItems.find((item) => item.id === 'settings');
 
   const navRef = useRef<HTMLElement | null>(null);
+  const indicatorRef = useRef<HTMLSpanElement | null>(null);
+  const indicatorInitRef = useRef(false);
   const btnRefs = useRef<Map<NavRoute, HTMLButtonElement>>(new Map());
-  const [indicator, setIndicator] = useState({ top: 0, height: 36, ready: false });
-  const [canAnimate, setCanAnimate] = useState(false);
+  const contentRef = useRef<HTMLElement | null>(null);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  const stripeRef = useRef<HTMLDivElement | null>(null);
 
-  const measureIndicator = useCallback(() => {
-    const btn = btnRefs.current.get(activeRoute);
-    if (!btn) return;
-    setIndicator({ top: btn.offsetTop, height: btn.offsetHeight, ready: true });
-  }, [activeRoute]);
+  useSmoothScroll(contentRef, activeRoute);
+
+  const positionIndicator = useCallback(
+    (animateSlide: boolean) => {
+      const btn = btnRefs.current.get(activeRoute);
+      const pill = indicatorRef.current;
+      if (!btn || !pill) return;
+
+      pill.style.opacity = '1';
+      if (!animateSlide || !indicatorInitRef.current || motionLevel === 'off') {
+        gsap.set(pill, { y: btn.offsetTop, height: btn.offsetHeight });
+        indicatorInitRef.current = true;
+        return;
+      }
+      gsap.to(pill, {
+        y: btn.offsetTop,
+        height: btn.offsetHeight,
+        duration: motionLevel === 'reduced' ? 0.18 : 0.34,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    },
+    [activeRoute, motionLevel],
+  );
 
   useLayoutEffect(() => {
-    measureIndicator();
-  }, [measureIndicator, collapsed, navItems.length]);
+    positionIndicator(true);
+  }, [positionIndicator, collapsed, navItems.length]);
 
   useEffect(() => {
     const navEl = navRef.current;
     if (!navEl || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => measureIndicator());
+    const ro = new ResizeObserver(() => positionIndicator(false));
     ro.observe(navEl);
     return () => ro.disconnect();
-  }, [measureIndicator]);
+  }, [positionIndicator]);
 
-  useEffect(() => {
-    if (!indicator.ready || canAnimate) return;
-    const id = requestAnimationFrame(() => setCanAnimate(true));
-    return () => cancelAnimationFrame(id);
-  }, [indicator.ready, canAnimate]);
+  // GSAP page entrance & Study Stripe draw-in on every route switch.
+  useLayoutEffect(() => {
+    if (motionLevel === 'off') return;
+    const ctx = gsap.context(() => {
+      if (pageRef.current) {
+        if (motionLevel === 'reduced') {
+          gsap.fromTo(
+            pageRef.current,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.18, ease: 'power2.out', clearProps: 'opacity' },
+          );
+        } else {
+          gsap.fromTo(
+            pageRef.current,
+            { opacity: 0, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.34,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            },
+          );
+        }
+      }
+      if (stripeRef.current) {
+        gsap.fromTo(
+          stripeRef.current,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: motionLevel === 'reduced' ? 0.18 : 0.4,
+            ease: 'expo.out',
+            clearProps: 'transform',
+          },
+        );
+      }
+    });
+    return () => ctx.revert();
+  }, [activeRoute, motionLevel]);
 
   const setBtnRef = (id: NavRoute) => (el: HTMLButtonElement | null): void => {
     if (el) btnRefs.current.set(id, el);
@@ -130,26 +197,24 @@ export function RouterShell({
     <div className={`sp-shell ${shellAnimCls} ${collapsed ? 'is-collapsed' : ''}`.trim()}>
       <aside className="sp-sidebar" aria-label={appTitle}>
         <div className="sp-brand-row">
-          {(
-            <div className="sp-brand" aria-hidden={collapsed}>
-              <span
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--primary-tint)',
-                  color: 'var(--primary)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <Icon name="brand" size={18} />
-              </span>
-              <span className="sp-nav-label">{appTitle}</span>
-            </div>
-          )}
+          <div className="sp-brand" aria-hidden={collapsed}>
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--primary-tint)',
+                color: 'var(--primary)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Icon name="brand" size={18} />
+            </span>
+            <span className="sp-nav-label">{appTitle}</span>
+          </div>
           <Button
             variant="ghost"
             iconOnly
@@ -163,16 +228,7 @@ export function RouterShell({
         </div>
 
         <nav ref={navRef} className="sp-nav sp-stack" style={{ gap: 'var(--space-1)', flex: 1 }}>
-          {indicator.ready ? (
-            <span
-              className={`sp-nav-indicator ${canAnimate ? 'is-animated' : ''}`.trim()}
-              aria-hidden="true"
-              style={{
-                transform: `translate3d(0, ${indicator.top}px, 0)`,
-                height: indicator.height,
-              }}
-            />
-          ) : null}
+          <span ref={indicatorRef} className="sp-nav-indicator" aria-hidden="true" style={{ opacity: 0 }} />
           {mainNav.map(renderNavBtn)}
           <div className="sp-sidebar-spacer" />
           {settingsNav ? renderNavBtn(settingsNav) : null}
@@ -183,7 +239,7 @@ export function RouterShell({
         <header className="sp-topbar">
           <div className="sp-title-group">
             <h1 className="sp-page-title">{pageTitle}</h1>
-            <div key={activeRoute} className="sp-title-stripe anim-title-stripe" aria-hidden="true" />
+            <div ref={stripeRef} key={activeRoute} className="sp-title-stripe" aria-hidden="true" />
           </div>
           <div className="sp-row" style={{ gap: 'var(--space-3)' }}>
             <span className="sp-caption num">{formattedDate}</span>
@@ -209,8 +265,8 @@ export function RouterShell({
           </div>
         </header>
 
-        <main className="sp-content">
-          <div key={activeRoute} className="sp-page-container anim-page-enter">
+        <main ref={contentRef} className="sp-content">
+          <div ref={pageRef} key={activeRoute} className="sp-page-container">
             {children}
           </div>
         </main>

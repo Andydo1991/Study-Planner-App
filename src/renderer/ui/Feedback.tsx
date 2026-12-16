@@ -1,6 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { animate } from 'animejs';
+import gsap from 'gsap';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
+import { useMotion, useSvgDraw } from './motion';
 
 export interface BadgeProps {
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'accent' | 'info';
@@ -53,54 +63,57 @@ export function SegmentedControl({
   activeId: string;
   onChange: (id: string) => void;
 }): JSX.Element {
+  const motionLevel = useMotion();
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const thumbRef = useRef<HTMLSpanElement | null>(null);
+  const initRef = useRef(false);
   const btnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const [thumb, setThumb] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
-  const [canAnimate, setCanAnimate] = useState(false);
 
-  const measure = useCallback(() => {
-    const btn = btnRefs.current.get(activeId);
-    if (!btn) return;
-    setThumb({
-      left: btn.offsetLeft,
-      top: btn.offsetTop,
-      width: btn.offsetWidth,
-      height: btn.offsetHeight,
-      ready: true,
-    });
-  }, [activeId]);
+  const positionThumb = useCallback(
+    (animateSlide: boolean) => {
+      const btn = btnRefs.current.get(activeId);
+      const thumbEl = thumbRef.current;
+      if (!btn || !thumbEl) return;
+
+      thumbEl.style.opacity = '1';
+      if (!animateSlide || !initRef.current || motionLevel === 'off') {
+        gsap.set(thumbEl, {
+          x: btn.offsetLeft,
+          y: btn.offsetTop,
+          width: btn.offsetWidth,
+          height: btn.offsetHeight,
+        });
+        initRef.current = true;
+        return;
+      }
+      gsap.to(thumbEl, {
+        x: btn.offsetLeft,
+        y: btn.offsetTop,
+        width: btn.offsetWidth,
+        height: btn.offsetHeight,
+        duration: motionLevel === 'reduced' ? 0.16 : 0.32,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    },
+    [activeId, motionLevel],
+  );
 
   useLayoutEffect(() => {
-    measure();
-  }, [measure, items.length]);
+    positionThumb(true);
+  }, [positionThumb, items.length]);
 
   useEffect(() => {
     const el = trackRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => measure());
+    const ro = new ResizeObserver(() => positionThumb(false));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [measure]);
-
-  useEffect(() => {
-    if (!thumb.ready || canAnimate) return;
-    const id = requestAnimationFrame(() => setCanAnimate(true));
-    return () => cancelAnimationFrame(id);
-  }, [thumb.ready, canAnimate]);
+  }, [positionThumb]);
 
   return (
     <div ref={trackRef} className="sp-segmented" role="tablist">
-      {thumb.ready ? (
-        <span
-          className={`sp-seg-thumb ${canAnimate ? 'is-animated' : ''}`.trim()}
-          aria-hidden="true"
-          style={{
-            transform: `translate3d(${thumb.left}px, ${thumb.top}px, 0)`,
-            width: thumb.width,
-            height: thumb.height,
-          }}
-        />
-      ) : null}
+      <span ref={thumbRef} className="sp-seg-thumb" aria-hidden="true" style={{ opacity: 0 }} />
       {items.map((item) => (
         <button
           key={item.id}
@@ -241,11 +254,31 @@ export function EmptyState({
   icon = 'empty',
   action,
 }: EmptyStateProps): JSX.Element {
+  const iconWrapRef = useRef<HTMLDivElement | null>(null);
+  const sparkRef = useRef<HTMLSpanElement | null>(null);
+  const motionLevel = useMotion();
+
+  useSvgDraw(iconWrapRef, icon);
+
+  useEffect(() => {
+    if (!sparkRef.current || motionLevel === 'off') return;
+    const anim = animate(sparkRef.current, {
+      scale: [0, 1],
+      opacity: [0, 1],
+      duration: 380,
+      delay: 180,
+      ease: 'outBack',
+    });
+    return () => {
+      anim.revert();
+    };
+  }, [icon, motionLevel]);
+
   return (
     <div className="sp-stack sp-empty-aurora anim-empty-rise">
-      <div className="sp-empty-icon-wrap" aria-hidden="true">
+      <div ref={iconWrapRef} className="sp-empty-icon-wrap" aria-hidden="true">
         <Icon name={icon} size={32} />
-        <span className="sp-spark-dot sp-empty-spark" />
+        <span ref={sparkRef} className="sp-spark-dot sp-empty-spark" />
       </div>
       <p
         style={{

@@ -1,13 +1,12 @@
+import { animate, stagger, svg } from 'animejs';
+import gsap from 'gsap';
 import {
-  Children,
-  cloneElement,
-  isValidElement,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
-  type ReactElement,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { getMotionLevel } from './motionPrefs';
 import { useMotion } from './useMotion';
@@ -19,25 +18,51 @@ export function Stagger({
   className?: string;
   children: ReactNode;
 }): JSX.Element {
-  const items = Children.toArray(children);
-  return (
-    <div className={`anim-stagger ${className}`.trim()}>
-      {items.map((child, idx) => {
-        const delayIdx = Math.min(idx, 9);
-        if (isValidElement<{ style?: CSSProperties }>(child)) {
-          return cloneElement(child as ReactElement<{ style?: CSSProperties }>, {
-            style: {
-              ...child.props.style,
-              '--i': delayIdx,
-            } as CSSProperties,
-          });
-        }
-        return (
-          <div key={idx} style={{ '--i': delayIdx } as CSSProperties}>
-            {child}
-          </div>
+  const level = useMotion();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el || level === 'off') return;
+    const targets = Array.from(el.children) as HTMLElement[];
+    if (targets.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      if (level === 'reduced') {
+        gsap.fromTo(
+          targets,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 0.2,
+            stagger: 0.02,
+            ease: 'power2.out',
+            clearProps: 'opacity',
+          },
         );
-      })}
+      } else {
+        gsap.fromTo(
+          targets,
+          { opacity: 0, y: 14, scale: 0.985 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.42,
+            stagger: 0.045,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+    }, el);
+
+    return () => ctx.revert();
+  }, [level]);
+
+  return (
+    <div ref={containerRef} className={className.trim()}>
+      {children}
     </div>
   );
 }
@@ -109,23 +134,20 @@ export function AnimatedNumber({
   useEffect(() => {
     const startVal = prevRef.current;
     prevRef.current = value;
-    if (level === 'off' || level === 'reduced' || Math.abs(value - startVal) < 3) {
+    if (level === 'off' || level === 'reduced' || Math.abs(value - startVal) < 2) {
       setDisplay(value);
       return;
     }
-    const dur = 400;
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (now: number): void => {
-      const p = Math.min(1, (now - t0) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setDisplay(Math.round(startVal + (value - startVal) * eased));
-      if (p < 1) {
-        raf = requestAnimationFrame(tick);
-      }
+    const proxy = { val: startVal };
+    const tween = gsap.to(proxy, {
+      val: value,
+      duration: 0.55,
+      ease: 'power3.out',
+      onUpdate: () => setDisplay(Math.round(proxy.val)),
+    });
+    return () => {
+      tween.kill();
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
   }, [value, level]);
 
   return (
@@ -134,6 +156,35 @@ export function AnimatedNumber({
       {suffix}
     </span>
   );
+}
+
+/**
+ * Draws inline SVG strokes smoothly using Anime.js when mounted or when deps change.
+ */
+export function useSvgDraw(ref: RefObject<HTMLElement | null>, keyDep: string | number = ''): void {
+  const level = useMotion();
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || level === 'off') return;
+    const shapes = root.querySelectorAll('path, circle, rect, line, polyline, polygon');
+    if (shapes.length === 0) return;
+
+    const drawables = svg.createDrawable(shapes);
+    if (drawables.length === 0) return;
+
+    const anim = animate(drawables, {
+      draw: '0 1',
+      opacity: [0.25, 1],
+      duration: level === 'reduced' ? 240 : 520,
+      ease: 'outCubic',
+      delay: stagger(level === 'reduced' ? 20 : 55),
+    });
+
+    return () => {
+      anim.revert();
+    };
+  }, [ref, keyDep, level]);
 }
 
 export function flip(element: HTMLElement | null, firstRect: DOMRect, durationMs = 180): void {

@@ -1,5 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
+import gsap from 'gsap';
+import { useMotion } from './motion';
 
 export interface PopoverProps {
   open: boolean;
@@ -29,6 +40,7 @@ export function Popover({
   className = '',
   children,
 }: PopoverProps): JSX.Element | null {
+  const motionLevel = useMotion();
   const popRef = useRef<HTMLDivElement | null>(null);
   const [coords, setCoords] = useState<PopoverCoords>({ top: 0, left: 0, ready: false });
 
@@ -96,6 +108,22 @@ export function Popover({
     };
   }, [open, anchorRef, onClose, reposition]);
 
+  useLayoutEffect(() => {
+    if (!open || !coords.ready || !popRef.current || motionLevel === 'off') return;
+    const el = popRef.current;
+    const tween =
+      motionLevel === 'reduced'
+        ? gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: 'power2.out', clearProps: 'opacity' })
+        : gsap.fromTo(
+            el,
+            { opacity: 0, y: -6, scale: 0.97 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: 'power3.out', clearProps: 'transform,opacity' },
+          );
+    return () => {
+      tween.kill();
+    };
+  }, [open, coords.ready, motionLevel]);
+
   if (!open) return null;
 
   const style: CSSProperties = {
@@ -111,7 +139,7 @@ export function Popover({
   return createPortal(
     <div
       ref={popRef}
-      className={`sp-popover anim-popover ${className}`.trim()}
+      className={`sp-popover ${className}`.trim()}
       style={style}
     >
       {children}

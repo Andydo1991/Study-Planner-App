@@ -43,7 +43,7 @@ for (const file of walk(OUT_DIR)) {
       const ctxStart = Math.max(0, match.index - 40);
       const ctx = content.slice(ctxStart, match.index + uri.length + 20);
       const isCommentOrLicense =
-        /(@license|http:\/\/fb\.me|https:\/\/reactjs\.org|https:\/\/react\.dev|https:\/\/zod\.dev|https:\/\/github\.com\/|https:\/\/opensource\.org|http:\/\/www\.opensource\.org|https:\/\/developer\.mozilla\.org|http:\/\/json-schema\.org)/.test(
+        /(@license|http:\/\/fb\.me|https:\/\/reactjs\.org|https:\/\/react\.dev|https:\/\/zod\.dev|https:\/\/gsap\.com|https:\/\/github\.com\/|https:\/\/opensource\.org|http:\/\/www\.opensource\.org|https:\/\/developer\.mozilla\.org|http:\/\/json-schema\.org)/.test(
           ctx,
         );
       if (!isCommentOrLicense) {
