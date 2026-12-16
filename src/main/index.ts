@@ -273,13 +273,23 @@ async function bootstrapMain(): Promise<void> {
   wireIpc();
 
   const createWindowInstance = (): BrowserWindow => {
-    const startMin =
-      process.argv.includes('--minimized') &&
-      hasTray &&
-      (services?.settings.getAll().startup.startMinimized ?? true);
+    const rawSettings = services?.settings.getAll();
+    const theme = rawSettings?.general.theme ?? 'system';
+    const isDark = theme === 'dark' || (theme === 'system' && nativeTheme.shouldUseDarkColors);
+    const backgroundColor = isDark ? '#0B1020' : '#F8FAFC';
+    const hiddenFlag = process.argv.includes('--hidden') || process.argv.includes('--minimized');
+    const startMin = hiddenFlag && hasTray && (rawSettings?.startup.startMinimized ?? true);
+    const bootSplash = startMin ? '0' : '1';
     const win = createMainWindow({
       userDataPath,
       startMinimized: startMin,
+      backgroundColor,
+      additionalArguments: [
+        `--boot-theme=${theme}`,
+        `--boot-lang=${initialLocale}`,
+        `--boot-splash=${bootSplash}`,
+        `--boot-version=${app.getVersion()}`,
+      ],
       iconPath: resolveIconPath('icon.png'),
       onCloseAttempt: (event, targetWin) => {
         const closeToTray = services?.settings.getAll().startup.closeToTray ?? true;

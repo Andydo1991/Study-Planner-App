@@ -5,9 +5,18 @@ declare module '*.css' {
   export default classes;
 }
 
+export interface BootInfo {
+  theme: 'light' | 'dark' | 'system';
+  lang: 'en' | 'vi' | 'zh-CN';
+  splash: boolean;
+  version: string;
+}
+
 declare global {
   interface Window {
+    boot?: BootInfo;
     studyPlanner: StudyPlannerAPI;
+    __spBootStart?: number;
   }
 }
 

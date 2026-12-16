@@ -103,4 +103,17 @@ const api: StudyPlannerAPI = {
   },
 };
 
+function readBootArg(prefix: string, fallback: string): string {
+  const hit = process.argv.find((arg) => arg.startsWith(prefix));
+  return hit ? hit.slice(prefix.length) : fallback;
+}
+
+const bootInfo = {
+  theme: readBootArg('--boot-theme=', 'system'),
+  lang: readBootArg('--boot-lang=', 'en'),
+  splash: readBootArg('--boot-splash=', '1') === '1',
+  version: readBootArg('--boot-version=', '1.0.0'),
+} as const;
+
+contextBridge.exposeInMainWorld('boot', bootInfo);
 contextBridge.exposeInMainWorld('studyPlanner', api);

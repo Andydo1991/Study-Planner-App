@@ -5,7 +5,7 @@ import type { SubjectDto, SupportedLocale } from '../../shared/types/dto';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useAppStore } from '../store/useAppStore';
 import { useTimerStore } from '../store/useTimerStore';
-import { Card, Toast } from '../ui';
+import { Card, Toast, finishSplash, startSplashSlowTimer, updateSplashStatus, useMotion } from '../ui';
 import { RouterShell, type NavItem } from './RouterShell';
 import { ExamsView } from '../features/exams/ExamsView';
 import { FocusView } from '../features/focus/FocusView';
@@ -31,6 +31,7 @@ function applyTheme(theme: 'light' | 'dark' | 'system'): void {
 }
 
 export function App(): JSX.Element {
+  useMotion();
   const { t, i18n } = useTranslation(['common', 'modules', 'settings']);
   const {
     bootstrap,
@@ -54,9 +55,13 @@ export function App(): JSX.Element {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadBootstrap = useCallback(async () => {
+    const stopSlow = startSplashSlowTimer(t('common:splash.status.slow'));
+    updateSplashStatus(t('common:splash.status.data'));
     const res = await window.studyPlanner.app.getBootstrap();
     if (!res.ok) {
+      stopSlow();
       setErrorMsg(res.error.messageKey);
+      finishSplash(true);
       return;
     }
     setBootstrap(res.data);
@@ -64,7 +69,10 @@ export function App(): JSX.Element {
     applyTheme(res.data.settings.general?.theme ?? 'system');
     const subRes = await window.studyPlanner.subjects.list({ includeArchived: false });
     if (subRes.ok) setSubjects(subRes.data);
-  }, [i18n, setBootstrap]);
+    stopSlow();
+    updateSplashStatus(t('common:splash.status.ready'));
+    finishSplash(res.data.dbHealth === 'corrupted');
+  }, [i18n, setBootstrap, t]);
 
   useEffect(() => {
     void loadBootstrap();

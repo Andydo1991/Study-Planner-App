@@ -66,6 +66,8 @@ function saveWindowState(statePath: string, win: BrowserWindow): void {
 export interface CreateMainWindowOptions {
   userDataPath: string;
   startMinimized: boolean;
+  backgroundColor: string;
+  additionalArguments: string[];
   iconPath?: string;
   onCloseAttempt: (event: Electron.Event, win: BrowserWindow) => void;
 }
@@ -80,7 +82,8 @@ export function createMainWindow(opts: CreateMainWindowOptions): BrowserWindow {
     ...(state.x !== undefined && state.y !== undefined ? { x: state.x, y: state.y } : {}),
     minWidth: 760,
     minHeight: 540,
-    show: !opts.startMinimized,
+    show: false,
+    backgroundColor: opts.backgroundColor,
     title: 'Study Planner',
     ...(opts.iconPath && existsSync(opts.iconPath) ? { icon: opts.iconPath } : {}),
     webPreferences: {
@@ -88,12 +91,18 @@ export function createMainWindow(opts: CreateMainWindowOptions): BrowserWindow {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      additionalArguments: opts.additionalArguments,
     },
   });
 
-  if (state.isMaximized && !opts.startMinimized) {
-    win.maximize();
-  }
+  win.once('ready-to-show', () => {
+    if (!opts.startMinimized) {
+      if (state.isMaximized) {
+        win.maximize();
+      }
+      win.show();
+    }
+  });
 
   hardenWindowNavigation(win);
 
