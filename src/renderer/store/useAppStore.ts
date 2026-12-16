@@ -42,11 +42,14 @@ export const useAppStore = create<AppStoreState>((set) => ({
   dataRevision: 0,
   toast: null,
   setBootstrap: (bootstrap) =>
-    set({
+    set((state) => ({
       bootstrap,
       settings: bootstrap.settings,
-      activeRoute: bootstrap.settings.general?.defaultScreen ?? 'today',
-    }),
+      activeRoute:
+        state.bootstrap === null
+          ? (bootstrap.settings.general?.defaultScreen ?? 'today')
+          : state.activeRoute,
+    })),
   setSettings: (settings) => set({ settings }),
   setActiveRoute: (activeRoute) => set({ activeRoute }),
   setSettingsTab: (settingsTab) => set({ settingsTab }),

@@ -30,9 +30,11 @@ function applyTheme(theme: 'light' | 'dark' | 'system'): void {
   document.documentElement.setAttribute('data-theme', resolved);
 }
 
+const APP_NS = ['common', 'modules', 'settings'] as const;
+
 export function App(): JSX.Element {
   useMotion();
-  const { t, i18n } = useTranslation(['common', 'modules', 'settings']);
+  const { t, i18n } = useTranslation(APP_NS);
   const {
     bootstrap,
     settings,
@@ -55,8 +57,8 @@ export function App(): JSX.Element {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadBootstrap = useCallback(async () => {
-    const stopSlow = startSplashSlowTimer(t('common:splash.status.slow'));
-    updateSplashStatus(t('common:splash.status.data'));
+    const stopSlow = startSplashSlowTimer(i18n.t('common:splash.status.slow'));
+    updateSplashStatus(i18n.t('common:splash.status.data'));
     const res = await window.studyPlanner.app.getBootstrap();
     if (!res.ok) {
       stopSlow();
@@ -70,9 +72,9 @@ export function App(): JSX.Element {
     const subRes = await window.studyPlanner.subjects.list({ includeArchived: false });
     if (subRes.ok) setSubjects(subRes.data);
     stopSlow();
-    updateSplashStatus(t('common:splash.status.ready'));
+    updateSplashStatus(i18n.t('common:splash.status.ready'));
     finishSplash(res.data.dbHealth === 'corrupted');
-  }, [i18n, setBootstrap, t]);
+  }, [i18n, setBootstrap]);
 
   useEffect(() => {
     void loadBootstrap();
