@@ -375,6 +375,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 .sp-tp-cell:hover { background: var(--surface-hover); }
 .sp-tp-cell.is-selected { background: var(--primary); color: var(--text-on-primary); font-weight: 600; }
 .sp-textarea { min-height: 88px; padding: 10px 14px; resize: vertical; }
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; }
 input[type='checkbox'] {
   accent-color: var(--primary); width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; cursor: pointer;
 }
