@@ -24,15 +24,15 @@
 | `T-M2-02` |    M2     | Implement `shared/schemas/`, `preload/`, and `main/ipc/`                              | [x] Done | AI Agent | 2026-12-16 | Zod validation & ipcValidation test passed |
 | `T-M2-03` |    M2     | Implement `rotatingLogger.ts` in `userData/logs/`                                     | [x] Done | AI Agent | 2026-12-16 | 5MB x 3 local JSON-line log rotation |
 | `T-M2-04` |    M2     | Create theme tokens, `ui/` primitives, `RouterShell`, `ErrorBoundary`                 | [x] Done | AI Agent | 2026-12-16 | Token-driven UI primitives & shell |
-| `T-M3-01` |    M3     | Build Today Dashboard (`today/`)                                                      | [ ] Pending |   —   |  —   |       |
-| `T-M3-02` |    M3     | Build Timetable & Subject Manager (`timetable/`)                                      | [ ] Pending |   —   |  —   |       |
-| `T-M3-03` |    M3     | Build Homework/Tasks & Subtasks (`homework/`)                                         | [ ] Pending |   —   |  —   |       |
-| `T-M3-04` |    M3     | Build Exams & Revision Checklist (`exams/`)                                           | [ ] Pending |   —   |  —   |       |
-| `T-M3-05` |    M3     | Build Grades & 45-pt Summary (`grades/`)                                              | [ ] Pending |   —   |  —   |       |
-| `T-M3-06` |    M3     | Build Focus Pomodoro Timer (`focus/`)                                                 | [ ] Pending |   —   |  —   |       |
-| `T-M3-07` |    M3     | Build IB Tracker (IA/EE/TOK milestones + CAS hours) (`ib-tracker/`)                   | [ ] Pending |   —   |  —   |       |
-| `T-M3-08` |    M3     | Build Global Quick Search (`Ctrl/Cmd+K`) & shortcuts                                  | [ ] Pending |   —   |  —   |       |
-| `T-M3-09` |    M3     | Build First-run Onboarding Wizard & Seed trigger                                      | [ ] Pending |   —   |  —   |       |
+| `T-M3-01` |    M3     | Build Today Dashboard (`today/`)                                                      | [x] Done | AI Agent | 2026-12-16 | Week A/B badge, classes, overdue/today tasks, exams, milestones |
+| `T-M3-02` |    M3     | Build Timetable & Subject Manager (`timetable/`)                                      | [x] Done | AI Agent | 2026-12-16 | Week A/B/BOTH grid & subject CRUD modal |
+| `T-M3-03` |    M3     | Build Homework/Tasks & Subtasks (`homework/`)                                         | [x] Done | AI Agent | 2026-12-16 | Status/subject/priority filters, subtasks & progress count |
+| `T-M3-04` |    M3     | Build Exams & Revision Checklist (`exams/`)                                           | [x] Done | AI Agent | 2026-12-16 | Readiness % & checklist CRUD |
+| `T-M3-05` |    M3     | Build Grades & 45-pt Summary (`grades/`)                                              | [x] Done | AI Agent | 2026-12-16 | 1-7 assessments, EE/TOK bonus, /45 total |
+| `T-M3-06` |    M3     | Build Focus Pomodoro Timer (`focus/`)                                                 | [x] Done | AI Agent | 2026-12-16 | Wall-clock targetEndMs timer & session history |
+| `T-M3-07` |    M3     | Build IB Tracker (IA/EE/TOK milestones + CAS hours) (`ib-tracker/`)                   | [x] Done | AI Agent | 2026-12-16 | IA/EE/TOK tabs + CAS strand logs |
+| `T-M3-08` |    M3     | Build Global Quick Search (`Ctrl/Cmd+K`) & shortcuts                                  | [x] Done | AI Agent | 2026-12-16 | Ctrl/Cmd+K, N, 1..7, comma shortcuts |
+| `T-M3-09` |    M3     | Build First-run Onboarding Wizard & Seed trigger                                      | [x] Done | AI Agent | 2026-12-16 | 4-step wizard + localized IB sample seed |
 | `T-M4-01` |    M4     | Implement `shared/i18n/` detection & `i18next` setup                                  | [ ] Pending |   —   |  —   |       |
 | `T-M4-02` |    M4     | Implement runtime language switching across main & renderer                           | [ ] Pending |   —   |  —   |       |
 | `T-M4-03` |    M4     | Populate 5 JSON namespaces for `en`, `vi`, `zh-CN` + `Intl`                           | [ ] Pending |   —   |  —   |       |

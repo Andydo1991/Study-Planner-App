@@ -1,0 +1,50 @@
+import { create } from 'zustand';
+import type { BootstrapState } from '../../shared/types/api';
+import type { AppSettings } from '../../shared/types/dto';
+import type { NavRoute } from '../app/RouterShell';
+
+export interface ToastMessage {
+  message: string;
+  tone: 'info' | 'success' | 'danger';
+}
+
+interface AppStoreState {
+  bootstrap: BootstrapState | null;
+  settings: AppSettings | null;
+  activeRoute: NavRoute;
+  searchOpen: boolean;
+  quickAddOpen: boolean;
+  dataRevision: number;
+  toast: ToastMessage | null;
+  setBootstrap: (b: BootstrapState) => void;
+  setSettings: (s: AppSettings) => void;
+  setActiveRoute: (r: NavRoute) => void;
+  setSearchOpen: (open: boolean) => void;
+  setQuickAddOpen: (open: boolean) => void;
+  bumpDataRevision: () => void;
+  showToast: (message: string, tone?: 'info' | 'success' | 'danger') => void;
+  dismissToast: () => void;
+}
+
+export const useAppStore = create<AppStoreState>((set) => ({
+  bootstrap: null,
+  settings: null,
+  activeRoute: 'today',
+  searchOpen: false,
+  quickAddOpen: false,
+  dataRevision: 0,
+  toast: null,
+  setBootstrap: (bootstrap) =>
+    set({
+      bootstrap,
+      settings: bootstrap.settings,
+      activeRoute: bootstrap.settings.general?.defaultScreen ?? 'today',
+    }),
+  setSettings: (settings) => set({ settings }),
+  setActiveRoute: (activeRoute) => set({ activeRoute }),
+  setSearchOpen: (searchOpen) => set({ searchOpen }),
+  setQuickAddOpen: (quickAddOpen) => set({ quickAddOpen }),
+  bumpDataRevision: () => set((s) => ({ dataRevision: s.dataRevision + 1 })),
+  showToast: (message, tone = 'info') => set({ toast: { message, tone } }),
+  dismissToast: () => set({ toast: null }),
+}));

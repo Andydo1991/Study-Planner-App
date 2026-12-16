@@ -1,69 +1,215 @@
-import { useEffect, useState } from 'react';
-import type { BootstrapState } from '../../shared/types/api';
-import { Card } from '../ui';
-import { RouterShell, type NavItem, type NavRoute } from './RouterShell';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { SubjectDto } from '../../shared/types/dto';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { useAppStore } from '../store/useAppStore';
+import { useTimerStore } from '../store/useTimerStore';
+import { Card, Toast } from '../ui';
+import { RouterShell, type NavItem } from './RouterShell';
+import { ExamsView } from '../features/exams/ExamsView';
+import { FocusView } from '../features/focus/FocusView';
+import { GradesView } from '../features/grades/GradesView';
+import { HomeworkView } from '../features/homework/HomeworkView';
+import { TaskFormModal } from '../features/homework/TaskFormModal';
+import { IbTrackerView } from '../features/ib-tracker/IbTrackerView';
+import { OnboardingWizard } from '../features/onboarding/OnboardingWizard';
+import { QuickSearchModal } from '../features/search/QuickSearchModal';
+import { TimetableView } from '../features/timetable/TimetableView';
+import { TodayDashboard } from '../features/today/TodayDashboard';
 
-const SHELL_NAV_ITEMS: NavItem[] = [
-  { id: 'today', label: 'Today' },
-  { id: 'timetable', label: 'Timetable' },
-  { id: 'homework', label: 'Homework' },
-  { id: 'exams', label: 'Exams' },
-  { id: 'grades', label: 'Grades' },
-  { id: 'focus', label: 'Focus' },
-  { id: 'ib-tracker', label: 'IB Tracker' },
-  { id: 'settings', label: 'Settings' },
-];
+function applyTheme(theme: 'light' | 'dark' | 'system'): void {
+  const resolved =
+    theme === 'system'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light'
+      : theme;
+  document.documentElement.setAttribute('data-theme', resolved);
+}
 
 export function App(): JSX.Element {
-  const [bootstrap, setBootstrap] = useState<BootstrapState | null>(null);
-  const [activeRoute, setActiveRoute] = useState<NavRoute>('today');
+  const { t, i18n } = useTranslation(['common', 'modules', 'settings']);
+  const {
+    bootstrap,
+    settings,
+    activeRoute,
+    searchOpen,
+    quickAddOpen,
+    toast,
+    setBootstrap,
+    setActiveRoute,
+    setSearchOpen,
+    setQuickAddOpen,
+    bumpDataRevision,
+    dismissToast,
+  } = useAppStore();
+
+  const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const loadBootstrap = useCallback(async () => {
+    const res = await window.studyPlanner.app.getBootstrap();
+    if (!res.ok) {
+      setErrorMsg(res.error.messageKey);
+      return;
+    }
+    setBootstrap(res.data);
+    void i18n.changeLanguage(res.data.locale);
+    applyTheme(res.data.settings.general?.theme ?? 'system');
+    const subRes = await window.studyPlanner.subjects.list({ includeArchived: false });
+    if (subRes.ok) setSubjects(subRes.data);
+  }, [i18n, setBootstrap]);
+
   useEffect(() => {
-    let mounted = true;
-    void window.studyPlanner.app.getBootstrap().then((res) => {
-      if (!mounted) return;
-      if (res.ok) {
-        setBootstrap(res.data);
-        setActiveRoute(res.data.settings.general?.defaultScreen ?? 'today');
-      } else {
-        setErrorMsg(res.error.messageKey);
-      }
+    void loadBootstrap();
+  }, [loadBootstrap]);
+
+  // Global Pomodoro wall-clock sync ticker
+  useEffect(() => {
+    const id = setInterval(() => {
+      const focusCfg = settings?.focus ?? {
+        workMinutes: 25,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 15,
+        longBreakInterval: 4,
+        autoStartNext: false,
+      };
+      useTimerStore.getState().syncTick(focusCfg, (finished) => {
+        const timerState = useTimerStore.getState();
+        void window.studyPlanner.focus.logSession({
+          taskId: timerState.taskId,
+          subjectId: timerState.subjectId,
+          mode: finished.mode,
+          plannedMinutes: finished.plannedMinutes,
+          actualMinutes: finished.actualMinutes,
+          startedAt: finished.startedAtIso,
+          endedAt: finished.endedAtIso,
+          status: 'completed',
+        });
+        void window.studyPlanner.focus.notifyComplete({ mode: finished.mode });
+        bumpDataRevision();
+      });
+    }, 500);
+    return () => clearInterval(id);
+  }, [settings, bumpDataRevision]);
+
+  // Main-process push events
+  useEffect(() => {
+    const unsubNav = window.studyPlanner.events.onNavigate(({ route }) => setActiveRoute(route));
+    const unsubQuick = window.studyPlanner.events.onOpenQuickAdd(() => setQuickAddOpen(true));
+    const unsubData = window.studyPlanner.events.onDataChanged(() => bumpDataRevision());
+    const unsubLoc = window.studyPlanner.events.onLocaleChanged(({ locale }) => {
+      void i18n.changeLanguage(locale);
     });
     return () => {
-      mounted = false;
+      unsubNav();
+      unsubQuick();
+      unsubData();
+      unsubLoc();
     };
-  }, []);
+  }, [i18n, setActiveRoute, setQuickAddOpen, bumpDataRevision]);
+
+  useKeyboardShortcuts({
+    onNavigate: setActiveRoute,
+    onOpenSearch: () => setSearchOpen(true),
+    onOpenQuickAdd: () => setQuickAddOpen(true),
+  });
 
   if (errorMsg) {
     return (
       <div style={{ padding: 'var(--space-6)' }}>
-        <Card title="Startup Error">
-          <p className="sp-error-text">{errorMsg}</p>
+        <Card title={t('common:app.name')}>
+          <p className="sp-error-text">{t(errorMsg)}</p>
         </Card>
       </div>
     );
   }
 
   if (!bootstrap) {
-    return <div style={{ padding: 'var(--space-6)' }}>...</div>;
+    return <div style={{ padding: 'var(--space-6)' }}>{t('common:labels.loading')}</div>;
   }
 
+  if (bootstrap.isFirstRun) {
+    return (
+      <OnboardingWizard
+        initialLocale={bootstrap.locale}
+        initialWeekStart={bootstrap.settings.timetable.weekAbStartDate}
+        onCompleted={() => void loadBootstrap()}
+      />
+    );
+  }
+
+  const navItems: NavItem[] = [
+    { id: 'today', label: t('common:nav.today') },
+    { id: 'timetable', label: t('common:nav.timetable') },
+    { id: 'homework', label: t('common:nav.homework') },
+    { id: 'exams', label: t('common:nav.exams') },
+    { id: 'grades', label: t('common:nav.grades') },
+    { id: 'focus', label: t('common:nav.focus') },
+    { id: 'ib-tracker', label: t('common:nav.ibTracker') },
+    { id: 'settings', label: t('common:nav.settings') },
+  ];
+
+  const renderView = (): JSX.Element => {
+    switch (activeRoute) {
+      case 'today':
+        return <TodayDashboard />;
+      case 'timetable':
+        return <TimetableView />;
+      case 'homework':
+        return <HomeworkView />;
+      case 'exams':
+        return <ExamsView />;
+      case 'grades':
+        return <GradesView />;
+      case 'focus':
+        return <FocusView />;
+      case 'ib-tracker':
+        return <IbTrackerView />;
+      case 'settings':
+        return (
+          <Card title={t('settings:title')}>
+            <p className="sp-muted">{t('settings:about.offlineStatus')}</p>
+          </Card>
+        );
+    }
+  };
+
   return (
-    <RouterShell
-      appTitle="Study Planner"
-      navItems={SHELL_NAV_ITEMS}
-      activeRoute={activeRoute}
-      onNavigate={setActiveRoute}
-      formattedDate={bootstrap.todayIso}
-      weekBadgeLabel={`Week ${bootstrap.weekType}`}
-      weekType={bootstrap.weekType}
-      searchButtonLabel="Search (Ctrl+K)"
-      onOpenSearch={() => undefined}
-    >
-      <Card title={activeRoute}>
-        <p className="sp-muted">Shell ready — Electron {bootstrap.electronVersion}</p>
-      </Card>
-    </RouterShell>
+    <>
+      <RouterShell
+        appTitle={t('common:app.name')}
+        navItems={navItems}
+        activeRoute={activeRoute}
+        onNavigate={setActiveRoute}
+        formattedDate={bootstrap.todayIso}
+        weekBadgeLabel={t('modules:today.weekBadge', { week: bootstrap.weekType })}
+        weekType={bootstrap.weekType}
+        searchButtonLabel={t('common:actions.search')}
+        onOpenSearch={() => setSearchOpen(true)}
+      >
+        {renderView()}
+      </RouterShell>
+
+      <QuickSearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onSelectRoute={setActiveRoute}
+      />
+      <TaskFormModal
+        open={quickAddOpen}
+        subjects={subjects}
+        onClose={() => setQuickAddOpen(false)}
+        onSaved={bumpDataRevision}
+      />
+      {toast ? (
+        <Toast
+          message={toast.message}
+          tone={toast.tone}
+          dismissLabel={t('common:actions.close')}
+          onDismiss={dismissToast}
+        />
+      ) : null}
+    </>
   );
 }

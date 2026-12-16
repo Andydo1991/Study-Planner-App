@@ -1,0 +1,49 @@
+{
+  "tray": {
+    "openApp": "Open Study Planner",
+    "quickAdd": "Quick Add Task",
+    "today": "Go to Today",
+    "quit": "Quit"
+  },
+  "task": {
+    "dueTitle": "Task Due Now",
+    "dueTitleBody": "{{title}} is due now.",
+    "upcomingTitle": "Upcoming Task",
+    "upcomingTitleBody": "{{title}} is due in {{minutes}} minutes."
+  },
+  "exam": {
+    "upcomingTitle": "Upcoming Exam Reminder",
+    "upcomingTitleBody": "{{title}} starts in {{minutes}} minutes."
+  },
+  "class": {
+    "upcomingTitle": "Class Starting Soon",
+    "upcomingTitleBody": "{{subject}} starts at {{time}} ({{room}})."
+  },
+  "ibMilestone": {
+    "upcomingTitle": "IB Milestone Reminder",
+    "upcomingTitleBody": "{{title}} is due in {{minutes}} minutes."
+  },
+  "dailySummary": {
+    "title": "Daily Study Summary",
+    "body": "{{classes}} classes today (Week {{week}}), {{tasks}} tasks due, {{exams}} upcoming exams."
+  },
+  "focus": {
+    "workCompleteTitle": "Focus Session Complete",
+    "workCompleteBody": "Great work! Time for a break.",
+    "breakCompleteTitle": "Break Complete",
+    "breakCompleteBody": "Ready to start your next focus session?"
+  },
+  "catchUp": {
+    "title": "Missed Reminders Summary",
+    "summary": "You missed {{count}} reminders while away."
+  },
+  "test": {
+    "title": "Study Planner Test Notification",
+    "body": "Offline notifications are working on this device."
+  },
+  "actions": {
+    "markDone": "Mark Done",
+    "snooze": "Snooze {{minutes}}m"
+  },
+  "linuxNoTrayNotice": "System tray is unavailable on this desktop. Closing the window will exit Study Planner cleanly."
+}

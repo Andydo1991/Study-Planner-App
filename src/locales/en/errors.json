@@ -1,0 +1,23 @@
+{
+  "validation": {
+    "invalidInput": "Please check your input and try again."
+  },
+  "common": {
+    "notFound": "The requested item was not found.",
+    "internalError": "An unexpected internal error occurred."
+  },
+  "timetable": {
+    "invalidTimeRange": "End time must be later than start time."
+  },
+  "grades": {
+    "scoreOrIbRequired": "Enter either an IB 1–7 grade or a numerical score.",
+    "maxScoreRequired": "Max score must be greater than 0 when entering a score."
+  },
+  "data": {
+    "unsupportedSchemaVersion": "This export file was created by a newer schema version.",
+    "invalidImportFile": "Selected file is not a valid Study Planner JSON export."
+  },
+  "db": {
+    "corrupted": "Database integrity check failed."
+  }
+}

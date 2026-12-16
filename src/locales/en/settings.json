@@ -1,0 +1,107 @@
+{
+  "title": "Settings",
+  "saved": "Settings saved",
+  "groups": {
+    "general": "General",
+    "startup": "Startup & Background",
+    "notifications": "Notifications",
+    "timetable": "Timetable",
+    "focus": "Focus",
+    "grades": "Grades",
+    "data": "Data & Backup",
+    "shortcuts": "Shortcuts",
+    "about": "About"
+  },
+  "general": {
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "firstDayOfWeek": "First Day of Week",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "timeFormat": "Time Format",
+    "dateFormat": "Date Format",
+    "defaultScreen": "Default Screen"
+  },
+  "startup": {
+    "launchAtLogin": "Launch at login",
+    "startMinimized": "Start minimized to tray (takes effect on next login)",
+    "closeToTray": "Close button minimizes to system tray",
+    "noTrayWarning": "No system tray host detected on this desktop; closing the window will exit cleanly."
+  },
+  "notifications": {
+    "masterEnabled": "Enable notifications",
+    "types": {
+      "tasks": "Task deadline reminders",
+      "exams": "Exam reminders",
+      "classes": "Class reminders (Week A/B)",
+      "ibMilestones": "IB Core milestone reminders",
+      "dailySummary": "Daily summary",
+      "focusEnd": "Focus timer completion"
+    },
+    "taskLeadMinutes": "Task lead times (minutes, comma-separated)",
+    "examLeadMinutes": "Exam lead times (minutes, comma-separated)",
+    "classReminderMinutes": "Class reminder lead time (minutes)",
+    "dailySummaryTime": "Daily summary time",
+    "quietHoursEnabled": "Enable quiet hours",
+    "quietHoursStart": "Quiet hours start",
+    "quietHoursEnd": "Quiet hours end",
+    "soundEnabled": "Play notification sound",
+    "snoozeDurations": "Snooze options (minutes, comma-separated)",
+    "sendTest": "Send Test Notification",
+    "testSent": "Test notification dispatched.",
+    "permissionStatus": "OS Notification Status: {{status}}"
+  },
+  "timetable": {
+    "weekAbStartDate": "Week A/B Reference Start Date",
+    "weekAbStartType": "Reference Week Type",
+    "schoolDays": "School Days (1=Mon .. 7=Sun)",
+    "defaultPeriodMinutes": "Default period duration (minutes)"
+  },
+  "focus": {
+    "workMinutes": "Focus duration (minutes)",
+    "shortBreakMinutes": "Short break (minutes)",
+    "longBreakMinutes": "Long break (minutes)",
+    "longBreakInterval": "Sessions before long break",
+    "autoStartNext": "Auto-start next session"
+  },
+  "grades": {
+    "targetTotal": "Target IB Total (24-45)"
+  },
+  "data": {
+    "autoBackupEnabled": "Enable automatic daily SQLite backup",
+    "backupRetentionCount": "Backups to keep",
+    "casTargetHours": "CAS visual guide hours per strand",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "createBackup": "Create Backup Now",
+    "restoreBackup": "Restore",
+    "loadSample": "Load Sample IB Data",
+    "resetAndLoadSample": "Reset & Load Sample Data",
+    "dataFolder": "Local Data Folder",
+    "backupsList": "Available Backups",
+    "exportSuccess": "Exported data to {{path}}",
+    "importSuccess": "Imported data successfully.",
+    "backupCreated": "Backup created: {{name}}",
+    "backupRestored": "Backup restored successfully."
+  },
+  "shortcuts": {
+    "globalQuickAdd": "Global Quick-Add Shortcut (e.g. CommandOrControl+Shift+Space)",
+    "inAppList": "In-App Keyboard Shortcuts",
+    "searchShortcut": "Ctrl/Cmd + K — Quick Search",
+    "newTaskShortcut": "Ctrl/Cmd + N — Quick Add Task",
+    "navShortcut": "Ctrl/Cmd + 1..7 — Switch Module",
+    "settingsShortcut": "Ctrl/Cmd + , — Open Settings"
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "runtime": "Electron {{electron}} · Node {{node}}",
+    "offlineStatus": "100% Offline Mode — Zero telemetry or network calls",
+    "license": "License: MIT",
+    "openManual": "View User Manual"
+  }
+}

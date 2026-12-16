@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "Study Planner",
+    "offlineBadge": "100% Offline"
+  },
+  "nav": {
+    "today": "Today",
+    "timetable": "Timetable",
+    "homework": "Homework",
+    "exams": "Exams",
+    "grades": "Grades",
+    "focus": "Focus",
+    "ibTracker": "IB Tracker",
+    "settings": "Settings"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "search": "Search (Ctrl+K)",
+    "quickAdd": "Quick Add Task",
+    "archive": "Archive",
+    "restore": "Restore",
+    "reload": "Reload"
+  },
+  "weekdays": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "labels": {
+    "subject": "Subject",
+    "none": "None",
+    "all": "All",
+    "status": "Status",
+    "title": "Title",
+    "notes": "Notes",
+    "date": "Date",
+    "time": "Time",
+    "loading": "Loading..."
+  }
+}
