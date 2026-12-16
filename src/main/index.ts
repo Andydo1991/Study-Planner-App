@@ -67,7 +67,7 @@ async function bootstrapMain(): Promise<void> {
     app.setAppUserModelId(APP_ID);
   }
 
-  const userDataPath = app.getPath('userData');
+  const userDataPath = process.env['STUDY_PLANNER_DATA_DIR'] || app.getPath('userData');
   const logsDir = join(userDataPath, 'logs');
   const backupsDir = join(userDataPath, 'backups');
   const dbPath = join(userDataPath, 'study-planner.db');

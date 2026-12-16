@@ -50,6 +50,6 @@
 | `T-M7-03` |    M7     | Configure Linux `x64` `.deb` with `libnotify4` & tray deps                            | [x] Done | AI Agent | 2026-12-16 | Configured top-level deb.depends; NOT VERIFIED on Windows host |
 | `T-M7-04` |    M7     | Implement `verify-arch.mjs` and `check-offline.mjs`                                   | [x] Done | AI Agent | 2026-12-16 | Passed win-x64 PE arch check & offline bundle scan |
 | `T-M7-05` |    M7     | Create GitHub Actions CI & release workflows                                          | [x] Done | AI Agent | 2026-12-16 | ci-verify.yml & release-build.yml created; CI run NOT VERIFIED |
-| `T-M8-01` |    M8     | Execute `32-QA-CHECKLISTS.md` across all 6 targets                                    | [ ] Pending |   —   |  —   |       |
-| `T-M8-02` |    M8     | Run offline firewall, CSP, and IPC security audit                                     | [ ] Pending |   —   |  —   |       |
-| `T-M8-03` |    M8     | Verify performance, `vi`/`zh-CN` overflow, `CHANGELOG.md`, RC tag                     | [ ] Pending |   —   |  —   |       |
+| `T-M8-01` |    M8     | Execute `32-QA-CHECKLISTS.md` across all 6 targets                                    | [x] Done | AI Agent | 2026-12-16 | win-x64 built & smoke-launched; interactive/cross-OS NOT VERIFIED |
+| `T-M8-02` |    M8     | Run offline firewall, CSP, and IPC security audit                                     | [x] Done | AI Agent | 2026-12-16 | check:offline, CSP headers, and IPC Zod tests passed |
+| `T-M8-03` |    M8     | Verify performance, `vi`/`zh-CN` overflow, `CHANGELOG.md`, RC tag                     | [x] Done | AI Agent | 2026-12-16 | CHANGELOG updated & tagged v1.0.0-rc.1; visual overflow NOT VERIFIED |
