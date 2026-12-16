@@ -217,11 +217,24 @@ export function App(): JSX.Element {
 
   const primaryProgram =
     programs.find((p) => p.id === settings?.profile.primaryProgramId) ?? programs[0] ?? null;
+  const enabledModulesSet = new Set(
+    settings?.features?.enabledModules ?? [
+      'today',
+      'timetable',
+      'calendar',
+      'homework',
+      'exams',
+      'grades',
+      'focus',
+      'ib-tracker',
+    ],
+  );
   const showProgramTracker =
-    !primaryProgram ||
-    primaryProgram.presetId === 'ib-dp' ||
-    primaryProgram.definition.trackerTemplates.length > 0 ||
-    hasTrackerItems;
+    enabledModulesSet.has('ib-tracker') &&
+    (!primaryProgram ||
+      primaryProgram.presetId === 'ib-dp' ||
+      primaryProgram.definition.trackerTemplates.length > 0 ||
+      hasTrackerItems);
   const trackerLabel = primaryProgram
     ? t(primaryProgram.definition.terminology.trackerTitleKey)
     : t('common:nav.ibTracker');
@@ -230,22 +243,66 @@ export function App(): JSX.Element {
 
   const navItems: NavItem[] = [
     { id: 'today', label: t('common:nav.today'), icon: 'today', shortcut: `${modKey}1` },
-    {
-      id: 'timetable',
-      label: t('common:nav.timetable'),
-      icon: 'timetable',
-      shortcut: `${modKey}2`,
-    },
-    {
-      id: 'calendar',
-      label: t('common:nav.calendar'),
-      icon: 'calendar',
-      shortcut: `${modKey}8`,
-    },
-    { id: 'homework', label: t('common:nav.homework'), icon: 'homework', shortcut: `${modKey}3` },
-    { id: 'exams', label: t('common:nav.exams'), icon: 'exams', shortcut: `${modKey}4` },
-    { id: 'grades', label: t('common:nav.grades'), icon: 'grades', shortcut: `${modKey}5` },
-    { id: 'focus', label: t('common:nav.focus'), icon: 'focus', shortcut: `${modKey}6` },
+    ...(enabledModulesSet.has('timetable')
+      ? [
+          {
+            id: 'timetable' as const,
+            label: t('common:nav.timetable'),
+            icon: 'timetable' as const,
+            shortcut: `${modKey}2`,
+          },
+        ]
+      : []),
+    ...(enabledModulesSet.has('calendar')
+      ? [
+          {
+            id: 'calendar' as const,
+            label: t('common:nav.calendar'),
+            icon: 'calendar' as const,
+            shortcut: `${modKey}8`,
+          },
+        ]
+      : []),
+    ...(enabledModulesSet.has('homework')
+      ? [
+          {
+            id: 'homework' as const,
+            label: t('common:nav.homework'),
+            icon: 'homework' as const,
+            shortcut: `${modKey}3`,
+          },
+        ]
+      : []),
+    ...(enabledModulesSet.has('exams')
+      ? [
+          {
+            id: 'exams' as const,
+            label: t('common:nav.exams'),
+            icon: 'exams' as const,
+            shortcut: `${modKey}4`,
+          },
+        ]
+      : []),
+    ...(enabledModulesSet.has('grades')
+      ? [
+          {
+            id: 'grades' as const,
+            label: t('common:nav.grades'),
+            icon: 'grades' as const,
+            shortcut: `${modKey}5`,
+          },
+        ]
+      : []),
+    ...(enabledModulesSet.has('focus')
+      ? [
+          {
+            id: 'focus' as const,
+            label: t('common:nav.focus'),
+            icon: 'focus' as const,
+            shortcut: `${modKey}6`,
+          },
+        ]
+      : []),
     ...(showProgramTracker
       ? [
           {
@@ -260,9 +317,10 @@ export function App(): JSX.Element {
   ];
 
   const activeNav = navItems.find((item) => item.id === activeRoute);
+  const safeRoute = activeNav ? activeRoute : 'today';
 
   const renderView = (): JSX.Element => {
-    switch (activeRoute) {
+    switch (safeRoute) {
       case 'today':
         return <TodayDashboard />;
       case 'timetable':
@@ -298,12 +356,13 @@ export function App(): JSX.Element {
       <RouterShell
         appTitle={t('common:app.name')}
         navItems={navItems}
-        activeRoute={activeRoute}
+        activeRoute={safeRoute}
         onNavigate={setActiveRoute}
         pageTitle={activeNav?.label ?? t('common:nav.today')}
         formattedDate={formattedTopDate}
         weekBadgeLabel={t('modules:today.weekBadge', { week: bootstrap.weekType })}
         weekType={bootstrap.weekType}
+        showWeekBadge={settings?.timetable.useWeekAb !== false}
         searchPlaceholder={t('common:actions.search').replace(/\s*\([^)]*\)\s*$/, '')}
         searchShortcut={`${modKey}K`}
         quickAddLabel={t('common:actions.quickAdd')}

@@ -68,6 +68,8 @@ export const OnboardingInputSchema = z.object({
   additionalProgramIds: z.array(idStr).max(5).optional(),
   stageByProgram: z.record(z.string(), z.string()).optional(),
   terms: z.array(OnboardingTermInputSchema).max(12).optional(),
+  useWeekAb: z.boolean().optional(),
+  enabledModules: z.array(AppScreenSchema).optional(),
 });
 
 export const LoadSeedSchema = z.object({ resetExisting: z.boolean() });
@@ -294,6 +296,7 @@ export const PartialSettingsSchema = z
       .object({
         weekAbStartDate: dateOnlyStr.optional(),
         weekAbStartType: WeekTypeSchema.optional(),
+        useWeekAb: z.boolean().optional(),
         schoolDays: z.array(z.number().int().min(1).max(7)).min(1).optional(),
         defaultPeriodMinutes: z.number().int().min(15).max(180).optional(),
         periods: z.array(TimetablePeriodSchema).max(30).optional(),
@@ -344,6 +347,11 @@ export const PartialSettingsSchema = z
         enabledProgramIds: z.array(idStr).min(1).optional(),
         stageByProgram: z.record(z.string(), z.string()).optional(),
         academicYearStart: dateOnlyStr.optional(),
+      })
+      .optional(),
+    features: z
+      .object({
+        enabledModules: z.array(AppScreenSchema).optional(),
       })
       .optional(),
     onboardingCompleted: z.boolean().optional(),

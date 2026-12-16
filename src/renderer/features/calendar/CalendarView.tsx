@@ -326,10 +326,30 @@ export function CalendarView(): JSX.Element {
           : 'modules:calendar.regionIntl',
     );
 
+  const enabledMods = settings?.features?.enabledModules ?? [
+    'today',
+    'timetable',
+    'calendar',
+    'homework',
+    'exams',
+    'grades',
+    'focus',
+    'ib-tracker',
+  ];
+  const isIb = settings?.profile.primaryProgramId === 'ib-dp';
   const legendItems: { kind: EventKind; key: string }[] = [
     { kind: 'task', key: 'modules:calendar.legendTask' },
-    { kind: 'exam', key: 'modules:calendar.legendExam' },
-    { kind: 'milestone', key: 'modules:calendar.legendMilestone' },
+    ...(enabledMods.includes('exams')
+      ? [{ kind: 'exam' as const, key: 'modules:calendar.legendExam' }]
+      : []),
+    ...(enabledMods.includes('ib-tracker')
+      ? [
+          {
+            kind: 'milestone' as const,
+            key: isIb ? 'modules:calendar.legendMilestone' : 'modules:programs.milestonesLabel',
+          },
+        ]
+      : []),
     { kind: 'dayoff', key: 'modules:calendar.legendDayOff' },
     { kind: 'holiday', key: 'modules:calendar.legendHoliday' },
   ];

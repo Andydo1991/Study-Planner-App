@@ -27,7 +27,9 @@
     "sunday": "星期日",
     "timeFormat": "时间格式",
     "dateFormat": "日期格式",
-    "defaultScreen": "默认启动页面"
+    "defaultScreen": "默认启动页面",
+    "visibleModules": "显示功能模块",
+    "visibleModulesHelp": "仅开启您需要使用的模块，保持界面简洁聚焦。"
   },
   "animations": {
     "title": "动画效果",
@@ -70,6 +72,7 @@
     "permissionStatus": "系统通知权限状态：{{status}}"
   },
   "timetable": {
+    "useWeekAb": "启用单双周 (A/B 周) 课表",
     "weekAbStartDate": "A/B 周参考起始日期",
     "weekAbStartType": "参考周类型",
     "schoolDays": "上课日（1=周一 .. 7=周日）",
@@ -90,7 +93,8 @@
     "customMaxGrade": "自定义最高分数",
     "showIbTotal": "显示 IB 文凭预估总分（满分 45）",
     "ibCoreSection": "IB 核心模块",
-    "targetTotal": "目标 IB 总分 (1-45)"
+    "targetTotal": "目标 IB 总分 (1-45)",
+    "managedByProgram": "评分制、等级分段、学期和平均分规则已在“设置 -> 课程体系与评分规则”中按您当前的课程自动管理。"
   },
   "data": {
     "autoBackupEnabled": "启用每日自动 SQLite 备份",
@@ -177,6 +181,13 @@
     "rollupSimple": "算术平均",
     "rollupLatest": "取最近学期",
     "customSaved": "自定义课程体系已保存。",
-    "exportedToast": "课程 JSON 已就绪。"
+    "exportedToast": "课程 JSON 已就绪。",
+    "switchTitle": "当前使用的课程体系",
+    "switchHint": "可随时切换课程体系或学段，现有科目与成绩都会安全保留。",
+    "switchButton": "切换课程",
+    "applyRecommendedOnSwitch": "同时应用该课程推荐的模块与课表模式",
+    "switchedToast": "已切换当前课程体系。",
+    "dualProgramTitle": "双轨 / 附加课程（可选）",
+    "dualProgramHint": "仅在您同时修读两套课程体系（例如国内高中 + IGCSE）时才需添加第二课程。"
   }
 }

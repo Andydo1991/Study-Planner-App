@@ -303,6 +303,10 @@
     "ibCoreTitle": "IB-Kernmodule",
     "ibCoreHint": "Wählen Sie die anzuzeigenden IB-Core-Bereiche.",
     "seedFromYourSubjects": "Beispieldaten aus Ihren Fächern erzeugen (mit 1 Klick entfernbar)",
+    "customizeModulesTitle": "Gewünschte Module auswählen",
+    "customizeModulesHint": "Passend zu Ihrer Klassenstufe vorausgewählt – jederzeit änderbar.",
+    "timetableModeTitle": "Stundenplan-Modus",
+    "singleWeeklyHint": "Fester Wochenstundenplan (ohne A/B-Wochenwechsel).",
     "ibGroups": {
       "group1": "Gruppe 1: Sprache & Literatur",
       "group2": "Gruppe 2: Spracherwerb",
@@ -345,6 +349,13 @@
   },
   "programs": {
     "estimateDisclaimer": "Schätzwert. Prüfen Sie die offiziellen Regeln Ihrer Schule oder Prüfungsbehörde.",
+    "milestonesLabel": "Meilensteine",
+    "educationLevels": {
+      "all": "Alle Stufen (Klasse 1–12+)",
+      "primary": "Grundschule (Klasse 1–5)",
+      "middle": "Mittelstufe (Klasse 6–9)",
+      "high": "Oberstufe (Klasse 10–12)"
+    },
     "regions": {
       "all": "Alle",
       "vn": "Vietnam",
@@ -400,17 +411,45 @@
       "empty": "Noch keine Einträge vorhanden."
     },
     "presets": {
+      "vnPrimary": {
+        "name": "Vietnamesische Grundschule (Klasse 1–5)",
+        "description": "10er-Bewertungen mit TT27-Stufen (Hoàn thành tốt / Hoàn thành), kompakt für Klasse 1–5."
+      },
+      "vnThcs": {
+        "name": "Vietnamesische Mittelstufe (THCS, Klasse 6–9)",
+        "description": "10er-Skala (1/2/3 Gewichte), Jahr (HK1+2×HK2)/3 und Aufnahmeprüfung Klasse 10."
+      },
       "vnThpt": {
         "name": "Vietnamesische Oberschule (THPT)",
         "description": "10er-Skala (1/2/3 Gewichte), Jahr (HK1 + 2×HK2)/3, THPT-Prüfungs-Tracker."
+      },
+      "cnPrimary": {
+        "name": "Chinesische Grundschule (Klasse 1–6)",
+        "description": "100-Punkte-Skala mit Stufen (优/良/中/待提高) für Klasse 1–6."
+      },
+      "cnMiddle": {
+        "name": "Chinesische Mittelstufe (Klasse 7–9 / Zhongkao)",
+        "description": "100/120-Punkte-Skalen mit Zhongkao-Rechner und Probeprüfungen."
       },
       "cnGaokao": {
         "name": "Chinesische Oberschule (Gaozhong / Gaokao)",
         "description": "100-Punkte-Skala (60 bestanden), bearbeitbare Gewichte & 750-Gaokao-Rechner."
       },
+      "ibPypMyp": {
+        "name": "IB PYP & MYP (Klasse 1–10)",
+        "description": "IB 1–7 Skala ohne DP-/45-Gesamtzahl, mit PYP-Ausstellung & MYP-Projekt."
+      },
       "ibDp": {
         "name": "IB Diploma Programme (DP)",
         "description": "1–7 Skala für 6 Fächer + EE/TOK-Bonus (/45) mit IA/EE/TOK/CAS-Tracker."
+      },
+      "ukPrimary": {
+        "name": "UK Primary (KS1–KS2, Years 1–6)",
+        "description": "0–100 % Fortschritt mit Greater Depth / Expected / Working Towards."
+      },
+      "ukKs3": {
+        "name": "UK Key Stage 3 (Years 7–9)",
+        "description": "0–100 % über 3 Trimester mit optionalem A/B-Wochenplan."
       },
       "ukGcse": {
         "name": "UK GCSE",
@@ -439,6 +478,14 @@
       "ukAqaOcr": {
         "name": "UK AQA / OCR A-Level",
         "description": "A*–E mit UCAS-Tariff-Punkten und NEA-Tracking."
+      },
+      "usElementary": {
+        "name": "US Elementary School (Grades 1–5)",
+        "description": "Einfache E/S/N/U-Stufen über 4 Quartale für die Grundschule."
+      },
+      "usMiddle": {
+        "name": "US Middle School (Grades 6–8)",
+        "description": "Noten A–F und ungewichteter 4.0-GPA über 2 Semester."
       },
       "usHighschool": {
         "name": "US High School (GPA / AP)",
@@ -474,6 +521,14 @@
       }
     },
     "stages": {
+      "grade1": "Klasse 1",
+      "grade2": "Klasse 2",
+      "grade3": "Klasse 3",
+      "grade4": "Klasse 4",
+      "grade5": "Klasse 5",
+      "grade6": "Klasse 6",
+      "grade7": "Klasse 7",
+      "grade8": "Klasse 8",
       "grade9": "Klasse 9",
       "grade10": "Klasse 10",
       "grade11": "Klasse 11",
@@ -483,14 +538,32 @@
       "gaosan": "Klasse 12 (Gao San)",
       "dp1": "IB DP1 (Jahr 1)",
       "dp2": "IB DP2 (Jahr 2)",
+      "year3": "Year 3",
+      "year4": "Year 4",
+      "year5": "Year 5",
+      "year6": "Year 6",
+      "year7": "Year 7",
+      "year8": "Year 8",
+      "year9": "Year 9",
       "year10": "Year 10",
       "year11": "Year 11",
       "year12": "Year 12",
       "year13": "Year 13",
+      "pyp1": "PYP Jahr 1",
+      "pyp2": "PYP Jahr 2",
+      "pyp3": "PYP Jahr 3",
+      "pyp4": "PYP Jahr 4",
+      "pyp5": "PYP Jahr 5",
+      "myp1": "MYP Jahr 1",
+      "myp2": "MYP Jahr 2",
+      "myp3": "MYP Jahr 3",
+      "myp4": "MYP Jahr 4",
+      "myp5": "MYP Jahr 5",
       "asLevel": "AS Level",
       "a2Level": "A2 Level",
       "year1": "Jahr 1",
-      "year2": "Jahr 2"
+      "year2": "Jahr 2",
+      "university": "Studium / Universität"
     },
     "termsUi": {
       "vnSubject": "Fach",
@@ -507,20 +580,26 @@
       "semester": "Halbjahr"
     },
     "trackerTitles": {
+      "vnThcs": "Aufnahmeprüfung Kl. 10",
       "vnThpt": "THPT-Prüfungs-Tracker",
+      "cnZhongkao": "Zhongkao & Proben",
       "cnGaokao": "Gaokao & Probeprüfungen",
+      "ibProjects": "PYP / MYP Projekte",
       "ukCoursework": "Coursework & Mocks",
       "usTests": "AP & SAT/ACT Tracker",
       "programTracker": "Programm-Tracker"
     },
     "scales": {
+      "vnPrimary10": "Grundschule 10-Punkte-Skala (TT27)",
       "vn10": "Vietnam 10-Punkte-Skala",
       "cn100": "100-Punkte-Skala",
+      "cn120": "120-Punkte-Skala (Zhongkao)",
       "cn150": "150-Punkte-Skala",
       "ib17": "IB 1–7 Skala",
       "gcse91": "GCSE 9–1 Skala",
       "alevelAE": "A-Level A*–E Skala",
       "caieAG": "IGCSE A*–G Skala",
+      "usElemEsnu": "Grundschule E/S/N/U",
       "usLetter4": "Noten A–F (4.0 GPA)",
       "pct100": "Prozent (0–100 %)",
       "scale10": "10er-Skala",
@@ -530,6 +609,12 @@
       "hkdse": "HKDSE (5**–1)"
     },
     "bands": {
+      "vnPrimaryGood": "Sehr gut erfüllt (Hoàn thành tốt)",
+      "vnPrimaryPass": "Erfüllt (Hoàn thành)",
+      "vnPrimaryFail": "Noch nicht erfüllt (Chưa hoàn thành)",
+      "ukGds": "Übertroffen (GDS)",
+      "ukExs": "Erreicht (EXS)",
+      "ukWts": "Auf dem Weg (WTS)",
       "vnTot": "Tốt / Sehr gut",
       "vnKha": "Khá / Gut",
       "vnDat": "Đạt / Bestanden",
@@ -566,6 +651,10 @@
       "term4": "Quartal 4"
     },
     "trackers": {
+      "vnGrade10": {
+        "label": "Aufnahmeprüfung Klasse 10",
+        "desc": "Probeklausuren und Meilensteine für Klasse 10."
+      },
       "vnThptExam": {
         "label": "Nationale THPT-Prüfung",
         "desc": "Probeklausuren und Meilensteine verfolgen."
@@ -574,6 +663,10 @@
         "label": "Hochschul-Fächerkombination",
         "desc": "3-Fächer-Kombination im Blick behalten."
       },
+      "cnZhongkao": {
+        "label": "Zhongkao-Probeprüfungen",
+        "desc": "Sporttest, Probeklausuren und Zhongkao-Countdown."
+      },
       "cnGaokaoMocks": {
         "label": "Gaokao-Probeprüfungen",
         "desc": "1./2./3. Stadt-Probeprüfung und Gaokao-Countdown."
@@ -581,6 +674,10 @@
       "cnXuekao": {
         "label": "Eignungsprüfung",
         "desc": "Meilensteine verfolgen."
+      },
+      "ibMypProject": {
+        "label": "PYP-Ausstellung / MYP-Projekt",
+        "desc": "Ziel, Aktionsplan, Produkt und Abschlussbericht verfolgen."
       },
       "ibIa": {
         "desc": "Interne Bewertungen (IA) pro Fach."
@@ -612,14 +709,22 @@
       }
     },
     "suggestions": {
+      "vnPrimaryCore": "Grundschulfächer (1–5)",
+      "vnThcsCore": "Mittelstufenfächer (6–9)",
       "vnCore": "Pflichtfächer",
       "vnElectives": "Wahlfächer",
+      "cnPrimaryCore": "Grundschulfächer (1–6)",
+      "cnMiddleCore": "Mittelstufenfächer (7–9)",
       "cnCore": "Kernfächer (语文/数学/英语)",
       "cnElectives": "Wahlfächer",
+      "mypGroups": "MYP-Fächergruppen",
+      "ukPrimaryCore": "Grundschulfächer (Years 1–6)",
       "ukCore": "GCSE Kernfächer",
       "ukOptions": "GCSE Wahlfächer",
       "alevelPopular": "Beliebte A-Level-Fächer",
       "igcsePopular": "Beliebte IGCSE-Fächer",
+      "usElemCore": "US-Grundschulfächer (1–5)",
+      "usMiddleCore": "US-Mittelstufenkurse (6–8)",
       "usCore": "Kern- & AP-Kurse"
     }
   }

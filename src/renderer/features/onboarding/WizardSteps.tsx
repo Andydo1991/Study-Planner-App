@@ -125,6 +125,8 @@ export function WizardBlankAddStep({
   const [programId, setProgramId] = useState(defaultProgramId ?? activePreset?.id ?? '');
   const [countsTowardTotal, setCountsTowardTotal] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const isIb = activePreset?.id === 'ib-dp' || activePreset?.id === 'ib-pyp-myp';
+  const usesPointsTotal = activePreset?.calculators.some((c) => c.type === 'ordinal_points_total');
 
   const addDraftByName = (rawName: string): void => {
     const trimmed = rawName.trim();
@@ -216,16 +218,18 @@ export function WizardBlankAddStep({
           value={shortName}
           onChange={(e) => setShortName(e.target.value)}
         />
-        <Select
-          label={t('modules:subjects.level')}
-          value={level}
-          onChange={(e) => setLevel(e.target.value as SubjectLevel)}
-          options={[
-            { value: 'NONE', label: t('modules:subjects.levelNone') },
-            { value: 'HL', label: t('modules:subjects.levelHL') },
-            { value: 'SL', label: t('modules:subjects.levelSL') },
-          ]}
-        />
+        {isIb ? (
+          <Select
+            label={t('modules:subjects.level')}
+            value={level}
+            onChange={(e) => setLevel(e.target.value as SubjectLevel)}
+            options={[
+              { value: 'NONE', label: t('modules:subjects.levelNone') },
+              { value: 'HL', label: t('modules:subjects.levelHL') },
+              { value: 'SL', label: t('modules:subjects.levelSL') },
+            ]}
+          />
+        ) : null}
         <Input
           label={t('modules:subjects.teacher')}
           value={teacher}
@@ -251,14 +255,16 @@ export function WizardBlankAddStep({
         value={color}
         onChange={setColor}
       />
-      <label className="sp-row">
-        <input
-          type="checkbox"
-          checked={countsTowardTotal}
-          onChange={(e) => setCountsTowardTotal(e.target.checked)}
-        />
-        <span>{t('modules:subjects.countsTowardTotal')}</span>
-      </label>
+      {usesPointsTotal ? (
+        <label className="sp-row">
+          <input
+            type="checkbox"
+            checked={countsTowardTotal}
+            onChange={(e) => setCountsTowardTotal(e.target.checked)}
+          />
+          <span>{t('modules:subjects.countsTowardTotal')}</span>
+        </label>
+      ) : null}
       {error ? <p className="sp-error-text">{error}</p> : null}
       <Button variant="secondary" onClick={handleAdd}>
         + {t('modules:subjects.add')}

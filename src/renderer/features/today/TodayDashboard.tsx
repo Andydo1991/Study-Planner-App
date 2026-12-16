@@ -27,6 +27,7 @@ function daysBetween(targetIso: string, todayIso: string): number {
 export function TodayDashboard(): JSX.Element {
   const { t, i18n } = useTranslation(['modules', 'common']);
   const bootstrap = useAppStore((s) => s.bootstrap);
+  const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
   const setActiveRoute = useAppStore((s) => s.setActiveRoute);
@@ -91,6 +92,29 @@ export function TodayDashboard(): JSX.Element {
     return d >= 0 && d <= 7;
   });
   const urgentExamDays = urgentExam ? daysBetween(urgentExam.examAt, bootstrap.todayIso) : null;
+  const enabledModules = settings?.features?.enabledModules ?? [
+    'today',
+    'timetable',
+    'calendar',
+    'homework',
+    'exams',
+    'grades',
+    'focus',
+    'ib-tracker',
+  ];
+  const examsEnabled = enabledModules.includes('exams');
+  const trackerEnabled = enabledModules.includes('ib-tracker');
+  const primaryProgramId = settings?.profile.primaryProgramId ?? 'ib-dp';
+  const primaryProgramObj = bootstrap.programs?.find((p) => p.id === primaryProgramId);
+  const showMilestonesCard =
+    trackerEnabled &&
+    (primaryProgramId === 'ib-dp' ||
+      (primaryProgramObj?.definition.trackerTemplates.length ?? 0) > 0 ||
+      data.nearestMilestones.length > 0);
+  const milestoneTitleKey =
+    primaryProgramId === 'ib-dp'
+      ? 'modules:today.ibMilestones'
+      : 'modules:programs.milestonesLabel';
 
   return (
     <div className="sp-stack" style={{ gap: 'var(--space-6)' }}>
@@ -135,7 +159,7 @@ export function TodayDashboard(): JSX.Element {
         </div>
       </section>
 
-      {urgentExam && urgentExamDays !== null ? (
+      {examsEnabled && urgentExam && urgentExamDays !== null ? (
         <section className="sp-chapter-wine">
           <div className="sp-row" style={{ justifyContent: 'space-between' }}>
             <div className="sp-stack" style={{ gap: 'var(--space-2)', flex: '1 1 280px' }}>
@@ -273,69 +297,75 @@ export function TodayDashboard(): JSX.Element {
           )}
         </Card>
 
+        {examsEnabled ? (
+          <Card
+            className="sp-card-exam"
+            title={t('modules:today.upcomingExams')}
+            actions={
+              <Button size="sm" variant="ghost" onClick={() => setActiveRoute('exams')}>
+                {t('common:nav.exams')}
+              </Button>
+            }
+          >
+            {data.upcomingExams.length === 0 ? (
+              <EmptyState icon="exams" title={t('modules:today.noUpcomingExams')} />
+            ) : (
+              <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+                {data.upcomingExams.map((exam) => {
+                  const days = daysBetween(exam.examAt, bootstrap.todayIso);
+                  const tone = days <= 0 ? 'danger' : days <= 3 ? 'warning' : 'neutral';
+                  return (
+                    <div key={exam.id} className="sp-list-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                      <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+                        <strong>{exam.title}</strong>
+                        <Badge tone={tone}>
+                          <span className="num">
+                            {formatRelativeDaysLocal(exam.examAt, bootstrap.todayIso, locale)}
+                          </span>
+                        </Badge>
+                      </div>
+                      <ProgressBar
+                        percent={exam.readinessPercent}
+                        label={t('modules:exams.readiness', { percent: exam.readinessPercent })}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        ) : null}
+      </Stagger>
+
+      {showMilestonesCard ? (
         <Card
-          className="sp-card-exam"
-          title={t('modules:today.upcomingExams')}
+          className="sp-card-review"
+          title={t(milestoneTitleKey)}
           actions={
-            <Button size="sm" variant="ghost" onClick={() => setActiveRoute('exams')}>
-              {t('common:nav.exams')}
+            <Button size="sm" variant="ghost" onClick={() => setActiveRoute('ib-tracker')}>
+              {primaryProgramObj
+                ? t(primaryProgramObj.definition.terminology.trackerTitleKey)
+                : t('common:nav.ibTracker')}
             </Button>
           }
         >
-          {data.upcomingExams.length === 0 ? (
-            <EmptyState icon="exams" title={t('modules:today.noUpcomingExams')} />
+          {data.nearestMilestones.length === 0 ? (
+            <EmptyState icon="ib-tracker" title={t('modules:today.noMilestones')} />
           ) : (
             <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
-              {data.upcomingExams.map((exam) => {
-                const days = daysBetween(exam.examAt, bootstrap.todayIso);
-                const tone = days <= 0 ? 'danger' : days <= 3 ? 'warning' : 'neutral';
-                return (
-                  <div key={exam.id} className="sp-list-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-                    <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                      <strong>{exam.title}</strong>
-                      <Badge tone={tone}>
-                        <span className="num">
-                          {formatRelativeDaysLocal(exam.examAt, bootstrap.todayIso, locale)}
-                        </span>
-                      </Badge>
-                    </div>
-                    <ProgressBar
-                      percent={exam.readinessPercent}
-                      label={t('modules:exams.readiness', { percent: exam.readinessPercent })}
-                    />
-                  </div>
-                );
-              })}
+              {data.nearestMilestones.map(({ item, milestone }) => (
+                <div key={milestone.id} className="sp-list-item">
+                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <Badge tone="accent">{item.category}</Badge>
+                    <strong>{milestone.title}</strong>
+                  </span>
+                  <span className="sp-caption num">{milestone.dueAt?.slice(0, 10) ?? '—'}</span>
+                </div>
+              ))}
             </div>
           )}
         </Card>
-      </Stagger>
-
-      <Card
-        className="sp-card-review"
-        title={t('modules:today.ibMilestones')}
-        actions={
-          <Button size="sm" variant="ghost" onClick={() => setActiveRoute('ib-tracker')}>
-            {t('common:nav.ibTracker')}
-          </Button>
-        }
-      >
-        {data.nearestMilestones.length === 0 ? (
-          <EmptyState icon="ib-tracker" title={t('modules:today.noMilestones')} />
-        ) : (
-          <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
-            {data.nearestMilestones.map(({ item, milestone }) => (
-              <div key={milestone.id} className="sp-list-item">
-                <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
-                  <Badge tone="accent">{item.category}</Badge>
-                  <strong>{milestone.title}</strong>
-                </span>
-                <span className="sp-caption num">{milestone.dueAt?.slice(0, 10) ?? '—'}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+      ) : null}
     </div>
   );
 }

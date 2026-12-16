@@ -1,0 +1,72 @@
+{
+  "id": "uk-ks3",
+  "kind": "national",
+  "region": "uk",
+  "educationLevel": "middle",
+  "order": 3.5,
+  "recommendedModules": ["timetable", "calendar", "homework", "exams", "grades", "focus"],
+  "useWeekAbDefault": true,
+  "nameKey": "modules:programs.presets.ukKs3.name",
+  "shortName": "UK KS3",
+  "descriptionKey": "modules:programs.presets.ukKs3.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "UK Key Stage 3 (Years 7–9) using percentage scoring and 3-term structure. Many UK schools operate a 2-week (Week A/B) timetable.",
+  "stages": [
+    { "id": "year-7", "labelKey": "modules:programs.stages.year7" },
+    { "id": "year-8", "labelKey": "modules:programs.stages.year8" },
+    { "id": "year-9", "labelKey": "modules:programs.stages.year9" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "pct-100",
+      "nameKey": "modules:programs.scales.pct100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 50,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "Mastery", "minPercent": 80, "minScore": 80, "points": 80, "colorRole": "success", "passed": true },
+        { "label": "Secure", "minPercent": 60, "minScore": 60, "points": 60, "colorRole": "info", "passed": true },
+        { "label": "Developing", "minPercent": 40, "minScore": 40, "points": 40, "colorRole": "warning", "passed": true },
+        { "label": "Emerging", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "pct-100",
+  "assessmentCategories": [
+    { "id": "coursework", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 0.4 },
+    { "id": "test", "nameKey": "modules:grades.types.test", "defaultWeight": 0.6 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "autumn", "labelKey": "modules:programs.termNames.autumn", "weight": 1 },
+      { "id": "spring", "labelKey": "modules:programs.termNames.spring", "weight": 1 },
+      { "id": "summer", "labelKey": "modules:programs.termNames.summer", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "ks3-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } },
+    { "id": "ks3-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.ukCore",
+      "items": ["English", "Mathematics", "Science", "History", "Geography", "French", "Spanish", "Computing", "Design & Technology", "Art", "Music", "PE"]
+    }
+  ]
+}

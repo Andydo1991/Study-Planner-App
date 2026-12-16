@@ -1,0 +1,73 @@
+{
+  "id": "uk-primary",
+  "kind": "national",
+  "region": "uk",
+  "educationLevel": "primary",
+  "order": 3.1,
+  "recommendedModules": ["timetable", "calendar", "homework", "grades", "focus"],
+  "useWeekAbDefault": false,
+  "nameKey": "modules:programs.presets.ukPrimary.name",
+  "shortName": "UK Primary",
+  "descriptionKey": "modules:programs.presets.ukPrimary.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "UK Primary (KS1–KS2, Years 1–6) percentage & standards template (Greater Depth / Expected / Working Towards). Schools vary in how internal primary assessments are recorded.",
+  "stages": [
+    { "id": "year-1", "labelKey": "modules:programs.stages.year1" },
+    { "id": "year-2", "labelKey": "modules:programs.stages.year2" },
+    { "id": "year-3", "labelKey": "modules:programs.stages.year3" },
+    { "id": "year-4", "labelKey": "modules:programs.stages.year4" },
+    { "id": "year-5", "labelKey": "modules:programs.stages.year5" },
+    { "id": "year-6", "labelKey": "modules:programs.stages.year6" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "uk-primary-pct",
+      "nameKey": "modules:programs.scales.pct100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "nearest",
+      "passMark": 50,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "GDS (Greater Depth)", "labelKey": "modules:programs.bands.ukGds", "minPercent": 85, "minScore": 85, "points": 85, "colorRole": "success", "passed": true },
+        { "label": "EXS (Expected)", "labelKey": "modules:programs.bands.ukExs", "minPercent": 50, "minScore": 50, "points": 50, "colorRole": "info", "passed": true },
+        { "label": "WTS (Working Towards)", "labelKey": "modules:programs.bands.ukWts", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "warning", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "uk-primary-pct",
+  "assessmentCategories": [
+    { "id": "coursework", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 0.5 },
+    { "id": "test", "nameKey": "modules:grades.types.test", "defaultWeight": 0.5 }
+  ],
+  "termStructure": {
+    "kind": "terms",
+    "terms": [
+      { "id": "autumn", "labelKey": "modules:programs.termNames.autumn", "weight": 1 },
+      { "id": "spring", "labelKey": "modules:programs.termNames.spring", "weight": 1 },
+      { "id": "summer", "labelKey": "modules:programs.termNames.summer", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "uk-p-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 0, "rounding": "nearest", "showClassification": true } }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.ukPrimaryCore",
+      "items": ["English", "Mathematics", "Science", "Computing", "History", "Geography", "Art & Design", "Music", "PE"]
+    }
+  ]
+}

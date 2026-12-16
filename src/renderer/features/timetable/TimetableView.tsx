@@ -129,6 +129,7 @@ export function TimetableView(): JSX.Element {
 
   const firstClassRowId = effectivePeriods.find((p) => p.kind === 'class')?.id;
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const useWeekAb = settings?.timetable.useWeekAb !== false;
 
   const savePeriods = async (periods: TimetablePeriodDef[]): Promise<void> => {
     if (!settings) return;
@@ -173,7 +174,7 @@ export function TimetableView(): JSX.Element {
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
         <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
-          {schedule ? (
+          {schedule && useWeekAb ? (
             <Badge tone="accent">{t('modules:today.weekBadge', { week: schedule.weekType })}</Badge>
           ) : null}
           {weekRangeLabel ? <span className="sp-muted num">{weekRangeLabel}</span> : null}
@@ -360,6 +361,7 @@ export function TimetableView(): JSX.Element {
         open={slotModalOpen}
         subjects={subjects}
         editingSlot={editingSlot}
+        useWeekAb={useWeekAb}
         initialDay={draftCell.day}
         initialPeriod={draftCell.period}
         initialStartTime={draftCell.startTime}

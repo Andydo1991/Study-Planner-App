@@ -8,17 +8,39 @@ import {
 import { ProgramPresetSchema } from '../../src/shared/types/programs';
 
 describe('programRegistry and bundled presets', () => {
-  it('validates all bundled Tier 1 and Tier 2 presets against ProgramPresetSchema', () => {
+  it('validates all bundled K-12 presets against ProgramPresetSchema', () => {
     const presets = listBundledPresets();
-    expect(presets.length).toBeGreaterThanOrEqual(18);
+    expect(presets.length).toBe(27);
     for (const preset of presets) {
       expect(() => ProgramPresetSchema.parse(preset)).not.toThrow();
       expect(preset.gradeScales.some((s) => s.id === preset.defaultScaleId)).toBe(true);
     }
 
-    // Verify expected picker order for top Tier 1 entries
-    const first12 = presets.slice(0, 12).map((p) => p.id);
-    expect(first12).toEqual([
+    const levels = new Set(presets.map((p) => p.educationLevel));
+    expect(levels).toEqual(new Set(['primary', 'middle', 'high', 'all']));
+
+    const k12Ids = [
+      'vn-primary',
+      'vn-thcs',
+      'cn-primary',
+      'cn-middle',
+      'ib-pyp-myp',
+      'uk-primary',
+      'uk-ks3',
+      'us-elementary',
+      'us-middle',
+    ];
+    for (const id of k12Ids) {
+      const p = getBundledPreset(id);
+      expect(p, `Missing K-12 preset ${id}`).not.toBeNull();
+      expect(p?.stages.length).toBeGreaterThan(0);
+    }
+
+    // Verify expected order for Tier 1 high-school + custom entries
+    const tier1HighOrder = presets
+      .filter((p) => p.order <= 12 && (p.educationLevel === 'high' || p.id === 'custom'))
+      .map((p) => p.id);
+    expect(tier1HighOrder).toEqual([
       'vn-thpt',
       'cn-gaokao',
       'ib-dp',

@@ -1,0 +1,74 @@
+{
+  "id": "cn-primary",
+  "kind": "national",
+  "region": "cn",
+  "educationLevel": "primary",
+  "order": 1.4,
+  "recommendedModules": ["timetable", "calendar", "homework", "grades", "focus"],
+  "useWeekAbDefault": false,
+  "nameKey": "modules:programs.presets.cnPrimary.name",
+  "shortName": "CN 小学",
+  "descriptionKey": "modules:programs.presets.cnPrimary.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "Mainland China Primary School (Grades 1–6) 100-point and band-based (优/良/中/待提高) template. Band thresholds vary by school and district.",
+  "stages": [
+    { "id": "grade-1", "labelKey": "modules:programs.stages.grade1" },
+    { "id": "grade-2", "labelKey": "modules:programs.stages.grade2" },
+    { "id": "grade-3", "labelKey": "modules:programs.stages.grade3" },
+    { "id": "grade-4", "labelKey": "modules:programs.stages.grade4" },
+    { "id": "grade-5", "labelKey": "modules:programs.stages.grade5" },
+    { "id": "grade-6", "labelKey": "modules:programs.stages.grade6" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.cnSubject",
+    "assessmentKey": "modules:programs.termsUi.cnAssessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.cnTerm"
+  },
+  "gradeScales": [
+    {
+      "id": "cn-primary-100",
+      "nameKey": "modules:programs.scales.cn100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 60,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "优", "minPercent": 90, "minScore": 90, "points": 90, "colorRole": "success", "passed": true },
+        { "label": "良", "minPercent": 80, "minScore": 80, "points": 80, "colorRole": "info", "passed": true },
+        { "label": "中", "minPercent": 60, "minScore": 60, "points": 60, "colorRole": "warning", "passed": true },
+        { "label": "待提高", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "cn-primary-100",
+  "assessmentCategories": [
+    { "id": "daily", "nameKey": "modules:programs.categories.cnDaily", "defaultWeight": 0.3, "maxPerTerm": null },
+    { "id": "midterm", "nameKey": "modules:programs.categories.cnMidterm", "defaultWeight": 0.3, "maxPerTerm": 1 },
+    { "id": "final", "nameKey": "modules:programs.categories.cnFinal", "defaultWeight": 0.4, "maxPerTerm": 1 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "sem1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "sem2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "cn-primary-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.cnPrimaryCore",
+      "items": ["语文", "数学", "英语", "道德与法治", "科学", "信息科技", "体育与健康", "音乐", "美术"]
+    }
+  ]
+}

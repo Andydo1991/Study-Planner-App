@@ -3,6 +3,8 @@ import caHighschoolRaw from './presets/ca-highschool.json';
 import cambridgeIalRaw from './presets/cambridge-ial.json';
 import cambridgeIgcseRaw from './presets/cambridge-igcse.json';
 import cnGaokaoRaw from './presets/cn-gaokao.json';
+import cnMiddleRaw from './presets/cn-middle.json';
+import cnPrimaryRaw from './presets/cn-primary.json';
 import customRaw from './presets/custom.json';
 import deAbiturRaw from './presets/de-abitur.json';
 import edexcelIalRaw from './presets/edexcel-ial.json';
@@ -10,11 +12,18 @@ import edexcelIgcseRaw from './presets/edexcel-igcse.json';
 import frBacRaw from './presets/fr-bac.json';
 import hkDseRaw from './presets/hk-dse.json';
 import ibDpRaw from './presets/ib-dp.json';
+import ibPypMypRaw from './presets/ib-pyp-myp.json';
 import sgAlevelRaw from './presets/sg-alevel.json';
 import ukAlevelRaw from './presets/uk-alevel.json';
 import ukAqaOcrRaw from './presets/uk-aqa-ocr.json';
 import ukGcseRaw from './presets/uk-gcse.json';
+import ukKs3Raw from './presets/uk-ks3.json';
+import ukPrimaryRaw from './presets/uk-primary.json';
+import usElementaryRaw from './presets/us-elementary.json';
 import usHighschoolRaw from './presets/us-highschool.json';
+import usMiddleRaw from './presets/us-middle.json';
+import vnPrimaryRaw from './presets/vn-primary.json';
+import vnThcsRaw from './presets/vn-thcs.json';
 import vnThptRaw from './presets/vn-thpt.json';
 import { err, ok, type Result } from '../../shared/types/common';
 import {
@@ -24,9 +33,16 @@ import {
 } from '../../shared/types/programs';
 
 const RAW_BUNDLED: unknown[] = [
+  vnPrimaryRaw,
+  vnThcsRaw,
   vnThptRaw,
+  cnPrimaryRaw,
+  cnMiddleRaw,
   cnGaokaoRaw,
+  ibPypMypRaw,
   ibDpRaw,
+  ukPrimaryRaw,
+  ukKs3Raw,
   ukGcseRaw,
   ukAlevelRaw,
   cambridgeIgcseRaw,
@@ -34,6 +50,8 @@ const RAW_BUNDLED: unknown[] = [
   edexcelIgcseRaw,
   edexcelIalRaw,
   ukAqaOcrRaw,
+  usElementaryRaw,
+  usMiddleRaw,
   usHighschoolRaw,
   customRaw,
   frBacRaw,

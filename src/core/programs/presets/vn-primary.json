@@ -1,0 +1,71 @@
+{
+  "id": "vn-primary",
+  "kind": "national",
+  "region": "vn",
+  "educationLevel": "primary",
+  "order": 0.1,
+  "recommendedModules": ["timetable", "calendar", "homework", "grades", "focus"],
+  "useWeekAbDefault": false,
+  "nameKey": "modules:programs.presets.vnPrimary.name",
+  "shortName": "VN Tiểu học",
+  "descriptionKey": "modules:programs.presets.vnPrimary.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Based on Vietnam MOET Circular 27/2020/TT-BGDĐT (Grades 1–5): periodic exam scores on 0–10 integer/decimal scale alongside assessment levels (Hoàn thành tốt / Hoàn thành / Chưa hoàn thành). Simple periodic entries; class schedule & homework simplified for primary students.",
+  "stages": [
+    { "id": "grade-1", "labelKey": "modules:programs.stages.grade1" },
+    { "id": "grade-2", "labelKey": "modules:programs.stages.grade2" },
+    { "id": "grade-3", "labelKey": "modules:programs.stages.grade3" },
+    { "id": "grade-4", "labelKey": "modules:programs.stages.grade4" },
+    { "id": "grade-5", "labelKey": "modules:programs.stages.grade5" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.vnSubject",
+    "assessmentKey": "modules:programs.termsUi.vnAssessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.vnTerm"
+  },
+  "gradeScales": [
+    {
+      "id": "vn-primary-10",
+      "nameKey": "modules:programs.scales.vnPrimary10",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 5.0,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "Hoàn thành tốt", "labelKey": "modules:programs.bands.vnPrimaryGood", "minPercent": 80, "minScore": 8.0, "points": 8.0, "colorRole": "success", "passed": true },
+        { "label": "Hoàn thành", "labelKey": "modules:programs.bands.vnPrimaryPass", "minPercent": 50, "minScore": 5.0, "points": 5.0, "colorRole": "info", "passed": true },
+        { "label": "Chưa hoàn thành", "labelKey": "modules:programs.bands.vnPrimaryFail", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "vn-primary-10",
+  "assessmentCategories": [
+    { "id": "midterm", "nameKey": "modules:programs.categories.vnMidterm", "defaultWeight": 1, "maxPerTerm": 1 },
+    { "id": "final", "nameKey": "modules:programs.categories.vnFinal", "defaultWeight": 1, "maxPerTerm": 1 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "hk1", "labelKey": "modules:programs.termNames.hk1", "weight": 1 },
+      { "id": "hk2", "labelKey": "modules:programs.termNames.hk2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "vn-primary-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.vnPrimaryCore",
+      "items": ["Tiếng Việt", "Toán", "Tiếng Anh", "Đạo đức", "Tự nhiên và Xã hội", "Khoa học", "Lịch sử và Địa lý", "Tin học và Công nghệ", "Âm nhạc", "Mỹ thuật", "Giáo dục thể chất"]
+    }
+  ]
+}

@@ -111,12 +111,16 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
       }
 
       const freshSettings = deps.services.settings.getAll();
+      const nextModules = input.enabledModules
+        ? Array.from(new Set(['today' as const, ...input.enabledModules]))
+        : undefined;
       const updated = deps.services.settings.update({
         general: { ...freshSettings.general, language: input.language },
         timetable: {
           ...freshSettings.timetable,
           weekAbStartDate: input.weekAbStartDate,
           weekAbStartType: input.weekAbStartType,
+          ...(input.useWeekAb !== undefined ? { useWeekAb: input.useWeekAb } : {}),
         },
         startup: { ...freshSettings.startup, launchAtLogin: input.launchAtLogin },
         grades: {
@@ -124,6 +128,7 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
           ...(input.showIbTotal !== undefined ? { showIbTotal: input.showIbTotal } : {}),
         },
         ibCore: input.ibCore ? { ...freshSettings.ibCore, ...input.ibCore } : freshSettings.ibCore,
+        ...(nextModules ? { features: { enabledModules: nextModules } } : {}),
         onboardingCompleted: true,
       });
       if (input.subjects && input.subjects.length > 0) {

@@ -14,6 +14,7 @@ interface SlotModalProps {
   open: boolean;
   subjects: SubjectDto[];
   editingSlot: TimetableSlotDto | null;
+  useWeekAb?: boolean | undefined;
   initialDay: number;
   initialPeriod: number;
   initialStartTime: string;
@@ -26,6 +27,7 @@ export function TimetableSlotModal({
   open,
   subjects,
   editingSlot,
+  useWeekAb = true,
   initialDay,
   initialPeriod,
   initialStartTime,
@@ -129,16 +131,18 @@ export function TimetableSlotModal({
           }))}
         />
         <div className="sp-grid-2">
-          <Select
-            label={t('modules:timetable.weekType')}
-            value={weekType}
-            onChange={(e) => setWeekType(e.target.value as SlotWeekType)}
-            options={[
-              { value: 'BOTH', label: t('modules:timetable.bothWeeks') },
-              { value: 'A', label: t('modules:timetable.weekA') },
-              { value: 'B', label: t('modules:timetable.weekB') },
-            ]}
-          />
+          {useWeekAb ? (
+            <Select
+              label={t('modules:timetable.weekType')}
+              value={weekType}
+              onChange={(e) => setWeekType(e.target.value as SlotWeekType)}
+              options={[
+                { value: 'BOTH', label: t('modules:timetable.bothWeeks') },
+                { value: 'A', label: t('modules:timetable.weekA') },
+                { value: 'B', label: t('modules:timetable.weekB') },
+              ]}
+            />
+          ) : null}
           <Select
             label={t('modules:timetable.dayOfWeek')}
             value={String(dayOfWeek)}

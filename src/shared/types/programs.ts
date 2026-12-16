@@ -4,6 +4,20 @@ import type { GradeDto } from './dto';
 export const ProgramKindSchema = z.enum(['national', 'international', 'exam-board', 'generic']);
 export type ProgramKind = z.infer<typeof ProgramKindSchema>;
 
+export const EducationLevelSchema = z.enum(['primary', 'middle', 'high', 'all']);
+export type EducationLevel = z.infer<typeof EducationLevelSchema>;
+
+export const RecommendedModuleSchema = z.enum([
+  'timetable',
+  'calendar',
+  'homework',
+  'exams',
+  'grades',
+  'focus',
+  'ib-tracker',
+]);
+export type RecommendedModule = z.infer<typeof RecommendedModuleSchema>;
+
 export const ProgramRegionSchema = z.enum([
   'vn',
   'cn',
@@ -164,7 +178,10 @@ export const ProgramPresetSchema = z.object({
   extends: z.string().optional(),
   kind: ProgramKindSchema,
   region: ProgramRegionSchema,
-  order: z.number().int().default(100),
+  educationLevel: EducationLevelSchema.default('high'),
+  order: z.number().default(100),
+  recommendedModules: z.array(RecommendedModuleSchema).optional(),
+  useWeekAbDefault: z.boolean().optional(),
   nameKey: z.string().min(1),
   shortName: z.string().min(1).max(24),
   descriptionKey: z.string().min(1),

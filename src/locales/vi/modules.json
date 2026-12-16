@@ -303,6 +303,10 @@
     "ibCoreTitle": "Các mục Cốt lõi IB",
     "ibCoreHint": "Chọn những phần Cốt lõi IB hiển thị trong Theo dõi IB (tắt nếu bạn không học chương trình IB).",
     "seedFromYourSubjects": "Tạo bài tập, kỳ thi và lịch học mẫu từ chính các môn bạn đã chọn (xóa được bằng một nhấp chuột)",
+    "customizeModulesTitle": "Chọn các tính năng bạn muốn sử dụng",
+    "customizeModulesHint": "Đã chọn sẵn theo cấp học & chương trình — bạn có thể bật/tắt bất kỳ lúc nào.",
+    "timetableModeTitle": "Chế độ Thời khóa biểu",
+    "singleWeeklyHint": "Dùng một lịch học cố định hằng tuần (không luân phiên Tuần A / Tuần B).",
     "ibGroups": {
       "group1": "Nhóm 1: Ngôn ngữ & Văn học",
       "group2": "Nhóm 2: Tiếp thu Ngôn ngữ",
@@ -345,6 +349,13 @@
   },
   "programs": {
     "estimateDisclaimer": "Ước tính tham khảo. Hãy kiểm tra quy định chính thức của trường hoặc hội đồng thi.",
+    "milestonesLabel": "Các mốc quan trọng",
+    "educationLevels": {
+      "all": "Mọi cấp học (Lớp 1–12+)",
+      "primary": "Tiểu học (Lớp 1–5)",
+      "middle": "THCS (Lớp 6–9)",
+      "high": "THPT (Lớp 10–12)"
+    },
     "regions": {
       "all": "Tất cả",
       "vn": "Việt Nam",
@@ -400,17 +411,45 @@
       "empty": "Chưa có mục nào được theo dõi. Hãy chọn mẫu phía trên để thêm."
     },
     "presets": {
+      "vnPrimary": {
+        "name": "Tiểu học Việt Nam (Lớp 1–5)",
+        "description": "Đánh giá định kỳ thang 10 & mức đạt TT27 (Hoàn thành tốt / Hoàn thành). Giao diện gọn nhẹ cho cấp 1."
+      },
+      "vnThcs": {
+        "name": "THCS Việt Nam (Cấp 2, Lớp 6–9)",
+        "description": "Thang 10 (hệ số 1/2/3), TB năm (HK1 + 2×HK2)/3 và theo dõi ôn thi vào lớp 10."
+      },
       "vnThpt": {
         "name": "THPT Việt Nam (Chương trình GDPT)",
         "description": "Thang 10 (hệ số 1/2/3), TB năm (HK1 + 2×HK2)/3, thi THPT & tổ hợp xét tuyển."
+      },
+      "cnPrimary": {
+        "name": "Tiểu học Trung Quốc (Lớp 1–6)",
+        "description": "Thang điểm 100 cùng mức đánh giá (优/良/中/待提高) phù hợp cho cấp 1."
+      },
+      "cnMiddle": {
+        "name": "THCS Trung Quốc (Lớp 7–9 / Trung khảo)",
+        "description": "Thang 100 & 120 điểm, bộ ước tính điểm Trung khảo và lịch thi thử."
       },
       "cnGaokao": {
         "name": "Trung học Phổ thông Trung Quốc",
         "description": "Thang 100 (đạt 60), hệ số thường xuyên/giữa kỳ/cuối kỳ, ước tính tổng điểm Cao khảo 750."
       },
+      "ibPypMyp": {
+        "name": "IB PYP & MYP (Lớp 1–10)",
+        "description": "Thang tiêu chí IB 1–7 không tính tổng 45 của DP, kèm dự án PYP Exhibition / MYP Personal Project."
+      },
       "ibDp": {
         "name": "Tú tài Quốc tế IB Diploma (DP)",
         "description": "Thang 1–7 cho 6 môn + điểm thưởng EE/TOK (/45) kèm theo dõi IA/EE/TOK/CAS."
+      },
+      "ukPrimary": {
+        "name": "Tiểu học Anh (KS1–KS2, Year 1–6)",
+        "description": "Theo dõi tiến độ 0–100% cùng mức Greater Depth / Expected / Working Towards."
+      },
+      "ukKs3": {
+        "name": "THCS Anh Key Stage 3 (Year 7–9)",
+        "description": "Thang 0–100% theo 3 học kỳ và hỗ trợ lịch Tuần A/B."
       },
       "ukGcse": {
         "name": "UK GCSE",
@@ -439,6 +478,14 @@
       "ukAqaOcr": {
         "name": "UK AQA / OCR A-Level",
         "description": "Thang A*–E với điểm UCAS Tariff và theo dõi NEA."
+      },
+      "usElementary": {
+        "name": "Tiểu học Hoa Kỳ (Lớp 1–5)",
+        "description": "Thang mức E/S/N/U theo 4 quý, thiết kế gọn nhẹ cho học sinh tiểu học."
+      },
+      "usMiddle": {
+        "name": "THCS Hoa Kỳ (Lớp 6–8)",
+        "description": "Điểm chữ A–F và GPA 4.0 không trọng số theo 2 học kỳ."
       },
       "usHighschool": {
         "name": "Trung học Hoa Kỳ (GPA / AP)",
@@ -474,6 +521,14 @@
       }
     },
     "stages": {
+      "grade1": "Lớp 1",
+      "grade2": "Lớp 2",
+      "grade3": "Lớp 3",
+      "grade4": "Lớp 4",
+      "grade5": "Lớp 5",
+      "grade6": "Lớp 6",
+      "grade7": "Lớp 7",
+      "grade8": "Lớp 8",
       "grade9": "Lớp 9",
       "grade10": "Lớp 10",
       "grade11": "Lớp 11",
@@ -483,14 +538,32 @@
       "gaosan": "Lớp 12 (Cao Tam)",
       "dp1": "IB DP1 (Năm 1)",
       "dp2": "IB DP2 (Năm 2)",
+      "year3": "Năm 3 (Year 3)",
+      "year4": "Năm 4 (Year 4)",
+      "year5": "Năm 5 (Year 5)",
+      "year6": "Năm 6 (Year 6)",
+      "year7": "Lớp 7 (Year 7)",
+      "year8": "Lớp 8 (Year 8)",
+      "year9": "Lớp 9 (Year 9)",
       "year10": "Lớp 10 (Year 10)",
       "year11": "Lớp 11 (Year 11)",
       "year12": "Lớp 12 (Year 12)",
       "year13": "Lớp 13 (Year 13)",
+      "pyp1": "PYP Năm 1 (Lớp 1)",
+      "pyp2": "PYP Năm 2 (Lớp 2)",
+      "pyp3": "PYP Năm 3 (Lớp 3)",
+      "pyp4": "PYP Năm 4 (Lớp 4)",
+      "pyp5": "PYP Năm 5 (Lớp 5)",
+      "myp1": "MYP Năm 1 (Lớp 6)",
+      "myp2": "MYP Năm 2 (Lớp 7)",
+      "myp3": "MYP Năm 3 (Lớp 8)",
+      "myp4": "MYP Năm 4 (Lớp 9)",
+      "myp5": "MYP Năm 5 (Lớp 10)",
       "asLevel": "AS Level",
       "a2Level": "A2 Level",
       "year1": "Năm 1",
-      "year2": "Năm 2"
+      "year2": "Năm 2",
+      "university": "Đại học / Cao đẳng"
     },
     "termsUi": {
       "vnSubject": "Môn học",
@@ -507,20 +580,26 @@
       "semester": "Học kỳ"
     },
     "trackerTitles": {
+      "vnThcs": "Ôn thi vào lớp 10",
       "vnThpt": "Lịch thi THPT & Tổ hợp",
+      "cnZhongkao": "Trung khảo & Thi thử",
       "cnGaokao": "Cao khảo & Thi thử",
+      "ibProjects": "Dự án PYP / MYP",
       "ukCoursework": "Coursework & Thi thử",
       "usTests": "AP & SAT/ACT",
       "programTracker": "Theo dõi lộ trình"
     },
     "scales": {
+      "vnPrimary10": "Thang điểm 10 Tiểu học (TT27)",
       "vn10": "Thang điểm 10 Việt Nam",
       "cn100": "Thang điểm 100",
+      "cn120": "Thang điểm 120 (Trung khảo)",
       "cn150": "Thang điểm 150 (Ngữ văn/Toán/Anh)",
       "ib17": "Thang điểm IB 1–7",
       "gcse91": "Thang điểm GCSE 9–1",
       "alevelAE": "Thang A-Level A*–E",
       "caieAG": "Thang IGCSE A*–G",
+      "usElemEsnu": "Tiểu học Mỹ E/S/N/U",
       "usLetter4": "Điểm chữ A–F (GPA 4.0)",
       "pct100": "Phần trăm (0–100%)",
       "scale10": "Thang 10 điểm",
@@ -530,6 +609,12 @@
       "hkdse": "HKDSE (5**–1)"
     },
     "bands": {
+      "vnPrimaryGood": "Hoàn thành tốt",
+      "vnPrimaryPass": "Hoàn thành",
+      "vnPrimaryFail": "Chưa hoàn thành",
+      "ukGds": "Vượt chuẩn (GDS)",
+      "ukExs": "Đạt chuẩn (EXS)",
+      "ukWts": "Đang rèn luyện (WTS)",
       "vnTot": "Tốt",
       "vnKha": "Khá",
       "vnDat": "Đạt",
@@ -566,6 +651,10 @@
       "term4": "Kỳ 4"
     },
     "trackers": {
+      "vnGrade10": {
+        "label": "Kỳ thi Tuyển sinh lớp 10",
+        "desc": "Theo dõi điểm thi thử và lộ trình ôn thi vào lớp 10."
+      },
       "vnThptExam": {
         "label": "Kỳ thi Tốt nghiệp THPT",
         "desc": "Theo dõi điểm thi thử và các mốc ôn thi tốt nghiệp."
@@ -574,6 +663,10 @@
         "label": "Tổ hợp xét tuyển Đại học",
         "desc": "Theo dõi tổ hợp 3 môn xét tuyển đại học của bạn."
       },
+      "cnZhongkao": {
+        "label": "Chuỗi thi thử Trung khảo",
+        "desc": "Theo dõi thi thể chất, thi thử và đếm ngược Trung khảo."
+      },
       "cnGaokaoMocks": {
         "label": "Chuỗi thi thử Cao khảo",
         "desc": "Theo dõi Nhất mô / Nhị mô / Tam mô và ngày thi chính thức."
@@ -581,6 +674,10 @@
       "cnXuekao": {
         "label": "Kỳ thi Trình độ Học vấn",
         "desc": "Theo dõi các mốc thi đạt chuẩn cấp tỉnh."
+      },
+      "ibMypProject": {
+        "label": "PYP Exhibition / MYP Personal Project",
+        "desc": "Theo dõi mục tiêu, kế hoạch, sản phẩm và báo cáo cuối kỳ."
       },
       "ibIa": {
         "desc": "Bài đánh giá nội bộ (IA) của từng môn học."
@@ -612,14 +709,22 @@
       }
     },
     "suggestions": {
+      "vnPrimaryCore": "Môn Tiểu học (Lớp 1–5)",
+      "vnThcsCore": "Môn THCS (Lớp 6–9)",
       "vnCore": "Môn bắt buộc",
       "vnElectives": "Môn tự chọn",
+      "cnPrimaryCore": "Môn Tiểu học (Lớp 1–6)",
+      "cnMiddleCore": "Môn THCS (Lớp 7–9)",
       "cnCore": "Môn chính (Ngữ văn/Toán/Anh)",
       "cnElectives": "Môn tự chọn",
+      "mypGroups": "Nhóm môn MYP",
+      "ukPrimaryCore": "Môn Tiểu học (Year 1–6)",
       "ukCore": "Môn chính GCSE",
       "ukOptions": "Môn tự chọn GCSE",
       "alevelPopular": "Các môn A-Level phổ biến",
       "igcsePopular": "Các môn IGCSE phổ biến",
+      "usElemCore": "Môn Tiểu học Mỹ (Lớp 1–5)",
+      "usMiddleCore": "Môn THCS Mỹ (Lớp 6–8)",
       "usCore": "Môn phổ thông & AP"
     }
   }

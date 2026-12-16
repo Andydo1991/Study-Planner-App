@@ -303,6 +303,10 @@
     "ibCoreTitle": "IB 核心模块",
     "ibCoreHint": "选择在“IB 核心追踪”中显示的模块（非 IB 学生可取消勾选）。",
     "seedFromYourSubjects": "根据您设置的科目生成通用示例作业、考试和课程（可一键移除）",
+    "customizeModulesTitle": "选择需要启用的功能模块",
+    "customizeModulesHint": "已根据您的学段和课程体系预设好常用模块，随时可自由勾选或取消。",
+    "timetableModeTitle": "课程表周次模式",
+    "singleWeeklyHint": "使用单一固定周课表（不区分 A/B 单双周）。",
     "ibGroups": {
       "group1": "第 1 组：语言与文学研究",
       "group2": "第 2 组：语言习得",
@@ -345,6 +349,13 @@
   },
   "programs": {
     "estimateDisclaimer": "仅供参考估算，请以学校或考试局官方规定为准。",
+    "milestonesLabel": "重要节点",
+    "educationLevels": {
+      "all": "全学段 (小学至高中+)",
+      "primary": "小学 (1–5/6年级)",
+      "middle": "初中 (6/7–9年级)",
+      "high": "高中 (10–12年级)"
+    },
     "regions": {
       "all": "全部",
       "vn": "越南",
@@ -400,17 +411,45 @@
       "empty": "暂无追踪项目，可从上方模板添加。"
     },
     "presets": {
+      "vnPrimary": {
+        "name": "越南小学课程 (1–5年级)",
+        "description": "10 分制阶段测验与 TT27 评价等级（Hoàn thành tốt / Hoàn thành），适合小学生轻量使用。"
+      },
+      "vnThcs": {
+        "name": "越南初中课程 (THCS, 6–9年级)",
+        "description": "10 分制（权重 1/2/3）、学年 (HK1+2×HK2)/3 汇总及升高中备考节点。"
+      },
       "vnThpt": {
         "name": "越南国家高中课程 (THPT)",
         "description": "10 分制（权重 1/2/3），学年按 (HK1 + 2×HK2)/3 计算，含 THPT 会考与三科组合。"
+      },
+      "cnPrimary": {
+        "name": "中国大陆小学课程 (1–6年级)",
+        "description": "百分制与 优/良/中/待提高 等第评价，贴合小学阶段日常学习。"
+      },
+      "cnMiddle": {
+        "name": "中国大陆初中课程（7–9年级 / 中考）",
+        "description": "支持 100/120 分制、中考总分估算与模考进度追踪。"
       },
       "cnGaokao": {
         "name": "中国大陆高中课程（普通高中 / 高考）",
         "description": "百分制（60 分及格），平时/期中/期末权重可调，含可选 750 分高考总分估算。"
       },
+      "ibPypMyp": {
+        "name": "IB 小学与中学项目 (PYP / MYP)",
+        "description": "IB 1–7 分制（不计入 DP 45 总分），含 PYP 成果展与 MYP 个人设计追踪。"
+      },
       "ibDp": {
         "name": "IB 国际文凭课程 (DP)",
         "description": "1–7 分制（6 门科目）+ EE/TOK 奖励分（满分 45），含 IA/EE/TOK/CAS 追踪。"
+      },
+      "ukPrimary": {
+        "name": "英国小学 (KS1–KS2, Years 1–6)",
+        "description": "0–100% 评估与 Greater Depth / Expected / Working Towards 分级。"
+      },
+      "ukKs3": {
+        "name": "英国初中 Key Stage 3 (Years 7–9)",
+        "description": "0–100% 三学期制，可选 A/B 单双周课表。"
       },
       "ukGcse": {
         "name": "英国 GCSE",
@@ -439,6 +478,14 @@
       "ukAqaOcr": {
         "name": "英国 AQA / OCR A-Level",
         "description": "A*–E 评分制、UCAS 积分及 NEA 作业追踪。"
+      },
+      "usElementary": {
+        "name": "美国小学 (Grades 1–5)",
+        "description": "四学季 E/S/N/U 评价等级，简洁清爽适合小学生。"
+      },
+      "usMiddle": {
+        "name": "美国初中 (Grades 6–8)",
+        "description": "A–F 字母等级与双学期未加权 4.0 GPA。"
       },
       "usHighschool": {
         "name": "美国高中课程 (GPA / AP)",
@@ -474,6 +521,14 @@
       }
     },
     "stages": {
+      "grade1": "1 年级",
+      "grade2": "2 年级",
+      "grade3": "3 年级",
+      "grade4": "4 年级",
+      "grade5": "5 年级",
+      "grade6": "6 年级",
+      "grade7": "7 年级",
+      "grade8": "8 年级",
       "grade9": "9 年级",
       "grade10": "10 年级",
       "grade11": "11 年级",
@@ -483,14 +538,32 @@
       "gaosan": "高三",
       "dp1": "IB DP1（第一年）",
       "dp2": "IB DP2（第二年）",
+      "year3": "Year 3",
+      "year4": "Year 4",
+      "year5": "Year 5",
+      "year6": "Year 6",
+      "year7": "Year 7",
+      "year8": "Year 8",
+      "year9": "Year 9",
       "year10": "Year 10",
       "year11": "Year 11",
       "year12": "Year 12",
       "year13": "Year 13",
+      "pyp1": "PYP 1 年级",
+      "pyp2": "PYP 2 年级",
+      "pyp3": "PYP 3 年级",
+      "pyp4": "PYP 4 年级",
+      "pyp5": "PYP 5 年级",
+      "myp1": "MYP 1（6 年级）",
+      "myp2": "MYP 2（7 年级）",
+      "myp3": "MYP 3（8 年级）",
+      "myp4": "MYP 4（9 年级）",
+      "myp5": "MYP 5（10 年级）",
       "asLevel": "AS 阶段",
       "a2Level": "A2 阶段",
       "year1": "第 1 学年",
-      "year2": "第 2 学年"
+      "year2": "第 2 学年",
+      "university": "大学 / 高校"
     },
     "termsUi": {
       "vnSubject": "科目",
@@ -507,20 +580,26 @@
       "semester": "学期"
     },
     "trackerTitles": {
+      "vnThcs": "中考 / 升学备考",
       "vnThpt": "THPT 考试与组合",
+      "cnZhongkao": "中考与模考追踪",
       "cnGaokao": "高考与模考追踪",
+      "ibProjects": "PYP / MYP 项目",
       "ukCoursework": "课程作业与模考",
       "usTests": "AP 与 SAT/ACT",
       "programTracker": "课程进度追踪"
     },
     "scales": {
+      "vnPrimary10": "越南小学 10 分制 (TT27)",
       "vn10": "越南 10 分制",
       "cn100": "百分制",
+      "cn120": "120 分制（中考）",
       "cn150": "150 分制（语数外）",
       "ib17": "IB 1–7 分制",
       "gcse91": "GCSE 9–1 分制",
       "alevelAE": "A-Level A*–E 等级制",
       "caieAG": "IGCSE A*–G 等级制",
+      "usElemEsnu": "小学等级 E/S/N/U",
       "usLetter4": "字母等级 A–F (4.0 GPA)",
       "pct100": "百分比 (0–100%)",
       "scale10": "10 分制",
@@ -530,6 +609,12 @@
       "hkdse": "HKDSE (5**–1)"
     },
     "bands": {
+      "vnPrimaryGood": "优秀完成 (Hoàn thành tốt)",
+      "vnPrimaryPass": "完成 (Hoàn thành)",
+      "vnPrimaryFail": "待完成 (Chưa hoàn thành)",
+      "ukGds": "卓越达标 (GDS)",
+      "ukExs": "达到标准 (EXS)",
+      "ukWts": "提升中 (WTS)",
       "vnTot": "优秀 (Tốt)",
       "vnKha": "良好 (Khá)",
       "vnDat": "达标 (Đạt)",
@@ -566,6 +651,10 @@
       "term4": "第 4 学期"
     },
     "trackers": {
+      "vnGrade10": {
+        "label": "越南高中入学考试",
+        "desc": "追踪高一入学模考成绩与复习节点。"
+      },
       "vnThptExam": {
         "label": "越南高中毕业会考",
         "desc": "记录模考分数与毕业考准备节点。"
@@ -574,6 +663,10 @@
         "label": "大学录取三科组合",
         "desc": "追踪报考组合的 3 门科目总分目标。"
       },
+      "cnZhongkao": {
+        "label": "中考模考系列",
+        "desc": "追踪体育中考、一模/二模及中考倒计时。"
+      },
       "cnGaokaoMocks": {
         "label": "高考模考追踪",
         "desc": "记录一模、二模、三模及高考关键日期。"
@@ -581,6 +674,10 @@
       "cnXuekao": {
         "label": "学业水平考试",
         "desc": "追踪学业水平合格性/等级性考试节点。"
+      },
+      "ibMypProject": {
+        "label": "PYP 成果展 / MYP 个人设计",
+        "desc": "追踪选题目标、行动计划、作品制作与报告提交。"
       },
       "ibIa": {
         "desc": "各学科内部评估 (IA) 进度。"
@@ -612,14 +709,22 @@
       }
     },
     "suggestions": {
+      "vnPrimaryCore": "小学科目（1–5年级）",
+      "vnThcsCore": "初中科目（6–9年级）",
       "vnCore": "必修科目",
       "vnElectives": "选修科目",
+      "cnPrimaryCore": "小学科目（1–6年级）",
+      "cnMiddleCore": "初中科目（7–9年级）",
       "cnCore": "主科（语文 / 数学 / 英语）",
       "cnElectives": "选考科目",
+      "mypGroups": "MYP 学科组",
+      "ukPrimaryCore": "小学科目（Years 1–6）",
       "ukCore": "GCSE 核心科目",
       "ukOptions": "GCSE 选修科目",
       "alevelPopular": "常见 A-Level 科目",
       "igcsePopular": "常见 IGCSE 科目",
+      "usElemCore": "美国小学科目（1–5年级）",
+      "usMiddleCore": "美国初中课程（6–8年级）",
       "usCore": "常见高中与 AP 课程"
     }
   }

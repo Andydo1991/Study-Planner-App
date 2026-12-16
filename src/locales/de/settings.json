@@ -27,7 +27,9 @@
     "sunday": "Sonntag",
     "timeFormat": "Zeitformat",
     "dateFormat": "Datumsformat",
-    "defaultScreen": "Startansicht"
+    "defaultScreen": "Startansicht",
+    "visibleModules": "Sichtbare Module",
+    "visibleModulesHelp": "Blenden Sie nur die Bereiche ein, die Sie benötigen."
   },
   "animations": {
     "title": "Animationen",
@@ -70,6 +72,7 @@
     "permissionStatus": "OS-Benachrichtigungsstatus: {{status}}"
   },
   "timetable": {
+    "useWeekAb": "Wechselnden A/B-Wochen-Stundenplan verwenden",
     "weekAbStartDate": "Referenz-Startdatum Woche A/B",
     "weekAbStartType": "Referenz-Wochentyp",
     "schoolDays": "Schultage (1=Mo .. 7=So)",
@@ -90,7 +93,8 @@
     "customMaxGrade": "Benutzerdefinierte Maximalnote",
     "showIbTotal": "IB-Gesamtprognose anzeigen (von 45)",
     "ibCoreSection": "IB-Kernmodule",
-    "targetTotal": "Ziel-IB-Punktzahl (1-45)"
+    "targetTotal": "Ziel-IB-Punktzahl (1-45)",
+    "managedByProgram": "Notenskala, Stufen, Zeiträume und Durchschnitte werden über Ihr aktives Programm unter Einstellungen -> Programm & Noten gesteuert."
   },
   "data": {
     "autoBackupEnabled": "Tägliche automatische SQLite-Sicherung",
@@ -177,6 +181,13 @@
     "rollupSimple": "Einfacher Durchschnitt",
     "rollupLatest": "Letzter Zeitraum",
     "customSaved": "Eigenes Programm gespeichert.",
-    "exportedToast": "Programm-JSON bereit."
+    "exportedToast": "Programm-JSON bereit.",
+    "switchTitle": "Aktives Bildungsprogramm",
+    "switchHint": "Wechseln Sie jederzeit Lehrplan oder Klassenstufe. Fächer und Noten bleiben erhalten.",
+    "switchButton": "Programm wechseln",
+    "applyRecommendedOnSwitch": "Empfohlene Module & Stundenplanmodus für dieses Programm anwenden",
+    "switchedToast": "Aktives Programm gewechselt.",
+    "dualProgramTitle": "Zweites / Zusätzliches Programm (Optional)",
+    "dualProgramHint": "Fügen Sie nur ein zweites Programm hinzu, wenn Sie zwei Bildungsgänge gleichzeitig belegen."
   }
 }

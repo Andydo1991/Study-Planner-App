@@ -55,6 +55,17 @@ export function SubjectFormModal({
     { value: 'OTHER', label: t('modules:subjects.ibGroupOther') },
   ];
 
+  const activeProg = programs.find((p) => p.id === form.programId) ?? programs[0];
+  const isIbProgram =
+    activeProg?.presetId === 'ib-dp' ||
+    activeProg?.id === 'ib-dp' ||
+    activeProg?.presetId === 'ib-pyp-myp' ||
+    activeProg?.id === 'ib-pyp-myp';
+  const usesGpaCredits = activeProg?.definition.calculators.some((c) => c.type === 'gpa_points');
+  const usesPointsTotal = activeProg?.definition.calculators.some(
+    (c) => c.type === 'ordinal_points_total',
+  );
+
   return (
     <Modal
       open={open}
@@ -86,22 +97,26 @@ export function SubjectFormModal({
             maxLength={6}
             onChange={(e) => setForm((f) => ({ ...f, shortName: e.target.value }))}
           />
-          <Select
-            label={t('modules:subjects.level')}
-            value={form.level}
-            onChange={(e) => setForm((f) => ({ ...f, level: e.target.value as SubjectLevel }))}
-            options={[
-              { value: 'NONE', label: t('modules:subjects.levelNone') },
-              { value: 'HL', label: t('modules:subjects.levelHL') },
-              { value: 'SL', label: t('modules:subjects.levelSL') },
-            ]}
-          />
-          <Select
-            label={t('modules:subjects.ibGroup')}
-            value={form.ibGroup}
-            onChange={(e) => setForm((f) => ({ ...f, ibGroup: e.target.value as IbGroup }))}
-            options={ibGroupOptions}
-          />
+          {isIbProgram ? (
+            <>
+              <Select
+                label={t('modules:subjects.level')}
+                value={form.level}
+                onChange={(e) => setForm((f) => ({ ...f, level: e.target.value as SubjectLevel }))}
+                options={[
+                  { value: 'NONE', label: t('modules:subjects.levelNone') },
+                  { value: 'HL', label: t('modules:subjects.levelHL') },
+                  { value: 'SL', label: t('modules:subjects.levelSL') },
+                ]}
+              />
+              <Select
+                label={t('modules:subjects.ibGroup')}
+                value={form.ibGroup}
+                onChange={(e) => setForm((f) => ({ ...f, ibGroup: e.target.value as IbGroup }))}
+                options={ibGroupOptions}
+              />
+            </>
+          ) : null}
           <Input
             label={t('modules:subjects.teacher')}
             value={form.teacher}
@@ -123,33 +138,31 @@ export function SubjectFormModal({
               }))}
             />
           ) : null}
-          {(() => {
-            const activeProg = programs.find((p) => p.id === form.programId) ?? programs[0];
-            if (!activeProg || activeProg.definition.gradeScales.length <= 1) return null;
-            return (
-              <Select
-                label={t('modules:programs.gradesMulti.scaleLabel')}
-                value={form.scaleOverrideId}
-                onChange={(e) => setForm((f) => ({ ...f, scaleOverrideId: e.target.value }))}
-                options={[
-                  { value: '', label: t(activeProg.definition.gradeScales[0]!.nameKey) },
-                  ...activeProg.definition.gradeScales.map((sc) => ({
-                    value: sc.id,
-                    label: t(sc.nameKey),
-                  })),
-                ]}
-              />
-            );
-          })()}
-          <Input
-            label={t('modules:programs.gradesMulti.creditWeightLabel')}
-            type="number"
-            step="0.5"
-            min={0.5}
-            max={20}
-            value={form.creditWeight}
-            onChange={(e) => setForm((f) => ({ ...f, creditWeight: e.target.value }))}
-          />
+          {activeProg && activeProg.definition.gradeScales.length > 1 ? (
+            <Select
+              label={t('modules:programs.gradesMulti.scaleLabel')}
+              value={form.scaleOverrideId}
+              onChange={(e) => setForm((f) => ({ ...f, scaleOverrideId: e.target.value }))}
+              options={[
+                { value: '', label: t(activeProg.definition.gradeScales[0]!.nameKey) },
+                ...activeProg.definition.gradeScales.map((sc) => ({
+                  value: sc.id,
+                  label: t(sc.nameKey),
+                })),
+              ]}
+            />
+          ) : null}
+          {usesGpaCredits ? (
+            <Input
+              label={t('modules:programs.gradesMulti.creditWeightLabel')}
+              type="number"
+              step="0.5"
+              min={0.5}
+              max={20}
+              value={form.creditWeight}
+              onChange={(e) => setForm((f) => ({ ...f, creditWeight: e.target.value }))}
+            />
+          ) : null}
         </div>
 
         <ColorSwatchPicker
@@ -159,14 +172,16 @@ export function SubjectFormModal({
           onChange={(color) => setForm((f) => ({ ...f, color }))}
         />
 
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={form.countsTowardTotal}
-            onChange={(e) => setForm((f) => ({ ...f, countsTowardTotal: e.target.checked }))}
-          />
-          <span>{t('modules:subjects.countsTowardTotal')}</span>
-        </label>
+        {usesPointsTotal ? (
+          <label className="sp-row">
+            <input
+              type="checkbox"
+              checked={form.countsTowardTotal}
+              onChange={(e) => setForm((f) => ({ ...f, countsTowardTotal: e.target.checked }))}
+            />
+            <span>{t('modules:subjects.countsTowardTotal')}</span>
+          </label>
+        ) : null}
 
         {formError ? <p className="sp-error-text">{formError}</p> : null}
       </div>

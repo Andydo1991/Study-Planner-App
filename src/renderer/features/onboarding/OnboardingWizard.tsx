@@ -3,9 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { isValidHexColor, SUBJECT_COLOR_PALETTE } from '../../../shared/constants/subjectColors';
 import { SUPPORTED_LOCALES } from '../../../shared/i18n/locales';
 import type { AppSettings, SupportedLocale, WeekType } from '../../../shared/types/dto';
-import type { ProgramPreset } from '../../../shared/types/programs';
+import type { ProgramPreset, RecommendedModule } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
-import { Button, Card, Input, Select } from '../../ui';
+import { Button, Card, Select } from '../../ui';
+import {
+  buildEnabledScreens,
+  WizardCustomizeStep,
+  type WizardTermDraft,
+} from './WizardCustomizeStep';
 import { WizardProgramStep } from './WizardProgramStep';
 import { WizardBlankAddStep, WizardIbPresetStep, WizardReviewStep } from './WizardSteps';
 import {
@@ -24,12 +29,15 @@ interface OnboardingWizardProps {
   onCancel?: () => void;
 }
 
-interface WizardTermDraft {
-  label: string;
-  startDate: string;
-  endDate: string;
-  weight: number;
-}
+const ALL_RECOMMENDED_MODULES: RecommendedModule[] = [
+  'timetable',
+  'calendar',
+  'homework',
+  'exams',
+  'grades',
+  'focus',
+  'ib-tracker',
+];
 
 export function OnboardingWizard({
   isFirstRun,
@@ -51,6 +59,12 @@ export function OnboardingWizard({
   const [additionalProgramId, setAdditionalProgramId] = useState<string>('');
   const [stageId, setStageId] = useState<string>('grade-10');
   const [termDrafts, setTermDrafts] = useState<WizardTermDraft[]>([]);
+  const [enabledModules, setEnabledModules] = useState<RecommendedModule[]>(
+    () =>
+      (settings?.features?.enabledModules.filter((m): m is RecommendedModule => m !== 'today') ??
+        ALL_RECOMMENDED_MODULES),
+  );
+  const [useWeekAb, setUseWeekAb] = useState<boolean>(settings?.timetable.useWeekAb ?? false);
 
   const [language, setLanguage] = useState<SupportedLocale>(initialLocale);
   const [weekAbStartDate, setWeekAbStartDate] = useState(initialWeekStart);
@@ -101,6 +115,8 @@ export function OnboardingWizard({
       const isIb = initial.id === 'ib-dp';
       if (isFirstRun) {
         setIbCore({ eeEnabled: isIb, tokEnabled: isIb, casEnabled: isIb });
+        setEnabledModules(initial.recommendedModules ?? ALL_RECOMMENDED_MODULES);
+        setUseWeekAb(initial.useWeekAbDefault ?? false);
       }
     });
   }, [isFirstRun, settings?.profile.primaryProgramId, t, weekAbStartDate]);
@@ -109,10 +125,18 @@ export function OnboardingWizard({
   const hasIb = primaryProgramId === 'ib-dp' || additionalProgramId === 'ib-dp';
   const startMode: WizardStartMode = primaryProgramId === 'ib-dp' ? 'ib_preset' : 'blank';
 
+  const handleToggleModule = (mod: RecommendedModule): void => {
+    setEnabledModules((prev) =>
+      prev.includes(mod) ? prev.filter((m) => m !== mod) : [...prev, mod],
+    );
+  };
+
   const handleSelectPrimary = (preset: ProgramPreset): void => {
     setPrimaryProgramId(preset.id);
     setStageId(preset.stages[0]?.id ?? '');
     setTermDrafts(buildTermsForPreset(preset));
+    setEnabledModules(preset.recommendedModules ?? ALL_RECOMMENDED_MODULES);
+    setUseWeekAb(preset.useWeekAbDefault ?? false);
     if (additionalProgramId === preset.id) {
       setAdditionalProgramId('');
     }
@@ -151,7 +175,7 @@ export function OnboardingWizard({
     if (res.ok) onCompleted();
   };
 
-  const goFromStep2ToReview = (): void => {
+  const goFromStep3ToReview = (): void => {
     const rawList =
       startMode === 'ib_preset'
         ? ibDrafts
@@ -181,10 +205,10 @@ export function OnboardingWizard({
     setError(null);
     setReviewDrafts(rawList);
     setStepDir('next');
-    setStep(3);
+    setStep(4);
   };
 
-  const goFromReviewToOptions = (): void => {
+  const handleFinish = async (): Promise<void> => {
     const seen = new Set<string>();
     for (const d of reviewDrafts) {
       const trimmed = d.name.trim();
@@ -207,12 +231,7 @@ export function OnboardingWizard({
       }
       seen.add(key);
     }
-    setError(null);
-    setStepDir('next');
-    setStep(4);
-  };
 
-  const handleFinish = async (): Promise<void> => {
     setSaving(true);
     setError(null);
     const subjectInputs = reviewDrafts.map((d, idx) => ({
@@ -230,12 +249,15 @@ export function OnboardingWizard({
 
     const stageMap: Record<string, string> = {};
     if (stageId) stageMap[primaryProgramId] = stageId;
+    const finalModules = buildEnabledScreens(enabledModules);
 
     if (isFirstRun) {
       const res = await window.studyPlanner.app.completeOnboarding({
         language,
         weekAbStartDate,
         weekAbStartType,
+        useWeekAb,
+        enabledModules: finalModules,
         launchAtLogin,
         loadSeedData,
         subjects: subjectInputs,
@@ -276,6 +298,13 @@ export function OnboardingWizard({
     }
     if (settings) {
       await window.studyPlanner.settings.update({
+        timetable: {
+          ...settings.timetable,
+          weekAbStartDate,
+          weekAbStartType,
+          useWeekAb,
+        },
+        features: { enabledModules: finalModules },
         ibCore: hasIb ? ibCore : settings.ibCore,
         grades: {
           ...settings.grades,
@@ -339,7 +368,7 @@ export function OnboardingWizard({
               {step === 1 ? (
                 <>
                   {isFirstRun ? (
-                    <div className="sp-grid-3">
+                    <div style={{ maxWidth: 280 }}>
                       <Select
                         label={t('modules:onboarding.stepLanguage')}
                         value={language}
@@ -352,21 +381,6 @@ export function OnboardingWizard({
                           value: loc.code,
                           label: loc.nativeLabel,
                         }))}
-                      />
-                      <Input
-                        label={t('modules:onboarding.weekStartDate')}
-                        type="date"
-                        value={weekAbStartDate}
-                        onChange={(e) => setWeekAbStartDate(e.target.value)}
-                      />
-                      <Select
-                        label={t('modules:onboarding.weekStartType')}
-                        value={weekAbStartType}
-                        onChange={(e) => setWeekAbStartType(e.target.value as WeekType)}
-                        options={[
-                          { value: 'A', label: t('modules:timetable.weekA') },
-                          { value: 'B', label: t('modules:timetable.weekB') },
-                        ]}
                       />
                     </div>
                   ) : null}
@@ -401,6 +415,48 @@ export function OnboardingWizard({
 
               {step === 2 ? (
                 <>
+                  <WizardCustomizeStep
+                    enabledModules={enabledModules}
+                    onToggleModule={handleToggleModule}
+                    useWeekAb={useWeekAb}
+                    onChangeUseWeekAb={setUseWeekAb}
+                    weekAbStartDate={weekAbStartDate}
+                    onChangeWeekStartDate={setWeekAbStartDate}
+                    weekAbStartType={weekAbStartType}
+                    onChangeWeekStartType={setWeekAbStartType}
+                    termDrafts={termDrafts}
+                    onChangeTerms={setTermDrafts}
+                    hasIb={hasIb}
+                    ibCore={ibCore}
+                    onChangeIbCore={setIbCore}
+                  />
+                  {error ? <p className="sp-error-text">{error}</p> : null}
+                  <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setStepDir('back');
+                        setStep(1);
+                      }}
+                    >
+                      {t('common:actions.back')}
+                    </Button>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        setError(null);
+                        setStepDir('next');
+                        setStep(3);
+                      }}
+                    >
+                      {t('common:actions.next')}
+                    </Button>
+                  </div>
+                </>
+              ) : null}
+
+              {step === 3 ? (
+                <>
                   {startMode === 'ib_preset' ? (
                     <WizardIbPresetStep drafts={ibDrafts} onChange={setIbDrafts} />
                   ) : (
@@ -418,77 +474,12 @@ export function OnboardingWizard({
                       variant="secondary"
                       onClick={() => {
                         setStepDir('back');
-                        setStep(1);
-                      }}
-                    >
-                      {t('common:actions.back')}
-                    </Button>
-                    <Button variant="primary" onClick={goFromStep2ToReview}>
-                      {t('common:actions.next')}
-                    </Button>
-                  </div>
-                </>
-              ) : null}
-
-              {step === 3 ? (
-                <>
-                  <WizardReviewStep drafts={reviewDrafts} onChange={setReviewDrafts} />
-                  {termDrafts.length > 0 ? (
-                    <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
-                      <strong>{t('modules:programs.picker.termsLabel')}</strong>
-                      {termDrafts.map((tm, idx) => (
-                        <div key={idx} className="sp-grid-3">
-                          <Input
-                            label={t('settings:programs.termLabel')}
-                            value={tm.label}
-                            onChange={(e) =>
-                              setTermDrafts((prev) =>
-                                prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)),
-                              )
-                            }
-                          />
-                          <Input
-                            label={t('modules:timetable.startDate')}
-                            type="date"
-                            value={tm.startDate}
-                            onChange={(e) =>
-                              setTermDrafts((prev) =>
-                                prev.map((x, i) =>
-                                  i === idx ? { ...x, startDate: e.target.value } : x,
-                                ),
-                              )
-                            }
-                          />
-                          <Input
-                            label={t('settings:programs.termWeight')}
-                            type="number"
-                            step="0.5"
-                            min={0.5}
-                            value={String(tm.weight)}
-                            onChange={(e) =>
-                              setTermDrafts((prev) =>
-                                prev.map((x, i) =>
-                                  i === idx ? { ...x, weight: Number(e.target.value) || 1 } : x,
-                                ),
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                  {error ? <p className="sp-error-text">{error}</p> : null}
-                  <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setStepDir('back');
                         setStep(2);
                       }}
                     >
                       {t('common:actions.back')}
                     </Button>
-                    <Button variant="primary" onClick={goFromReviewToOptions}>
+                    <Button variant="primary" onClick={goFromStep3ToReview}>
                       {t('common:actions.next')}
                     </Button>
                   </div>
@@ -497,44 +488,7 @@ export function OnboardingWizard({
 
               {step === 4 ? (
                 <>
-                  {hasIb ? (
-                    <>
-                      <strong>{t('modules:wizard.ibCoreTitle')}</strong>
-                      <p className="sp-muted" style={{ margin: 0 }}>
-                        {t('modules:wizard.ibCoreHint')}
-                      </p>
-                      <label className="sp-row">
-                        <input
-                          type="checkbox"
-                          checked={ibCore.eeEnabled}
-                          onChange={(e) =>
-                            setIbCore((c) => ({ ...c, eeEnabled: e.target.checked }))
-                          }
-                        />
-                        <span>{t('modules:ibTracker.tabs.ee')}</span>
-                      </label>
-                      <label className="sp-row">
-                        <input
-                          type="checkbox"
-                          checked={ibCore.tokEnabled}
-                          onChange={(e) =>
-                            setIbCore((c) => ({ ...c, tokEnabled: e.target.checked }))
-                          }
-                        />
-                        <span>{t('modules:ibTracker.tabs.tok')}</span>
-                      </label>
-                      <label className="sp-row">
-                        <input
-                          type="checkbox"
-                          checked={ibCore.casEnabled}
-                          onChange={(e) =>
-                            setIbCore((c) => ({ ...c, casEnabled: e.target.checked }))
-                          }
-                        />
-                        <span>{t('modules:ibTracker.tabs.cas')}</span>
-                      </label>
-                    </>
-                  ) : null}
+                  <WizardReviewStep drafts={reviewDrafts} onChange={setReviewDrafts} />
 
                   {isFirstRun ? (
                     <label className="sp-row">

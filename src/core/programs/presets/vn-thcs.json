@@ -1,0 +1,41 @@
+{
+  "id": "vn-thcs",
+  "extends": "vn-thpt",
+  "educationLevel": "middle",
+  "order": 0.5,
+  "recommendedModules": ["timetable", "calendar", "homework", "exams", "grades", "focus", "ib-tracker"],
+  "useWeekAbDefault": false,
+  "nameKey": "modules:programs.presets.vnThcs.name",
+  "shortName": "VN THCS",
+  "descriptionKey": "modules:programs.presets.vnThcs.description",
+  "verified": true,
+  "lastReviewed": "2026-12-16",
+  "notes": "Based on Vietnam MOET Circular 22/2021/TT-BGDĐT for Lower Secondary (Grades 6–9): 10-point scale with weights 1/2/3, year average (HK1 + 2×HK2)/3, plus optional Grade 10 entrance exam milestone tracker.",
+  "stages": [
+    { "id": "grade-6", "labelKey": "modules:programs.stages.grade6" },
+    { "id": "grade-7", "labelKey": "modules:programs.stages.grade7" },
+    { "id": "grade-8", "labelKey": "modules:programs.stages.grade8" },
+    { "id": "grade-9", "labelKey": "modules:programs.stages.grade9" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.vnSubject",
+    "assessmentKey": "modules:programs.termsUi.vnAssessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.vnThcs",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.vnTerm"
+  },
+  "trackerTemplates": [
+    {
+      "id": "grade10-entrance",
+      "labelKey": "modules:programs.trackers.vnGrade10.label",
+      "descriptionKey": "modules:programs.trackers.vnGrade10.desc",
+      "defaultMilestones": ["Chốt nguyện vọng", "Ôn tập Toán / Văn / Ngoại ngữ", "Thi thử lần 1", "Thi tuyển sinh lớp 10"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.vnThcsCore",
+      "items": ["Toán học", "Ngữ văn", "Tiếng Anh", "Khoa học tự nhiên", "Lịch sử và Địa lý", "Giáo dục công dân", "Tin học", "Công nghệ", "Nghệ thuật", "Giáo dục thể chất"]
+    }
+  ]
+}

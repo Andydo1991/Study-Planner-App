@@ -1,0 +1,88 @@
+{
+  "id": "ib-pyp-myp",
+  "kind": "international",
+  "region": "intl",
+  "educationLevel": "middle",
+  "order": 2.5,
+  "recommendedModules": ["timetable", "calendar", "homework", "grades", "focus", "ib-tracker"],
+  "useWeekAbDefault": true,
+  "nameKey": "modules:programs.presets.ibPypMyp.name",
+  "shortName": "IB PYP/MYP",
+  "descriptionKey": "modules:programs.presets.ibPypMyp.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "IB Primary Years (PYP 1–5) & Middle Years Programme (MYP 1–5). Uses IB 1–7 MYP grade scale without the DP 45 total, plus PYP Exhibition / MYP Personal Project milestones.",
+  "stages": [
+    { "id": "pyp-1", "labelKey": "modules:programs.stages.pyp1" },
+    { "id": "pyp-2", "labelKey": "modules:programs.stages.pyp2" },
+    { "id": "pyp-3", "labelKey": "modules:programs.stages.pyp3" },
+    { "id": "pyp-4", "labelKey": "modules:programs.stages.pyp4" },
+    { "id": "pyp-5", "labelKey": "modules:programs.stages.pyp5" },
+    { "id": "myp-1", "labelKey": "modules:programs.stages.myp1" },
+    { "id": "myp-2", "labelKey": "modules:programs.stages.myp2" },
+    { "id": "myp-3", "labelKey": "modules:programs.stages.myp3" },
+    { "id": "myp-4", "labelKey": "modules:programs.stages.myp4" },
+    { "id": "myp-5", "labelKey": "modules:programs.stages.myp5" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.ibProjects",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "ib-1-7",
+      "nameKey": "modules:programs.scales.ib17",
+      "type": "ordinal",
+      "min": 1,
+      "max": 7,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "nearest",
+      "passMark": 4,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "7", "minPercent": 85, "minScore": 7, "points": 7, "colorRole": "success", "passed": true },
+        { "label": "6", "minPercent": 72, "minScore": 6, "points": 6, "colorRole": "success", "passed": true },
+        { "label": "5", "minPercent": 58, "minScore": 5, "points": 5, "colorRole": "info", "passed": true },
+        { "label": "4", "minPercent": 45, "minScore": 4, "points": 4, "colorRole": "warning", "passed": true },
+        { "label": "3", "minPercent": 30, "minScore": 3, "points": 3, "colorRole": "danger", "passed": false },
+        { "label": "2", "minPercent": 15, "minScore": 2, "points": 2, "colorRole": "danger", "passed": false },
+        { "label": "1", "minPercent": 0, "minScore": 1, "points": 1, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "ib-1-7",
+  "assessmentCategories": [
+    { "id": "coursework", "nameKey": "modules:programs.categories.genericCoursework", "defaultWeight": 0.4 },
+    { "id": "test", "nameKey": "modules:grades.types.test", "defaultWeight": 0.6 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "sem1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "sem2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "myp-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": false } },
+    { "id": "myp-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "myp-project",
+      "labelKey": "modules:programs.trackers.ibMypProject.label",
+      "descriptionKey": "modules:programs.trackers.ibMypProject.desc",
+      "defaultMilestones": ["Topic & Goal", "Action Plan", "Product / Creation", "Report & Exhibition"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.mypGroups",
+      "items": ["Language & Literature", "Language Acquisition", "Individuals & Societies", "Sciences", "Mathematics", "Arts", "Design", "Physical & Health Education"]
+    }
+  ]
+}

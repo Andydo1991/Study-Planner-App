@@ -29,6 +29,7 @@ export interface RouterShellProps {
   formattedDate: string;
   weekBadgeLabel: string;
   weekType: WeekType;
+  showWeekBadge?: boolean | undefined;
   searchPlaceholder: string;
   searchShortcut: string;
   quickAddLabel: string;
@@ -45,6 +46,7 @@ export function RouterShell({
   pageTitle,
   formattedDate,
   weekBadgeLabel,
+  showWeekBadge = true,
   searchPlaceholder,
   searchShortcut,
   quickAddLabel,
@@ -243,7 +245,7 @@ export function RouterShell({
           </div>
           <div className="sp-row" style={{ gap: 'var(--space-3)' }}>
             <span className="sp-caption num">{formattedDate}</span>
-            <Badge tone="accent">{weekBadgeLabel}</Badge>
+            {showWeekBadge ? <Badge tone="accent">{weekBadgeLabel}</Badge> : null}
             <button
               type="button"
               className="sp-search-trigger"

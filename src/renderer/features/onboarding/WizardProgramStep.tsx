@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ProgramPreset, ProgramRegion } from '../../../shared/types/programs';
+import type { EducationLevel, ProgramPreset, ProgramRegion } from '../../../shared/types/programs';
 import { Badge, Input, Select } from '../../ui';
 
 interface WizardProgramStepProps {
@@ -12,6 +12,8 @@ interface WizardProgramStepProps {
   onSelectAdditional: (id: string) => void;
   onSelectStage: (stageId: string) => void;
 }
+
+const EDUCATION_LEVELS: Array<'all' | EducationLevel> = ['all', 'primary', 'middle', 'high'];
 
 const FILTER_REGIONS: Array<'all' | ProgramRegion> = [
   'all',
@@ -34,11 +36,15 @@ export function WizardProgramStep({
 }: WizardProgramStepProps): JSX.Element {
   const { t } = useTranslation(['modules', 'settings']);
   const [search, setSearch] = useState('');
+  const [levelFilter, setLevelFilter] = useState<'all' | EducationLevel>('all');
   const [regionFilter, setRegionFilter] = useState<'all' | ProgramRegion>('all');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return presets.filter((p) => {
+      if (levelFilter !== 'all' && p.educationLevel !== 'all' && p.educationLevel !== levelFilter) {
+        return false;
+      }
       if (regionFilter !== 'all' && p.region !== regionFilter) return false;
       if (!q) return true;
       const name = t(p.nameKey).toLowerCase();
@@ -50,7 +56,7 @@ export function WizardProgramStep({
         p.id.toLowerCase().includes(q)
       );
     });
-  }, [presets, regionFilter, search, t]);
+  }, [presets, levelFilter, regionFilter, search, t]);
 
   const activePreset = presets.find((p) => p.id === primaryProgramId) ?? presets[0];
 
@@ -61,6 +67,19 @@ export function WizardProgramStep({
         <p className="sp-muted" style={{ margin: 0 }}>
           {t('modules:programs.picker.subtitle')}
         </p>
+      </div>
+
+      <div className="sp-row" style={{ gap: 'var(--space-1)', flexWrap: 'wrap' }}>
+        {EDUCATION_LEVELS.map((lvl) => (
+          <button
+            key={lvl}
+            type="button"
+            className={`sp-cal-region-btn ${levelFilter === lvl ? 'is-active' : ''}`}
+            onClick={() => setLevelFilter(lvl)}
+          >
+            {t(`modules:programs.educationLevels.${lvl}`)}
+          </button>
+        ))}
       </div>
 
       <div className="sp-row" style={{ justifyContent: 'space-between', gap: 'var(--space-2)' }}>
@@ -114,9 +133,14 @@ export function WizardProgramStep({
                 <strong style={{ fontSize: 'var(--text-sm)', color: 'var(--text)' }}>
                   {t(preset.nameKey)}
                 </strong>
-                <Badge tone={selected ? 'accent' : 'neutral'}>
-                  {t(`modules:programs.regions.${preset.region}`)}
-                </Badge>
+                <div className="sp-row" style={{ gap: 4 }}>
+                  <Badge tone="neutral">
+                    {t(`modules:programs.educationLevels.${preset.educationLevel}`)}
+                  </Badge>
+                  <Badge tone={selected ? 'accent' : 'neutral'}>
+                    {t(`modules:programs.regions.${preset.region}`)}
+                  </Badge>
+                </div>
               </div>
               <span className="sp-caption" style={{ textAlign: 'left' }}>
                 {t(preset.descriptionKey)}

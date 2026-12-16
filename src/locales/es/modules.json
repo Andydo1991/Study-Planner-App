@@ -303,6 +303,10 @@
     "ibCoreTitle": "Módulos troncales IB",
     "ibCoreHint": "Elige qué secciones troncales mostrar.",
     "seedFromYourSubjects": "Generar ejemplos desde tus asignaturas (eliminables en 1 clic)",
+    "customizeModulesTitle": "Elige los módulos que quieres usar",
+    "customizeModulesHint": "Preseleccionados para tu etapa y currículo — puedes activarlos o desactivarlos cuando quieras.",
+    "timetableModeTitle": "Modo de horario",
+    "singleWeeklyHint": "Usando un horario semanal único (sin rotación Semana A / Semana B).",
     "ibGroups": {
       "group1": "Grupo 1: Estudios de Lengua y Literatura",
       "group2": "Grupo 2: Adquisición de Lenguas",
@@ -345,6 +349,13 @@
   },
   "programs": {
     "estimateDisclaimer": "Estimación orientativa. Consulta las normas oficiales de tu centro o tribunal.",
+    "milestonesLabel": "Hitos",
+    "educationLevels": {
+      "all": "Todos los niveles (1.º–12.º+)",
+      "primary": "Primaria (1.º–5.º)",
+      "middle": "Secundaria / ESO (6.º–9.º)",
+      "high": "Bachillerato (10.º–12.º)"
+    },
     "regions": {
       "all": "Todos",
       "vn": "Vietnam",
@@ -400,17 +411,45 @@
       "empty": "Aún no hay elementos en seguimiento."
     },
     "presets": {
+      "vnPrimary": {
+        "name": "Primaria de Vietnam (Cursos 1–5)",
+        "description": "Pruebas sobre 10 con bandas TT27 (Hoàn thành tốt / Hoàn thành). Simplificado para primaria."
+      },
+      "vnThcs": {
+        "name": "Secundaria de Vietnam (THCS, Cursos 6–9)",
+        "description": "Escala 10 (coef. 1/2/3), media anual (S1+2×S2)/3 e hitos de acceso a 10.º."
+      },
       "vnThpt": {
         "name": "Bachillerato Nacional de Vietnam (THPT)",
         "description": "Escala 10 (coef. 1/2/3), media anual (S1 + 2×S2)/3, seguimiento THPT y combinación."
+      },
+      "cnPrimary": {
+        "name": "Primaria de China (Cursos 1–6)",
+        "description": "Escala 100 con bandas de logro (优/良/中/待提高) para primaria."
+      },
+      "cnMiddle": {
+        "name": "Secundaria de China (Cursos 7–9 / Zhongkao)",
+        "description": "Escalas 100 y 120 con estimador Zhongkao y seguimiento de simulacros."
       },
       "cnGaokao": {
         "name": "Secundaria de China (Gaozhong / Gaokao)",
         "description": "Escala 100 (aprobado 60), pesos editables, estimador Gaokao 750."
       },
+      "ibPypMyp": {
+        "name": "IB PYP y MYP (Cursos 1–10)",
+        "description": "Escala IB 1–7 sin total DP /45, más Exposición PYP y Proyecto Personal MYP."
+      },
       "ibDp": {
         "name": "Diploma del Bachillerato Internacional (IB DP)",
         "description": "Escala 1–7 en 6 asignaturas + puntos EE/TOK (/45) y seguimiento IA/EE/TOK/CAS."
+      },
+      "ukPrimary": {
+        "name": "Primaria UK (KS1–KS2, Years 1–6)",
+        "description": "Progreso 0–100 % y bandas Greater Depth / Expected / Working Towards."
+      },
+      "ukKs3": {
+        "name": "Secundaria UK Key Stage 3 (Years 7–9)",
+        "description": "Escala 0–100 % en 3 trimestres y horario Semana A/B opcional."
       },
       "ukGcse": {
         "name": "UK GCSE",
@@ -439,6 +478,14 @@
       "ukAqaOcr": {
         "name": "UK AQA / OCR A-Level",
         "description": "Escala A*–E con UCAS Tariff y seguimiento NEA."
+      },
+      "usElementary": {
+        "name": "Primaria EE. UU. (Grades 1–5)",
+        "description": "Bandas sencillas E/S/N/U en 4 trimestres, ideal para primaria."
+      },
+      "usMiddle": {
+        "name": "Secundaria Media EE. UU. (Grades 6–8)",
+        "description": "Letras A–F y GPA 4.0 sin ponderar en dos semestres."
       },
       "usHighschool": {
         "name": "Secundaria de EE. UU. (GPA / AP)",
@@ -474,6 +521,14 @@
       }
     },
     "stages": {
+      "grade1": "1.º de Primaria (Grade 1)",
+      "grade2": "2.º de Primaria (Grade 2)",
+      "grade3": "3.º de Primaria (Grade 3)",
+      "grade4": "4.º de Primaria (Grade 4)",
+      "grade5": "5.º de Primaria (Grade 5)",
+      "grade6": "6.º curso (Grade 6)",
+      "grade7": "7.º curso (Grade 7)",
+      "grade8": "8.º curso (Grade 8)",
       "grade9": "9.º curso (Grade 9)",
       "grade10": "10.º curso (Grade 10)",
       "grade11": "11.º curso (Grade 11)",
@@ -483,14 +538,32 @@
       "gaosan": "Gao San (12.º)",
       "dp1": "IB DP1 (Año 1)",
       "dp2": "IB DP2 (Año 2)",
+      "year3": "Year 3",
+      "year4": "Year 4",
+      "year5": "Year 5",
+      "year6": "Year 6",
+      "year7": "Year 7",
+      "year8": "Year 8",
+      "year9": "Year 9",
       "year10": "Year 10",
       "year11": "Year 11",
       "year12": "Year 12",
       "year13": "Year 13",
+      "pyp1": "PYP Año 1",
+      "pyp2": "PYP Año 2",
+      "pyp3": "PYP Año 3",
+      "pyp4": "PYP Año 4",
+      "pyp5": "PYP Año 5",
+      "myp1": "MYP Año 1",
+      "myp2": "MYP Año 2",
+      "myp3": "MYP Año 3",
+      "myp4": "MYP Año 4",
+      "myp5": "MYP Año 5",
       "asLevel": "AS Level",
       "a2Level": "A2 Level",
       "year1": "Año 1",
-      "year2": "Año 2"
+      "year2": "Año 2",
+      "university": "Universidad / Superior"
     },
     "termsUi": {
       "vnSubject": "Asignatura",
@@ -507,20 +580,26 @@
       "semester": "Semestre"
     },
     "trackerTitles": {
+      "vnThcs": "Acceso a 10.º (THCS)",
       "vnThpt": "Seguimiento THPT",
+      "cnZhongkao": "Seguimiento Zhongkao",
       "cnGaokao": "Seguimiento Gaokao y Simulacros",
+      "ibProjects": "Proyectos PYP / MYP",
       "ukCoursework": "Trabajos y Simulacros",
       "usTests": "Seguimiento AP y SAT/ACT",
       "programTracker": "Seguimiento del programa"
     },
     "scales": {
+      "vnPrimary10": "Escala primaria /10 (TT27)",
       "vn10": "Escala sobre 10 (Vietnam)",
       "cn100": "Escala sobre 100",
+      "cn120": "Escala sobre 120 (Zhongkao)",
       "cn150": "Escala sobre 150",
       "ib17": "Escala IB 1–7",
       "gcse91": "Escala GCSE 9–1",
       "alevelAE": "Escala A-Level A*–E",
       "caieAG": "Escala IGCSE A*–G",
+      "usElemEsnu": "Primaria E/S/N/U",
       "usLetter4": "Letras A–F (GPA 4.0)",
       "pct100": "Porcentaje (0–100 %)",
       "scale10": "Escala sobre 10",
@@ -530,6 +609,12 @@
       "hkdse": "HKDSE (5**–1)"
     },
     "bands": {
+      "vnPrimaryGood": "Logrado con distinción (Hoàn thành tốt)",
+      "vnPrimaryPass": "Logrado (Hoàn thành)",
+      "vnPrimaryFail": "En proceso (Chưa hoàn thành)",
+      "ukGds": "Nivel superior (GDS)",
+      "ukExs": "Nivel esperado (EXS)",
+      "ukWts": "En desarrollo (WTS)",
       "vnTot": "Tốt / Excelente",
       "vnKha": "Khá / Notable",
       "vnDat": "Đạt / Aprobado",
@@ -566,6 +651,10 @@
       "term4": "Trimestre 4"
     },
     "trackers": {
+      "vnGrade10": {
+        "label": "Examen de acceso a 10.º",
+        "desc": "Seguimiento de simulacros y repaso para 10.º."
+      },
       "vnThptExam": {
         "label": "Examen nacional THPT",
         "desc": "Seguimiento de simulacros y preparación."
@@ -574,6 +663,10 @@
         "label": "Combinación de acceso universitario",
         "desc": "Seguimiento de grupo de 3 asignaturas."
       },
+      "cnZhongkao": {
+        "label": "Simulacros Zhongkao",
+        "desc": "Seguimiento de pruebas físicas, simulacros y cuenta atrás."
+      },
       "cnGaokaoMocks": {
         "label": "Serie de simulacros Gaokao",
         "desc": "Seguimiento de los 3 simulacros y del Gaokao."
@@ -581,6 +674,10 @@
       "cnXuekao": {
         "label": "Prueba de aptitud académica",
         "desc": "Seguimiento de exámenes de nivel."
+      },
+      "ibMypProject": {
+        "label": "Exposición PYP / Proyecto MYP",
+        "desc": "Seguimiento de objetivo, plan de acción, producto e informe."
       },
       "ibIa": {
         "desc": "Evaluaciones Internas (IA) por asignatura."
@@ -612,14 +709,22 @@
       }
     },
     "suggestions": {
+      "vnPrimaryCore": "Asignaturas primaria (1–5)",
+      "vnThcsCore": "Asignaturas secundaria (6–9)",
       "vnCore": "Asignaturas obligatorias",
       "vnElectives": "Asignaturas optativas",
+      "cnPrimaryCore": "Asignaturas primaria (1–6)",
+      "cnMiddleCore": "Asignaturas secundaria (7–9)",
       "cnCore": "Troncales (语文/数学/英语)",
       "cnElectives": "Optativas",
+      "mypGroups": "Grupos MYP",
+      "ukPrimaryCore": "Asignaturas primaria (Years 1–6)",
       "ukCore": "Troncales GCSE",
       "ukOptions": "Optativas GCSE",
       "alevelPopular": "A-Levels populares",
       "igcsePopular": "IGCSE populares",
+      "usElemCore": "Primaria EE. UU. (1–5)",
+      "usMiddleCore": "Secundaria EE. UU. (6–8)",
       "usCore": "Cursos generales y AP"
     }
   }

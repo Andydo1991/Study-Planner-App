@@ -303,6 +303,10 @@
     "ibCoreTitle": "Modules Tronc commun IB",
     "ibCoreHint": "Choisissez les sections IB à afficher.",
     "seedFromYourSubjects": "Générer des exemples à partir de vos matières (supprimables en 1 clic)",
+    "customizeModulesTitle": "Choisissez les modules à afficher",
+    "customizeModulesHint": "Présélectionnés selon votre niveau et programme — modifiables à tout moment.",
+    "timetableModeTitle": "Mode d'emploi du temps",
+    "singleWeeklyHint": "Emploi du temps hebdomadaire fixe (sans rotation Semaine A / Semaine B).",
     "ibGroups": {
       "group1": "Groupe 1 : Études en langue et littérature",
       "group2": "Groupe 2 : Acquisition de langues",
@@ -345,6 +349,13 @@
   },
   "programs": {
     "estimateDisclaimer": "Estimation indicative. Vérifiez les règles officielles de votre établissement ou jury.",
+    "milestonesLabel": "Jalons",
+    "educationLevels": {
+      "all": "Tous niveaux (Primaire – Lycée+)",
+      "primary": "Primaire (CP–CM2 / 1–5)",
+      "middle": "Collège (6e–3e / 6–9)",
+      "high": "Lycée (2de–Term / 10–12)"
+    },
     "regions": {
       "all": "Tout",
       "vn": "Vietnam",
@@ -400,17 +411,45 @@
       "empty": "Aucun élément suivi pour le moment."
     },
     "presets": {
+      "vnPrimary": {
+        "name": "Primaire du Vietnam (Classes 1–5)",
+        "description": "Évaluations sur 10 et niveaux TT27 (Hoàn thành tốt / Hoàn thành), adapté au primaire."
+      },
+      "vnThcs": {
+        "name": "Collège du Vietnam (THCS, Classes 6–9)",
+        "description": "Barème sur 10 (coeff 1/2/3), année (S1+2×S2)/3 et suivi examen d'entrée en 10e."
+      },
       "vnThpt": {
         "name": "Lycée national du Vietnam (THPT)",
         "description": "Sur 10 (coeff 1/2/3), année (S1 + 2×S2)/3, suivi bac national & combinaison."
+      },
+      "cnPrimary": {
+        "name": "Primaire de Chine (Classes 1–6)",
+        "description": "Barème sur 100 avec paliers (优/良/中/待提高) pour le primaire."
+      },
+      "cnMiddle": {
+        "name": "Collège de Chine (Classes 7–9 / Zhongkao)",
+        "description": "Barèmes 100 & 120, estimateur Zhongkao et suivi des examens blancs."
       },
       "cnGaokao": {
         "name": "Lycée chinois (Gaozhong / Gaokao)",
         "description": "Sur 100 (60 requis), coefficients éditables, estimateur Gaokao 750."
       },
+      "ibPypMyp": {
+        "name": "IB PYP & MYP (Classes 1–10)",
+        "description": "Échelle IB 1–7 sans total DP /45, avec Exposition PYP & Projet personnel MYP."
+      },
       "ibDp": {
         "name": "Baccalauréat International (IB DP)",
         "description": "Échelle 1–7 (6 matières) + bonus EE/TOK (/45) et suivi IA/EE/TOK/CAS."
+      },
+      "ukPrimary": {
+        "name": "Primaire UK (KS1–KS2, Years 1–6)",
+        "description": "Progression 0–100 % et paliers Greater Depth / Expected / Working Towards."
+      },
+      "ukKs3": {
+        "name": "Collège UK Key Stage 3 (Years 7–9)",
+        "description": "Barème 0–100 % en 3 trimestres avec option Semaine A/B."
       },
       "ukGcse": {
         "name": "UK GCSE",
@@ -439,6 +478,14 @@
       "ukAqaOcr": {
         "name": "UK AQA / OCR A-Level",
         "description": "Barème A*–E avec UCAS Tariff et suivi NEA."
+      },
+      "usElementary": {
+        "name": "École élémentaire US (Grades 1–5)",
+        "description": "Paliers simples E/S/N/U sur 4 périodes, idéal pour le primaire."
+      },
+      "usMiddle": {
+        "name": "Collège US (Grades 6–8)",
+        "description": "Lettres A–F et GPA 4.0 non pondéré sur 2 semestres."
       },
       "usHighschool": {
         "name": "Lycée américain (GPA / AP)",
@@ -474,6 +521,14 @@
       }
     },
     "stages": {
+      "grade1": "CP / Grade 1",
+      "grade2": "CE1 / Grade 2",
+      "grade3": "CE2 / Grade 3",
+      "grade4": "CM1 / Grade 4",
+      "grade5": "CM2 / Grade 5",
+      "grade6": "6e / Grade 6",
+      "grade7": "5e / Grade 7",
+      "grade8": "4e / Grade 8",
       "grade9": "3e / Grade 9",
       "grade10": "Seconde / Grade 10",
       "grade11": "Première / Grade 11",
@@ -483,14 +538,32 @@
       "gaosan": "Gao San (12e)",
       "dp1": "IB DP1 (Année 1)",
       "dp2": "IB DP2 (Année 2)",
+      "year3": "Year 3",
+      "year4": "Year 4",
+      "year5": "Year 5",
+      "year6": "Year 6",
+      "year7": "Year 7",
+      "year8": "Year 8",
+      "year9": "Year 9",
       "year10": "Year 10",
       "year11": "Year 11",
       "year12": "Year 12",
       "year13": "Year 13",
+      "pyp1": "PYP Année 1",
+      "pyp2": "PYP Année 2",
+      "pyp3": "PYP Année 3",
+      "pyp4": "PYP Année 4",
+      "pyp5": "PYP Année 5",
+      "myp1": "MYP Année 1",
+      "myp2": "MYP Année 2",
+      "myp3": "MYP Année 3",
+      "myp4": "MYP Année 4",
+      "myp5": "MYP Année 5",
       "asLevel": "AS Level",
       "a2Level": "A2 Level",
       "year1": "Année 1",
-      "year2": "Année 2"
+      "year2": "Année 2",
+      "university": "Université / Supérieur"
     },
     "termsUi": {
       "vnSubject": "Matière",
@@ -507,20 +580,26 @@
       "semester": "Semestre"
     },
     "trackerTitles": {
+      "vnThcs": "Admission 10e (THCS)",
       "vnThpt": "Suivi Bac THPT",
+      "cnZhongkao": "Suivi Zhongkao",
       "cnGaokao": "Suivi Gaokao & Blancs",
+      "ibProjects": "Projets PYP / MYP",
       "ukCoursework": "Travaux & Blancs",
       "usTests": "Suivi AP & SAT/ACT",
       "programTracker": "Suivi du programme"
     },
     "scales": {
+      "vnPrimary10": "Barème primaire /10 (TT27)",
       "vn10": "Barème sur 10 (Vietnam)",
       "cn100": "Barème sur 100",
+      "cn120": "Barème sur 120 (Zhongkao)",
       "cn150": "Barème sur 150",
       "ib17": "Échelle IB 1–7",
       "gcse91": "Échelle GCSE 9–1",
       "alevelAE": "Échelle A-Level A*–E",
       "caieAG": "Échelle IGCSE A*–G",
+      "usElemEsnu": "Élémentaire E/S/N/U",
       "usLetter4": "Lettres A–F (GPA 4.0)",
       "pct100": "Pourcentage (0–100 %)",
       "scale10": "Échelle sur 10",
@@ -530,6 +609,12 @@
       "hkdse": "HKDSE (5**–1)"
     },
     "bands": {
+      "vnPrimaryGood": "Hoàn thành tốt",
+      "vnPrimaryPass": "Hoàn thành",
+      "vnPrimaryFail": "Chưa hoàn thành",
+      "ukGds": "Niveau supérieur (GDS)",
+      "ukExs": "Attendu (EXS)",
+      "ukWts": "En progression (WTS)",
       "vnTot": "Tốt / Excellent",
       "vnKha": "Khá / Bien",
       "vnDat": "Đạt / Admis",
@@ -566,6 +651,10 @@
       "term4": "Trimestre 4"
     },
     "trackers": {
+      "vnGrade10": {
+        "label": "Concours d'entrée en 10e",
+        "desc": "Suivi des examens blancs et révisions pour la 10e."
+      },
       "vnThptExam": {
         "label": "Examen national THPT",
         "desc": "Suivi des examens blancs et préparation."
@@ -574,6 +663,10 @@
         "label": "Combinaison d'entrée universitaire",
         "desc": "Suivi du groupe de 3 matières."
       },
+      "cnZhongkao": {
+        "label": "Examens blancs Zhongkao",
+        "desc": "Suivi EPS, blancs et compte à rebours Zhongkao."
+      },
       "cnGaokaoMocks": {
         "label": "Série de blancs Gaokao",
         "desc": "Suivi des 3 examens blancs et du Gaokao."
@@ -581,6 +674,10 @@
       "cnXuekao": {
         "label": "Test d'aptitude académique",
         "desc": "Suivi des épreuves de validation."
+      },
+      "ibMypProject": {
+        "label": "Exposition PYP / Projet MYP",
+        "desc": "Suivi de l'objectif, du plan d'action et du rapport."
       },
       "ibIa": {
         "desc": "Évaluations internes (IA) par matière."
@@ -612,14 +709,22 @@
       }
     },
     "suggestions": {
+      "vnPrimaryCore": "Matières primaire (1–5)",
+      "vnThcsCore": "Matières collège (6–9)",
       "vnCore": "Matières obligatoires",
       "vnElectives": "Matières optionnelles",
+      "cnPrimaryCore": "Matières primaire (1–6)",
+      "cnMiddleCore": "Matières collège (7–9)",
       "cnCore": "Tronc commun (语文/数学/英语)",
       "cnElectives": "Options",
+      "mypGroups": "Groupes MYP",
+      "ukPrimaryCore": "Matières primaire (Years 1–6)",
       "ukCore": "Tronc commun GCSE",
       "ukOptions": "Options GCSE",
       "alevelPopular": "A-Levels populaires",
       "igcsePopular": "IGCSE populaires",
+      "usElemCore": "Matières élémentaire US (1–5)",
+      "usMiddleCore": "Cours collège US (6–8)",
       "usCore": "Cours généraux & AP"
     }
   }

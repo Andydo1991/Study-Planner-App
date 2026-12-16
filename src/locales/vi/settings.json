@@ -27,7 +27,9 @@
     "sunday": "Chủ Nhật",
     "timeFormat": "Định dạng giờ",
     "dateFormat": "Định dạng ngày",
-    "defaultScreen": "Màn hình mặc định"
+    "defaultScreen": "Màn hình mặc định",
+    "visibleModules": "Các mục hiển thị",
+    "visibleModulesHelp": "Chỉ bật những tính năng bạn cần dùng để giao diện gọn gàng hơn."
   },
   "animations": {
     "title": "Hiệu ứng chuyển động",
@@ -70,6 +72,7 @@
     "permissionStatus": "Trạng thái quyền thông báo hệ điều hành: {{status}}"
   },
   "timetable": {
+    "useWeekAb": "Dùng lịch học luân phiên Tuần A / Tuần B",
     "weekAbStartDate": "Ngày bắt đầu tuần tham chiếu A/B",
     "weekAbStartType": "Loại tuần tham chiếu",
     "schoolDays": "Ngày đi học (1=T2 .. 7=CN)",
@@ -90,7 +93,8 @@
     "customMaxGrade": "Điểm tối đa tùy chỉnh",
     "showIbTotal": "Hiển thị tổng điểm dự kiến IB (thang 45)",
     "ibCoreSection": "Các mục Cốt lõi IB",
-    "targetTotal": "Mục tiêu tổng điểm IB (1-45)"
+    "targetTotal": "Mục tiêu tổng điểm IB (1-45)",
+    "managedByProgram": "Thang điểm, xếp loại, học kỳ và cách tính trung bình đang được cấu hình theo chương trình học của bạn tại mục Cài đặt -> Chương trình & Điểm số."
   },
   "data": {
     "autoBackupEnabled": "Tự động sao lưu SQLite hằng ngày",
@@ -177,6 +181,13 @@
     "rollupSimple": "Trung bình cộng",
     "rollupLatest": "Học kỳ gần nhất",
     "customSaved": "Đã lưu chương trình tùy chỉnh.",
-    "exportedToast": "Đã chuẩn bị JSON chương trình."
+    "exportedToast": "Đã chuẩn bị JSON chương trình.",
+    "switchTitle": "Chương trình học đang dùng",
+    "switchHint": "Đổi chương trình hoặc cấp học bất cứ lúc nào. Môn học và điểm số cũ của bạn vẫn được giữ nguyên.",
+    "switchButton": "Đổi chương trình",
+    "applyRecommendedOnSwitch": "Áp dụng luôn các mục & kiểu thời khóa biểu gợi ý cho chương trình này",
+    "switchedToast": "Đã chuyển sang chương trình học mới.",
+    "dualProgramTitle": "Học song song nhiều chương trình (Tùy chọn)",
+    "dualProgramHint": "Chỉ thêm chương trình thứ 2 nếu bạn đang học đồng thời hai hệ (ví dụ: THPT quốc gia + IGCSE)."
   }
 }

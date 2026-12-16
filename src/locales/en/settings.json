@@ -27,7 +27,9 @@
     "sunday": "Sunday",
     "timeFormat": "Time Format",
     "dateFormat": "Date Format",
-    "defaultScreen": "Default Screen"
+    "defaultScreen": "Default Screen",
+    "visibleModules": "Visible Modules",
+    "visibleModulesHelp": "Show only the modules you want to use in your workspace."
   },
   "animations": {
     "title": "Animations",
@@ -70,6 +72,7 @@
     "permissionStatus": "OS Notification Status: {{status}}"
   },
   "timetable": {
+    "useWeekAb": "Use alternating Week A / Week B schedule",
     "weekAbStartDate": "Week A/B Reference Start Date",
     "weekAbStartType": "Reference Week Type",
     "schoolDays": "School Days (1=Mon .. 7=Sun)",
@@ -90,7 +93,8 @@
     "customMaxGrade": "Custom Maximum Grade",
     "showIbTotal": "Show IB Diploma Predicted Total (out of 45)",
     "ibCoreSection": "IB Core Modules",
-    "targetTotal": "Target IB Total (1-45)"
+    "targetTotal": "Target IB Total (1-45)",
+    "managedByProgram": "Grading scale, bands, terms, and averages are managed directly by your active program under Settings -> Programs & Grading."
   },
   "data": {
     "autoBackupEnabled": "Enable automatic daily SQLite backup",
@@ -177,6 +181,13 @@
     "rollupSimple": "Simple Average",
     "rollupLatest": "Latest Term",
     "customSaved": "Custom program saved.",
-    "exportedToast": "Program JSON copied / ready."
+    "exportedToast": "Program JSON copied / ready.",
+    "switchTitle": "Active Education Program",
+    "switchHint": "Change your curriculum or grade level anytime. Your subjects and existing scores are preserved.",
+    "switchButton": "Switch Program",
+    "applyRecommendedOnSwitch": "Also apply recommended modules & schedule mode for this program",
+    "switchedToast": "Switched active program.",
+    "dualProgramTitle": "Dual / Additional Programs (Optional)",
+    "dualProgramHint": "Only add a second program if you study two curricula at the same time (e.g. national school + Cambridge IGCSE)."
   }
 }

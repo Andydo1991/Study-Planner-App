@@ -27,7 +27,9 @@
     "sunday": "Dimanche",
     "timeFormat": "Format de l'heure",
     "dateFormat": "Format de date",
-    "defaultScreen": "Écran par défaut"
+    "defaultScreen": "Écran par défaut",
+    "visibleModules": "Modules visibles",
+    "visibleModulesHelp": "N'affichez que les modules utiles à votre niveau."
   },
   "animations": {
     "title": "Animations",
@@ -70,6 +72,7 @@
     "permissionStatus": "Statut OS des notifications : {{status}}"
   },
   "timetable": {
+    "useWeekAb": "Utiliser l'alternance Semaine A / Semaine B",
     "weekAbStartDate": "Date de référence Semaine A/B",
     "weekAbStartType": "Type de semaine de référence",
     "schoolDays": "Jours de cours (1=Lun .. 7=Dim)",
@@ -90,7 +93,8 @@
     "customMaxGrade": "Note maximale personnalisée",
     "showIbTotal": "Afficher le total prédit IB (sur 45)",
     "ibCoreSection": "Modules du tronc commun IB",
-    "targetTotal": "Objectif IB total (1-45)"
+    "targetTotal": "Objectif IB total (1-45)",
+    "managedByProgram": "Le barème, les paliers, les périodes et les moyennes sont gérés selon votre programme actif dans Paramètres -> Programme & Notation."
   },
   "data": {
     "autoBackupEnabled": "Sauvegarde SQLite quotidienne automatique",
@@ -177,6 +181,13 @@
     "rollupSimple": "Moyenne simple",
     "rollupLatest": "Dernière période",
     "customSaved": "Programme personnalisé enregistré.",
-    "exportedToast": "JSON du programme prêt."
+    "exportedToast": "JSON du programme prêt.",
+    "switchTitle": "Programme scolaire actif",
+    "switchHint": "Changez de cursus ou de niveau à tout moment sans perdre vos matières ou notes.",
+    "switchButton": "Changer de programme",
+    "applyRecommendedOnSwitch": "Appliquer aussi les modules et le mode d'emploi du temps recommandés",
+    "switchedToast": "Programme actif mis à jour.",
+    "dualProgramTitle": "Double cursus / Programme additionnel (Optionnel)",
+    "dualProgramHint": "Ajoutez un second programme uniquement si vous suivez deux cursus en parallèle."
   }
 }

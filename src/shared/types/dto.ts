@@ -88,6 +88,7 @@ export interface AppSettings {
   timetable: {
     weekAbStartDate: string;
     weekAbStartType: WeekType;
+    useWeekAb?: boolean | undefined;
     schoolDays: number[];
     defaultPeriodMinutes: number;
     periods?: TimetablePeriodDef[];
@@ -127,6 +128,9 @@ export interface AppSettings {
     stageByProgram: Record<string, string>;
     academicYearStart: string;
   };
+  features?: {
+    enabledModules: AppScreen[];
+  } | undefined;
   onboardingCompleted: boolean;
 }
 

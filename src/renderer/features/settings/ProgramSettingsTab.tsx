@@ -1,7 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AppSettings } from '../../../shared/types/dto';
-import type { ProgramPreset, ProgramRecordDto, TermDto } from '../../../shared/types/programs';
+import type { AppScreen, AppSettings } from '../../../shared/types/dto';
+import type {
+  EducationLevel,
+  ProgramPreset,
+  ProgramRecordDto,
+  TermDto,
+} from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
 import { Badge, Button, Card, Icon, Input, Modal, Select } from '../../ui';
 import { CustomProgramModal } from './CustomProgramModal';
@@ -11,13 +16,18 @@ interface ProgramSettingsTabProps {
   onPatch: (patch: Partial<AppSettings>) => Promise<void>;
 }
 
+const LEVEL_FILTERS: Array<'all' | EducationLevel> = ['all', 'primary', 'middle', 'high'];
+
 export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProps): JSX.Element {
   const { t } = useTranslation(['settings', 'modules', 'common']);
-  const { bumpDataRevision, showToast } = useAppStore();
+  const { bumpDataRevision, showToast, setWizardOpen } = useAppStore();
 
   const [presets, setPresets] = useState<ProgramPreset[]>([]);
   const [installed, setInstalled] = useState<ProgramRecordDto[]>([]);
   const [terms, setTerms] = useState<TermDto[]>([]);
+  const [switchLevelFilter, setSwitchLevelFilter] = useState<'all' | EducationLevel>('all');
+  const [switchPresetId, setSwitchPresetId] = useState(settings.profile.primaryProgramId || 'vn-thpt');
+  const [applyDefaultsOnSwitch, setApplyDefaultsOnSwitch] = useState(true);
   const [addPresetId, setAddPresetId] = useState('vn-thpt');
 
   const [editingCustom, setEditingCustom] = useState<ProgramRecordDto | null>(null);
@@ -107,6 +117,63 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
 
   const enabledPrograms = installed.filter((p) => p.isEnabled);
 
+  const filteredSwitchPresets = useMemo(
+    () =>
+      presets.filter(
+        (p) =>
+          switchLevelFilter === 'all' ||
+          p.educationLevel === 'all' ||
+          p.educationLevel === switchLevelFilter,
+      ),
+    [presets, switchLevelFilter],
+  );
+
+  const effectiveSwitchId = filteredSwitchPresets.some((p) => p.id === switchPresetId)
+    ? switchPresetId
+    : (filteredSwitchPresets[0]?.id ?? primaryId);
+
+  const handleSwitchProgram = async (): Promise<void> => {
+    const targetPreset = presets.find((p) => p.id === effectiveSwitchId);
+    if (!targetPreset) return;
+    const prevPrimary = primaryId;
+    const wasSingleProgram = enabledPrograms.length <= 1;
+
+    await window.studyPlanner.programs.enable({
+      presetOrProgramId: effectiveSwitchId,
+      makePrimary: true,
+    });
+    await window.studyPlanner.programs.setPrimary({ id: effectiveSwitchId });
+
+    if (wasSingleProgram && prevPrimary && prevPrimary !== effectiveSwitchId) {
+      await window.studyPlanner.programs.disable({ id: prevPrimary });
+    }
+
+    if (applyDefaultsOnSwitch) {
+      const nextModules: AppScreen[] = targetPreset.recommendedModules
+        ? Array.from(new Set<AppScreen>(['today', ...targetPreset.recommendedModules]))
+        : [
+            'today',
+            'timetable',
+            'calendar',
+            'homework',
+            'exams',
+            'grades',
+            'focus',
+            'ib-tracker',
+          ];
+      await window.studyPlanner.settings.update({
+        features: { enabledModules: nextModules },
+        timetable: {
+          ...settings.timetable,
+          useWeekAb: targetPreset.useWeekAbDefault ?? false,
+        },
+      });
+    }
+
+    await reloadApp();
+    showToast(t('settings:programs.switchedToast'), 'success');
+  };
+
   return (
     <div className="sp-stack" style={{ gap: 'var(--space-4)' }}>
       <div
@@ -122,9 +189,75 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
         <span className="sp-caption">{t('settings:programs.estimateBanner')}</span>
       </div>
 
-      <Card title={t('settings:programs.title')}>
+      <Card
+        title={t('settings:programs.switchTitle')}
+        actions={
+          <Button size="sm" onClick={() => setWizardOpen(true)}>
+            {t('modules:subjects.runWizard')}
+          </Button>
+        }
+      >
         <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
-          <div className="sp-grid-2">
+          <p className="sp-caption" style={{ margin: 0 }}>
+            {t('settings:programs.switchHint')}
+          </p>
+          <div className="sp-row" style={{ gap: 'var(--space-1)', flexWrap: 'wrap' }}>
+            {LEVEL_FILTERS.map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                className={`sp-cal-region-btn ${switchLevelFilter === lvl ? 'is-active' : ''}`}
+                onClick={() => setSwitchLevelFilter(lvl)}
+              >
+                {t(`modules:programs.educationLevels.${lvl}`)}
+              </button>
+            ))}
+          </div>
+          <div className="sp-row" style={{ alignItems: 'flex-end', gap: 'var(--space-2)' }}>
+            <div style={{ flex: 1 }}>
+              <Select
+                label={t('settings:programs.primaryProgram')}
+                value={effectiveSwitchId}
+                onChange={(e) => setSwitchPresetId(e.target.value)}
+                options={filteredSwitchPresets.map((p) => ({
+                  value: p.id,
+                  label: `${t(p.nameKey)} (${t(`modules:programs.educationLevels.${p.educationLevel}`)})`,
+                }))}
+              />
+            </div>
+            <Button variant="primary" onClick={() => void handleSwitchProgram()}>
+              {t('settings:programs.switchButton')}
+            </Button>
+          </div>
+          <label className="sp-row" style={{ cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={applyDefaultsOnSwitch}
+              onChange={(e) => setApplyDefaultsOnSwitch(e.target.checked)}
+            />
+            <span className="sp-caption">{t('settings:programs.applyRecommendedOnSwitch')}</span>
+          </label>
+          <div style={{ maxWidth: 280 }}>
+            <Input
+              label={t('settings:programs.academicYearStart')}
+              type="date"
+              value={settings.profile.academicYearStart}
+              onChange={(e) =>
+                void onPatch({
+                  profile: { ...settings.profile, academicYearStart: e.target.value },
+                })
+              }
+            />
+          </div>
+        </div>
+      </Card>
+
+      <Card title={t('settings:programs.dualProgramTitle')}>
+        <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+          <p className="sp-caption" style={{ margin: 0 }}>
+            {t('settings:programs.dualProgramHint')}
+          </p>
+          {enabledPrograms.length > 1 ? (
             <Select
               label={t('settings:programs.primaryProgram')}
               value={primaryId}
@@ -137,17 +270,7 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
                 label: p.isCustom ? p.name : t(p.definition.nameKey),
               }))}
             />
-            <Input
-              label={t('settings:programs.academicYearStart')}
-              type="date"
-              value={settings.profile.academicYearStart}
-              onChange={(e) =>
-                void onPatch({
-                  profile: { ...settings.profile, academicYearStart: e.target.value },
-                })
-              }
-            />
-          </div>
+          ) : null}
 
           <div className="sp-row" style={{ alignItems: 'flex-end', gap: 'var(--space-2)' }}>
             <div style={{ flex: 1 }}>
@@ -162,7 +285,7 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
               />
             </div>
             <Button
-              variant="primary"
+              variant="secondary"
               onClick={async () => {
                 const res = await window.studyPlanner.programs.enable({
                   presetOrProgramId: addPresetId,

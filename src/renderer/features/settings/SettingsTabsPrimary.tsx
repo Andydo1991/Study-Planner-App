@@ -56,6 +56,23 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
     'focus',
     'ib-tracker',
   ];
+  const toggleableModules: Array<{ id: AppScreen; labelKey: string }> = [
+    { id: 'timetable', labelKey: 'common:nav.timetable' },
+    { id: 'calendar', labelKey: 'common:nav.calendar' },
+    { id: 'homework', labelKey: 'common:nav.homework' },
+    { id: 'exams', labelKey: 'common:nav.exams' },
+    { id: 'grades', labelKey: 'common:nav.grades' },
+    { id: 'focus', labelKey: 'common:nav.focus' },
+    { id: 'ib-tracker', labelKey: 'modules:programs.trackerTitles.programTracker' },
+  ];
+  const enabledModules = settings.features?.enabledModules ?? screens;
+  const toggleModule = (mod: AppScreen): void => {
+    const exists = enabledModules.includes(mod);
+    const next = exists
+      ? enabledModules.filter((m) => m !== mod)
+      : [...enabledModules, mod];
+    void onPatch({ features: { enabledModules: Array.from(new Set(['today' as AppScreen, ...next])) } });
+  };
 
   return (
     <Card title={t('settings:groups.general')}>
@@ -121,15 +138,34 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
           />
           <Select
             label={t('settings:general.defaultScreen')}
-            value={g.defaultScreen}
+            value={enabledModules.includes(g.defaultScreen) ? g.defaultScreen : 'today'}
             onChange={(e) =>
               void onPatch({ general: { ...g, defaultScreen: e.target.value as AppScreen } })
             }
-            options={screens.map((s) => ({
-              value: s,
-              label: t(`common:nav.${s === 'ib-tracker' ? 'ibTracker' : s}`),
-            }))}
+            options={screens
+              .filter((s) => s === 'today' || enabledModules.includes(s))
+              .map((s) => ({
+                value: s,
+                label: t(`common:nav.${s === 'ib-tracker' ? 'ibTracker' : s}`),
+              }))}
           />
+        </div>
+
+        <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+          <span className="sp-label">{t('settings:general.visibleModules')}</span>
+          <span className="sp-caption">{t('settings:general.visibleModulesHelp')}</span>
+          <div className="sp-row" style={{ gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+            {toggleableModules.map((mod) => (
+              <label key={mod.id} className="sp-row" style={{ cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={enabledModules.includes(mod.id)}
+                  onChange={() => toggleModule(mod.id)}
+                />
+                <span>{t(mod.labelKey)}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="sp-setting-row">
@@ -374,26 +410,38 @@ export function TimetableSettingsTab({ settings, onPatch }: TabProps): JSX.Eleme
   return (
     <Card title={t('settings:groups.timetable')}>
       <div className="sp-stack">
+        <label className="sp-row" style={{ cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={tt.useWeekAb !== false}
+            onChange={(e) => void onPatch({ timetable: { ...tt, useWeekAb: e.target.checked } })}
+          />
+          <span>{t('settings:timetable.useWeekAb')}</span>
+        </label>
         <div className="sp-grid-2">
-          <Input
-            label={t('settings:timetable.weekAbStartDate')}
-            type="date"
-            value={tt.weekAbStartDate}
-            onChange={(e) =>
-              void onPatch({ timetable: { ...tt, weekAbStartDate: e.target.value } })
-            }
-          />
-          <Select
-            label={t('settings:timetable.weekAbStartType')}
-            value={tt.weekAbStartType}
-            onChange={(e) =>
-              void onPatch({ timetable: { ...tt, weekAbStartType: e.target.value as WeekType } })
-            }
-            options={[
-              { value: 'A', label: t('modules:timetable.weekA') },
-              { value: 'B', label: t('modules:timetable.weekB') },
-            ]}
-          />
+          {tt.useWeekAb !== false ? (
+            <>
+              <Input
+                label={t('settings:timetable.weekAbStartDate')}
+                type="date"
+                value={tt.weekAbStartDate}
+                onChange={(e) =>
+                  void onPatch({ timetable: { ...tt, weekAbStartDate: e.target.value } })
+                }
+              />
+              <Select
+                label={t('settings:timetable.weekAbStartType')}
+                value={tt.weekAbStartType}
+                onChange={(e) =>
+                  void onPatch({ timetable: { ...tt, weekAbStartType: e.target.value as WeekType } })
+                }
+                options={[
+                  { value: 'A', label: t('modules:timetable.weekA') },
+                  { value: 'B', label: t('modules:timetable.weekB') },
+                ]}
+              />
+            </>
+          ) : null}
           <Input
             label={t('settings:timetable.defaultPeriodMinutes')}
             type="number"

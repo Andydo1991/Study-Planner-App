@@ -303,6 +303,10 @@
     "ibCoreTitle": "IB Core Modules",
     "ibCoreHint": "Choose which IB Core sections to display in IB Tracker (disable these if you are not an IB student).",
     "seedFromYourSubjects": "Generate generic sample tasks, exams, and classes from your subjects (removable in one click)",
+    "customizeModulesTitle": "Choose the modules you want to use",
+    "customizeModulesHint": "Pre-selected for your education level and curriculum — toggle any feature anytime.",
+    "timetableModeTitle": "Timetable Schedule Mode",
+    "singleWeeklyHint": "Using a single repeating weekly timetable (no Week A / Week B rotation).",
     "ibGroups": {
       "group1": "Group 1: Studies in Language & Literature",
       "group2": "Group 2: Language Acquisition",
@@ -345,6 +349,13 @@
   },
   "programs": {
     "estimateDisclaimer": "Estimate. Check your school or exam board for official rules.",
+    "milestonesLabel": "Milestones",
+    "educationLevels": {
+      "all": "All Levels (K–12+)",
+      "primary": "Primary (Grades 1–5)",
+      "middle": "Middle (Grades 6–9)",
+      "high": "High School (10–12)"
+    },
     "regions": {
       "all": "All",
       "vn": "Vietnam",
@@ -400,17 +411,45 @@
       "empty": "No items tracked yet. Add one from a template above."
     },
     "presets": {
+      "vnPrimary": {
+        "name": "Vietnam Primary School (Grades 1–5)",
+        "description": "10-point periodic checks with TT27 achievement bands (Hoàn thành tốt / Hoàn thành). Simplified for Grades 1–5."
+      },
+      "vnThcs": {
+        "name": "Vietnam Lower Secondary (THCS, Grades 6–9)",
+        "description": "10-point scale (1/2/3 weights), (HK1 + 2×HK2)/3 year average & Grade 10 entrance milestones."
+      },
       "vnThpt": {
         "name": "Vietnam National High School (THPT)",
         "description": "10-point scale (1/2/3 weights), (HK1 + 2×HK2)/3 year roll-up, THPT exam & 3-subject combo."
+      },
+      "cnPrimary": {
+        "name": "China Primary School (Grades 1–6)",
+        "description": "100-point scale with achievement bands (优/良/中/待提高) tailored for Grades 1–6."
+      },
+      "cnMiddle": {
+        "name": "China Junior High (Grades 7–9 / Zhongkao)",
+        "description": "100 & 120-point scales with Zhongkao total estimator and mock tracker."
       },
       "cnGaokao": {
         "name": "China High School (Gaozhong / Gaokao)",
         "description": "100-point scale (60 pass), daily/midterm/final weights, optional 750 Gaokao total estimator."
       },
+      "ibPypMyp": {
+        "name": "IB PYP & MYP (Grades 1–10)",
+        "description": "IB 1–7 criteria scale without DP /45 total, plus PYP Exhibition & MYP Personal Project."
+      },
       "ibDp": {
         "name": "IB Diploma Programme (DP)",
         "description": "1–7 scale across 6 subjects + EE/TOK bonus (/45) with IA/EE/TOK/CAS tracker."
+      },
+      "ukPrimary": {
+        "name": "UK Primary (KS1–KS2, Years 1–6)",
+        "description": "0–100% progress & Greater Depth / Expected / Working Towards bands for Years 1–6."
+      },
+      "ukKs3": {
+        "name": "UK Key Stage 3 (Years 7–9)",
+        "description": "0–100% scale with 3-term structure and optional Week A/B timetable."
       },
       "ukGcse": {
         "name": "UK GCSE",
@@ -439,6 +478,14 @@
       "ukAqaOcr": {
         "name": "UK AQA / OCR A-Level",
         "description": "A*–E grading with UCAS Tariff points and NEA coursework tracking."
+      },
+      "usElementary": {
+        "name": "US Elementary School (Grades 1–5)",
+        "description": "Simple E/S/N/U progress bands across 4 quarters, tailored for Grades 1–5."
+      },
+      "usMiddle": {
+        "name": "US Middle School (Grades 6–8)",
+        "description": "Letter grades A–F and unweighted 4.0 GPA across two semesters."
       },
       "usHighschool": {
         "name": "US High School (GPA / AP)",
@@ -474,6 +521,14 @@
       }
     },
     "stages": {
+      "grade1": "Grade 1",
+      "grade2": "Grade 2",
+      "grade3": "Grade 3",
+      "grade4": "Grade 4",
+      "grade5": "Grade 5",
+      "grade6": "Grade 6",
+      "grade7": "Grade 7",
+      "grade8": "Grade 8",
       "grade9": "Grade 9",
       "grade10": "Grade 10",
       "grade11": "Grade 11",
@@ -483,14 +538,32 @@
       "gaosan": "Grade 12 (Gao San)",
       "dp1": "IB DP1 (Year 1)",
       "dp2": "IB DP2 (Year 2)",
+      "year3": "Year 3",
+      "year4": "Year 4",
+      "year5": "Year 5",
+      "year6": "Year 6",
+      "year7": "Year 7",
+      "year8": "Year 8",
+      "year9": "Year 9",
       "year10": "Year 10",
       "year11": "Year 11",
       "year12": "Year 12",
       "year13": "Year 13",
+      "pyp1": "PYP Year 1 (Grade 1)",
+      "pyp2": "PYP Year 2 (Grade 2)",
+      "pyp3": "PYP Year 3 (Grade 3)",
+      "pyp4": "PYP Year 4 (Grade 4)",
+      "pyp5": "PYP Year 5 (Grade 5)",
+      "myp1": "MYP Year 1 (Grade 6)",
+      "myp2": "MYP Year 2 (Grade 7)",
+      "myp3": "MYP Year 3 (Grade 8)",
+      "myp4": "MYP Year 4 (Grade 9)",
+      "myp5": "MYP Year 5 (Grade 10)",
       "asLevel": "AS Level",
       "a2Level": "A2 Level",
       "year1": "Year 1",
-      "year2": "Year 2"
+      "year2": "Year 2",
+      "university": "College / University"
     },
     "termsUi": {
       "vnSubject": "Subject",
@@ -507,20 +580,26 @@
       "semester": "Semester"
     },
     "trackerTitles": {
+      "vnThcs": "Grade 10 Entrance Tracker",
       "vnThpt": "THPT Exam Tracker",
+      "cnZhongkao": "Zhongkao & Mocks",
       "cnGaokao": "Gaokao & Mock Tracker",
+      "ibProjects": "PYP / MYP Projects",
       "ukCoursework": "Coursework & Mocks",
       "usTests": "AP & SAT/ACT Tracker",
       "programTracker": "Program Tracker"
     },
     "scales": {
+      "vnPrimary10": "Primary 10-Point Scale (TT27)",
       "vn10": "Vietnam 10-Point Scale",
       "cn100": "100-Point Scale",
+      "cn120": "120-Point Scale (Zhongkao)",
       "cn150": "150-Point Scale (Chinese/Math/English)",
       "ib17": "IB 1–7 Scale",
       "gcse91": "GCSE 9–1 Scale",
       "alevelAE": "A-Level A*–E Scale",
       "caieAG": "IGCSE A*–G Scale",
+      "usElemEsnu": "Elementary E/S/N/U",
       "usLetter4": "Letter A–F (4.0 GPA)",
       "pct100": "Percentage (0–100%)",
       "scale10": "10-Point Scale",
@@ -530,6 +609,12 @@
       "hkdse": "HKDSE (5**–1)"
     },
     "bands": {
+      "vnPrimaryGood": "Hoàn thành tốt",
+      "vnPrimaryPass": "Hoàn thành",
+      "vnPrimaryFail": "Chưa hoàn thành",
+      "ukGds": "Greater Depth (GDS)",
+      "ukExs": "Expected Standard (EXS)",
+      "ukWts": "Working Towards (WTS)",
       "vnTot": "Tốt / Excellent",
       "vnKha": "Khá / Good",
       "vnDat": "Đạt / Pass",
@@ -566,6 +651,10 @@
       "term4": "Term 4"
     },
     "trackers": {
+      "vnGrade10": {
+        "label": "Grade 10 Entrance Exam",
+        "desc": "Track high school entrance mock scores and milestones."
+      },
       "vnThptExam": {
         "label": "THPT National Exam",
         "desc": "Track mock scores and exam prep milestones."
@@ -574,6 +663,10 @@
         "label": "University Entrance Combination",
         "desc": "Track your 3-subject university admission combination."
       },
+      "cnZhongkao": {
+        "label": "Zhongkao Mock Series",
+        "desc": "Track PE test, mock exams, and Zhongkao countdown."
+      },
       "cnGaokaoMocks": {
         "label": "Gaokao Mock Series",
         "desc": "Track 1st/2nd/3rd city mocks and Gaokao countdown."
@@ -581,6 +674,10 @@
       "cnXuekao": {
         "label": "Academic Proficiency Test",
         "desc": "Track qualifying exam milestones."
+      },
+      "ibMypProject": {
+        "label": "PYP Exhibition / MYP Project",
+        "desc": "Track inquiry goal, action plan, product, and final report."
       },
       "ibIa": {
         "desc": "Internal Assessments across your subjects."
@@ -612,14 +709,22 @@
       }
     },
     "suggestions": {
+      "vnPrimaryCore": "Primary Subjects (Grades 1–5)",
+      "vnThcsCore": "Lower Secondary Subjects (Grades 6–9)",
       "vnCore": "Compulsory Subjects",
       "vnElectives": "Elective Subjects",
+      "cnPrimaryCore": "Primary Subjects (Grades 1–6)",
+      "cnMiddleCore": "Junior High Subjects (Grades 7–9)",
       "cnCore": "Core Subjects (语文/数学/英语)",
       "cnElectives": "Elective Subjects",
+      "mypGroups": "MYP Subject Groups",
+      "ukPrimaryCore": "Primary Subjects (Years 1–6)",
       "ukCore": "Core GCSE Subjects",
       "ukOptions": "GCSE Options",
       "alevelPopular": "Popular A-Level Subjects",
       "igcsePopular": "Popular IGCSE Subjects",
+      "usElemCore": "Elementary Subjects (Grades 1–5)",
+      "usMiddleCore": "Middle School Courses (Grades 6–8)",
       "usCore": "Core & AP Courses"
     }
   }

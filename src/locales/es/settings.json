@@ -27,7 +27,9 @@
     "sunday": "Domingo",
     "timeFormat": "Formato de hora",
     "dateFormat": "Formato de fecha",
-    "defaultScreen": "Pantalla inicial"
+    "defaultScreen": "Pantalla inicial",
+    "visibleModules": "Módulos visibles",
+    "visibleModulesHelp": "Muestra solo los módulos que necesitas para tu nivel."
   },
   "animations": {
     "title": "Animaciones",
@@ -70,6 +72,7 @@
     "permissionStatus": "Estado de notificaciones del SO: {{status}}"
   },
   "timetable": {
+    "useWeekAb": "Usar horario alterno Semana A / Semana B",
     "weekAbStartDate": "Fecha de referencia Semana A/B",
     "weekAbStartType": "Tipo de semana de referencia",
     "schoolDays": "Días lectivos (1=Lun .. 7=Dom)",
@@ -90,7 +93,8 @@
     "customMaxGrade": "Puntuación máxima personalizada",
     "showIbTotal": "Mostrar total previsto IB (sobre 45)",
     "ibCoreSection": "Módulos troncales IB",
-    "targetTotal": "Objetivo total IB (1-45)"
+    "targetTotal": "Objetivo total IB (1-45)",
+    "managedByProgram": "La escala, bandas, periodos y medias se gestionan según tu programa activo en Ajustes -> Programa y Notas."
   },
   "data": {
     "autoBackupEnabled": "Copia diaria automática de SQLite",
@@ -177,6 +181,13 @@
     "rollupSimple": "Media simple",
     "rollupLatest": "Último periodo",
     "customSaved": "Programa personalizado guardado.",
-    "exportedToast": "JSON del programa listo."
+    "exportedToast": "JSON del programa listo.",
+    "switchTitle": "Programa educativo activo",
+    "switchHint": "Cambia de currículo o curso en cualquier momento sin perder asignaturas ni notas.",
+    "switchButton": "Cambiar programa",
+    "applyRecommendedOnSwitch": "Aplicar también los módulos y el modo de horario recomendados",
+    "switchedToast": "Programa activo cambiado.",
+    "dualProgramTitle": "Doble programa / Adicional (Opcional)",
+    "dualProgramHint": "Añade un segundo programa solo si cursas dos sistemas a la vez."
   }
 }

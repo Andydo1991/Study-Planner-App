@@ -62,6 +62,7 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
     timetable: {
       weekAbStartDate: todayMondayIso,
       weekAbStartType: 'A',
+      useWeekAb: true,
       schoolDays: [1, 2, 3, 4, 5],
       defaultPeriodMinutes: 50,
       periods: DEFAULT_TIMETABLE_PERIODS,
@@ -100,6 +101,18 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
       enabledProgramIds: ['ib-dp'],
       stageByProgram: {},
       academicYearStart: `${todayMondayIso.slice(0, 4)}-09-01`,
+    },
+    features: {
+      enabledModules: [
+        'today',
+        'timetable',
+        'calendar',
+        'homework',
+        'exams',
+        'grades',
+        'focus',
+        'ib-tracker',
+      ],
     },
     onboardingCompleted: false,
   };

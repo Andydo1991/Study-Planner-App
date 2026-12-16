@@ -1,0 +1,93 @@
+{
+  "id": "cn-middle",
+  "kind": "national",
+  "region": "cn",
+  "educationLevel": "middle",
+  "order": 1.7,
+  "recommendedModules": ["timetable", "calendar", "homework", "exams", "grades", "focus", "ib-tracker"],
+  "useWeekAbDefault": false,
+  "nameKey": "modules:programs.presets.cnMiddle.name",
+  "shortName": "CN 初中",
+  "descriptionKey": "modules:programs.presets.cnMiddle.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "Mainland China Junior High School (Grades 7–9 / 中考) 100-point and 120-point scales with Zhongkao mock exam tracker. Subject max scores for Zhongkao vary by city/province.",
+  "stages": [
+    { "id": "grade-7", "labelKey": "modules:programs.stages.grade7" },
+    { "id": "grade-8", "labelKey": "modules:programs.stages.grade8" },
+    { "id": "grade-9", "labelKey": "modules:programs.stages.grade9" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.cnSubject",
+    "assessmentKey": "modules:programs.termsUi.cnAssessment",
+    "trackerTitleKey": "modules:programs.trackerTitles.cnZhongkao",
+    "trackerIcon": "exams",
+    "termLabelKey": "modules:programs.termsUi.cnTerm"
+  },
+  "gradeScales": [
+    {
+      "id": "cn-100",
+      "nameKey": "modules:programs.scales.cn100",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 60,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "优秀", "minPercent": 90, "minScore": 90, "points": 90, "colorRole": "success", "passed": true },
+        { "label": "良好", "minPercent": 80, "minScore": 80, "points": 80, "colorRole": "info", "passed": true },
+        { "label": "及格", "minPercent": 60, "minScore": 60, "points": 60, "colorRole": "warning", "passed": true },
+        { "label": "不及格", "minPercent": 0, "minScore": 0, "points": 0, "colorRole": "danger", "passed": false }
+      ]
+    },
+    {
+      "id": "cn-120",
+      "nameKey": "modules:programs.scales.cn120",
+      "type": "numeric_range",
+      "min": 0,
+      "max": 120,
+      "step": 0.5,
+      "decimals": 1,
+      "rounding": "half_up",
+      "passMark": 72,
+      "higherIsBetter": true,
+      "bands": []
+    }
+  ],
+  "defaultScaleId": "cn-100",
+  "assessmentCategories": [
+    { "id": "daily", "nameKey": "modules:programs.categories.cnDaily", "defaultWeight": 0.2, "maxPerTerm": null },
+    { "id": "midterm", "nameKey": "modules:programs.categories.cnMidterm", "defaultWeight": 0.3, "maxPerTerm": 1 },
+    { "id": "final", "nameKey": "modules:programs.categories.cnFinal", "defaultWeight": 0.5, "maxPerTerm": 1 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "sem1", "labelKey": "modules:programs.termNames.sem1", "weight": 1 },
+      { "id": "sem2", "labelKey": "modules:programs.termNames.sem2", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "cn-mid-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 1, "rounding": "half_up", "showClassification": true } },
+    { "id": "cn-zhongkao", "type": "subject_total_estimator", "enabledByDefault": true, "params": { "defaultSubjectCount": 7, "defaultSubjectMax": 100 } },
+    { "id": "cn-mid-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [
+    {
+      "id": "zhongkao-mocks",
+      "labelKey": "modules:programs.trackers.cnZhongkao.label",
+      "descriptionKey": "modules:programs.trackers.cnZhongkao.desc",
+      "defaultMilestones": ["体育中考", "一模", "二模", "中考"]
+    }
+  ],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.cnMiddleCore",
+      "items": ["语文", "数学", "英语", "物理", "化学", "道德与法治", "历史", "生物", "地理", "体育"]
+    }
+  ]
+}

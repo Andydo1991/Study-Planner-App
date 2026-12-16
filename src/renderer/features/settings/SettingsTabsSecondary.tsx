@@ -86,6 +86,20 @@ export function GradesSettingsTab({ settings, onPatch }: SecondaryTabProps): JSX
   const g = settings.grades;
   const ib = settings.ibCore;
   const grades: IbCoreGrade[] = ['A', 'B', 'C', 'D', 'E'];
+  const isIbDpActive =
+    settings.profile.primaryProgramId === 'ib-dp' ||
+    settings.profile.enabledProgramIds.includes('ib-dp');
+
+  if (!isIbDpActive) {
+    return (
+      <Card title={t('settings:groups.grades')}>
+        <p className="sp-muted" style={{ margin: 0 }}>
+          {t('settings:grades.managedByProgram')}
+        </p>
+      </Card>
+    );
+  }
+
   return (
     <Card title={t('settings:groups.grades')}>
       <div className="sp-stack">

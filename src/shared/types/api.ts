@@ -83,6 +83,8 @@ export interface OnboardingInput {
   additionalProgramIds?: string[] | undefined;
   stageByProgram?: Record<string, string> | undefined;
   terms?: Array<{ label: string; startDate: string; endDate: string; weight: number }> | undefined;
+  useWeekAb?: boolean | undefined;
+  enabledModules?: AppScreen[] | undefined;
 }
 
 export interface NotificationStatusDto {

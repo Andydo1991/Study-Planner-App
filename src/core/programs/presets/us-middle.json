@@ -1,0 +1,74 @@
+{
+  "id": "us-middle",
+  "kind": "national",
+  "region": "us",
+  "educationLevel": "middle",
+  "order": 10.5,
+  "recommendedModules": ["timetable", "calendar", "homework", "exams", "grades", "focus"],
+  "useWeekAbDefault": false,
+  "nameKey": "modules:programs.presets.usMiddle.name",
+  "shortName": "US Middle",
+  "descriptionKey": "modules:programs.presets.usMiddle.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "US Middle School (Grades 6–8) with Letter A–F and unweighted 4.0 GPA.",
+  "stages": [
+    { "id": "grade-6", "labelKey": "modules:programs.stages.grade6" },
+    { "id": "grade-7", "labelKey": "modules:programs.stages.grade7" },
+    { "id": "grade-8", "labelKey": "modules:programs.stages.grade8" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.course",
+    "assessmentKey": "modules:programs.termsUi.assignment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.semester"
+  },
+  "gradeScales": [
+    {
+      "id": "us-letter-4",
+      "nameKey": "modules:programs.scales.usLetter4",
+      "type": "letter_bands",
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "decimals": 2,
+      "rounding": "half_up",
+      "passMark": 60,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "A", "minPercent": 90, "points": 4.0, "colorRole": "success", "passed": true },
+        { "label": "B", "minPercent": 80, "points": 3.0, "colorRole": "info", "passed": true },
+        { "label": "C", "minPercent": 70, "points": 2.0, "colorRole": "warning", "passed": true },
+        { "label": "D", "minPercent": 60, "points": 1.0, "colorRole": "warning", "passed": true },
+        { "label": "F", "minPercent": 0, "points": 0.0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "us-letter-4",
+  "assessmentCategories": [
+    { "id": "classwork", "nameKey": "modules:programs.categories.usClasswork", "defaultWeight": 0.25 },
+    { "id": "quiz", "nameKey": "modules:programs.categories.usQuiz", "defaultWeight": 0.25 },
+    { "id": "test", "nameKey": "modules:grades.types.test", "defaultWeight": 0.3 },
+    { "id": "final", "nameKey": "modules:programs.categories.usFinal", "defaultWeight": 0.2 }
+  ],
+  "termStructure": {
+    "kind": "semesters",
+    "terms": [
+      { "id": "fall", "labelKey": "modules:programs.termNames.fall", "weight": 1 },
+      { "id": "spring", "labelKey": "modules:programs.termNames.spring", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "us-mid-gpa", "type": "gpa_points", "enabledByDefault": true, "params": { "honorsBonus": 0, "apBonus": 0, "maxGpa": 4.0 } },
+    { "id": "us-mid-target", "type": "target_gap", "enabledByDefault": true, "params": {} }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.usMiddleCore",
+      "items": ["English / ELA", "Math / Pre-Algebra", "Life Science", "Earth Science", "Social Studies", "World History", "Spanish", "Art", "Band / Music"]
+    }
+  ]
+}

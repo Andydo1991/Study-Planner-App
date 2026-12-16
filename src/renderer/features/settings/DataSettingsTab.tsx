@@ -25,6 +25,9 @@ export function DataSettingsTab({
 }: DataSettingsTabProps): JSX.Element {
   const { t } = useTranslation(['settings', 'common']);
   const d = settings.data;
+  const isIbDpActive =
+    settings.profile.primaryProgramId === 'ib-dp' ||
+    settings.profile.enabledProgramIds.includes('ib-dp');
   const [hasSample, setHasSample] = useState(false);
 
   useEffect(() => {
@@ -57,18 +60,20 @@ export function DataSettingsTab({
               })
             }
           />
-          <Input
-            label={t('settings:data.casTargetHours')}
-            type="number"
-            min={1}
-            max={500}
-            value={String(d.casTargetHoursPerStrand)}
-            onChange={(e) =>
-              void onPatch({
-                data: { ...d, casTargetHoursPerStrand: Number(e.target.value) || 50 },
-              })
-            }
-          />
+          {isIbDpActive ? (
+            <Input
+              label={t('settings:data.casTargetHours')}
+              type="number"
+              min={1}
+              max={500}
+              value={String(d.casTargetHoursPerStrand)}
+              onChange={(e) =>
+                void onPatch({
+                  data: { ...d, casTargetHoursPerStrand: Number(e.target.value) || 50 },
+                })
+              }
+            />
+          ) : null}
         </div>
 
         <div className="sp-row" style={{ flexWrap: 'wrap' }}>

@@ -1,0 +1,74 @@
+{
+  "id": "us-elementary",
+  "kind": "national",
+  "region": "us",
+  "educationLevel": "primary",
+  "order": 10.2,
+  "recommendedModules": ["timetable", "calendar", "homework", "grades", "focus"],
+  "useWeekAbDefault": false,
+  "nameKey": "modules:programs.presets.usElementary.name",
+  "shortName": "US Elem",
+  "descriptionKey": "modules:programs.presets.usElementary.description",
+  "verified": false,
+  "lastReviewed": "2026-12-16",
+  "notes": "US Elementary School (Grades 1–5) using E/S/N/U standards or percentage marks. Districts vary widely between 1–4 standards-based scales and letter grades.",
+  "stages": [
+    { "id": "grade-1", "labelKey": "modules:programs.stages.grade1" },
+    { "id": "grade-2", "labelKey": "modules:programs.stages.grade2" },
+    { "id": "grade-3", "labelKey": "modules:programs.stages.grade3" },
+    { "id": "grade-4", "labelKey": "modules:programs.stages.grade4" },
+    { "id": "grade-5", "labelKey": "modules:programs.stages.grade5" }
+  ],
+  "terminology": {
+    "subjectKey": "modules:programs.termsUi.subject",
+    "assessmentKey": "modules:programs.termsUi.assignment",
+    "trackerTitleKey": "modules:programs.trackerTitles.programTracker",
+    "trackerIcon": "ib-tracker",
+    "termLabelKey": "modules:programs.termsUi.term"
+  },
+  "gradeScales": [
+    {
+      "id": "us-elem-esnu",
+      "nameKey": "modules:programs.scales.usElemEsnu",
+      "type": "letter_bands",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "rounding": "nearest",
+      "passMark": 60,
+      "higherIsBetter": true,
+      "bands": [
+        { "label": "E", "minPercent": 90, "points": 4.0, "colorRole": "success", "passed": true },
+        { "label": "S", "minPercent": 75, "points": 3.0, "colorRole": "info", "passed": true },
+        { "label": "N", "minPercent": 60, "points": 2.0, "colorRole": "warning", "passed": true },
+        { "label": "U", "minPercent": 0, "points": 1.0, "colorRole": "danger", "passed": false }
+      ]
+    }
+  ],
+  "defaultScaleId": "us-elem-esnu",
+  "assessmentCategories": [
+    { "id": "classwork", "nameKey": "modules:programs.categories.usClasswork", "defaultWeight": 0.5 },
+    { "id": "quiz", "nameKey": "modules:programs.categories.usQuiz", "defaultWeight": 0.5 }
+  ],
+  "termStructure": {
+    "kind": "quarters",
+    "terms": [
+      { "id": "q1", "labelKey": "modules:programs.termNames.term1", "weight": 1 },
+      { "id": "q2", "labelKey": "modules:programs.termNames.term2", "weight": 1 },
+      { "id": "q3", "labelKey": "modules:programs.termNames.term3", "weight": 1 },
+      { "id": "q4", "labelKey": "modules:programs.termNames.term4", "weight": 1 }
+    ],
+    "yearRollup": "simple_average"
+  },
+  "calculators": [
+    { "id": "us-elem-avg", "type": "weighted_average", "enabledByDefault": true, "params": { "decimals": 0, "rounding": "nearest", "showClassification": true } }
+  ],
+  "trackerTemplates": [],
+  "subjectSuggestions": [
+    {
+      "groupKey": "modules:programs.suggestions.usElemCore",
+      "items": ["Reading / ELA", "Math", "Science", "Social Studies", "Art", "Music", "PE"]
+    }
+  ]
+}
