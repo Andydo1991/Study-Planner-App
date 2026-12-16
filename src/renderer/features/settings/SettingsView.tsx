@@ -4,6 +4,8 @@ import type { DataPathsDto, NotificationStatusDto } from '../../../shared/types/
 import type { AppSettings, BackupFileInfo } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import { Button } from '../../ui';
+import { SubjectsManager } from '../subjects/SubjectsManager';
+import { DataSettingsTab } from './DataSettingsTab';
 import {
   GeneralSettingsTab,
   NotificationsSettingsTab,
@@ -12,7 +14,6 @@ import {
 } from './SettingsTabsPrimary';
 import {
   AboutSettingsTab,
-  DataSettingsTab,
   FocusSettingsTab,
   GradesSettingsTab,
   ShortcutsSettingsTab,
@@ -20,6 +21,7 @@ import {
 
 type SettingsGroup =
   | 'general'
+  | 'subjects'
   | 'startup'
   | 'notifications'
   | 'timetable'
@@ -31,6 +33,7 @@ type SettingsGroup =
 
 const GROUPS: SettingsGroup[] = [
   'general',
+  'subjects',
   'startup',
   'notifications',
   'timetable',
@@ -43,9 +46,19 @@ const GROUPS: SettingsGroup[] = [
 
 export function SettingsView(): JSX.Element {
   const { t, i18n } = useTranslation(['settings']);
-  const { bootstrap, settings, setSettings, showToast, bumpDataRevision } = useAppStore();
+  const {
+    bootstrap,
+    settings,
+    settingsTab,
+    setSettingsTab,
+    setSettings,
+    showToast,
+    bumpDataRevision,
+  } = useAppStore();
 
-  const [activeGroup, setActiveGroup] = useState<SettingsGroup>('general');
+  const activeGroup: SettingsGroup = GROUPS.includes(settingsTab as SettingsGroup)
+    ? (settingsTab as SettingsGroup)
+    : 'general';
   const [notifStatus, setNotifStatus] = useState<NotificationStatusDto | null>(null);
   const [backups, setBackups] = useState<BackupFileInfo[]>([]);
   const [paths, setPaths] = useState<DataPathsDto | null>(null);
@@ -114,7 +127,7 @@ export function SettingsView(): JSX.Element {
               key={g}
               variant={activeGroup === g ? 'primary' : 'ghost'}
               style={{ justifyContent: 'flex-start' }}
-              onClick={() => setActiveGroup(g)}
+              onClick={() => setSettingsTab(g)}
             >
               {t(`settings:groups.${g}`)}
             </Button>
@@ -131,6 +144,7 @@ export function SettingsView(): JSX.Element {
               onTestNotification={handleTestNotification}
             />
           ) : null}
+          {activeGroup === 'subjects' ? <SubjectsManager /> : null}
           {activeGroup === 'startup' ? (
             <StartupSettingsTab
               settings={settings}
@@ -185,7 +199,6 @@ export function SettingsView(): JSX.Element {
           {activeGroup === 'data' ? (
             <DataSettingsTab
               settings={settings}
-              bootstrap={bootstrap}
               backups={backups}
               paths={paths}
               onPatch={handlePatch}

@@ -10,7 +10,7 @@ import type {
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import { useTimerStore } from '../../store/useTimerStore';
-import { Badge, Button, Card, EmptyState, Select } from '../../ui';
+import { Badge, Button, Card, EmptyState, Select, SubjectBadge } from '../../ui';
 
 function formatMmSs(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -155,28 +155,39 @@ export function FocusView(): JSX.Element {
           <EmptyState title={t('modules:focus.emptyHistory')} />
         ) : (
           <div className="sp-stack">
-            {history.map((s) => (
-              <div key={s.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                <span>
-                  <Badge tone={s.mode === 'work' ? 'accent' : 'success'}>
-                    {s.mode === 'work'
-                      ? t('modules:focus.work')
-                      : s.mode === 'short_break'
-                        ? t('modules:focus.shortBreak')
-                        : t('modules:focus.longBreak')}
-                  </Badge>{' '}
-                  {t('modules:focus.minutesUnit', { count: s.actualMinutes })}
-                </span>
-                <span className="sp-muted">
-                  {formatDateTimeLocal(
-                    s.endedAt,
-                    (i18n.language as SupportedLocale) || 'en',
-                    settings?.general.dateFormat ?? 'auto',
-                    settings?.general.timeFormat ?? '24h',
-                  )}
-                </span>
-              </div>
-            ))}
+            {history.map((s) => {
+              const subj = s.subjectId ? subjects.find((x) => x.id === s.subjectId) : undefined;
+              return (
+                <div key={s.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
+                  <span className="sp-row">
+                    <Badge tone={s.mode === 'work' ? 'accent' : 'success'}>
+                      {s.mode === 'work'
+                        ? t('modules:focus.work')
+                        : s.mode === 'short_break'
+                          ? t('modules:focus.shortBreak')
+                          : t('modules:focus.longBreak')}
+                    </Badge>
+                    {subj ? (
+                      <SubjectBadge
+                        name={subj.name}
+                        shortName={subj.shortName}
+                        color={subj.color}
+                        compact
+                      />
+                    ) : null}
+                    <span>{t('modules:focus.minutesUnit', { count: s.actualMinutes })}</span>
+                  </span>
+                  <span className="sp-muted">
+                    {formatDateTimeLocal(
+                      s.endedAt,
+                      (i18n.language as SupportedLocale) || 'en',
+                      settings?.general.dateFormat ?? 'auto',
+                      settings?.general.timeFormat ?? '24h',
+                    )}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
       </Card>

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal, formatRelativeDaysLocal } from '../../../shared/i18n/formatters';
 import type { ExamWithChecklistDto, SubjectDto, SupportedLocale } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, Input, Modal, Select } from '../../ui';
+import { Badge, Button, Card, EmptyState, Input, Modal, Select, SubjectBadge } from '../../ui';
+import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
 export function ExamsView(): JSX.Element {
   const { t, i18n } = useTranslation(['modules', 'common']);
@@ -88,7 +89,9 @@ export function ExamsView(): JSX.Element {
         </Button>
       </div>
 
-      {exams.length === 0 ? (
+      {subjects.length === 0 ? (
+        <ZeroSubjectsEmptyState />
+      ) : exams.length === 0 ? (
         <Card>
           <EmptyState title={t('modules:exams.empty')} />
         </Card>
@@ -102,7 +105,14 @@ export function ExamsView(): JSX.Element {
                 title={exam.title}
                 actions={
                   <div className="sp-row">
-                    {subj ? <Badge>{subj.shortCode}</Badge> : null}
+                    {subj ? (
+                      <SubjectBadge
+                        name={subj.name}
+                        shortName={subj.shortName}
+                        color={subj.color}
+                        compact
+                      />
+                    ) : null}
                     <Badge tone="accent">
                       {t('modules:exams.readiness', { percent: exam.readinessPercent })}
                     </Badge>

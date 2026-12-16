@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AssessmentType, GradesSummaryDto, IbCoreGrade } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, Input, Modal, Select } from '../../ui';
+import { Badge, Button, Card, Input, Modal, Select, SubjectBadge } from '../../ui';
+import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
 const CORE_GRADES: IbCoreGrade[] = ['A', 'B', 'C', 'D', 'E'];
 
@@ -78,69 +79,105 @@ export function GradesView(): JSX.Element {
         </Button>
       </div>
 
-      <Card>
-        <div className="sp-stack">
-          <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-            <strong style={{ fontSize: 'var(--text-xl)' }}>
-              {t('modules:grades.predictedTotal', { score: summary.predictedTotal })}
-            </strong>
-            <div className="sp-row">
-              <Badge tone="accent">
-                {t('modules:grades.subjectPoints', {
-                  points: summary.subjectPointsTotal,
-                  count: summary.enteredSubjectsCount,
-                })}
-              </Badge>
-              <Badge tone="success">
-                {t('modules:grades.coreBonus', { bonus: summary.coreBonusPoints })}
-              </Badge>
-            </div>
-          </div>
-
-          <div className="sp-grid-2">
-            <Select
-              label={t('modules:grades.eeGrade')}
-              value={summary.eeGrade}
-              onChange={(e) =>
-                void handleCoreBonus(e.target.value as IbCoreGrade, summary.tokGrade)
-              }
-              options={CORE_GRADES.map((g) => ({ value: g, label: g }))}
-            />
-            <Select
-              label={t('modules:grades.tokGrade')}
-              value={summary.tokGrade}
-              onChange={(e) => void handleCoreBonus(summary.eeGrade, e.target.value as IbCoreGrade)}
-              options={CORE_GRADES.map((g) => ({ value: g, label: g }))}
-            />
-          </div>
-
-          {summary.isCoreFailingCondition ? (
-            <p className="sp-error-text">{t('modules:grades.coreFailingWarning')}</p>
-          ) : null}
-        </div>
-      </Card>
-
-      {summary.subjects.length === 0 ? (
+      {summary.showIbTotal ? (
         <Card>
-          <EmptyState title={t('modules:grades.empty')} />
+          <div className="sp-stack">
+            <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+              <strong style={{ fontSize: 'var(--text-xl)' }}>
+                {t('modules:grades.predictedTotal', { score: summary.predictedTotal })}
+              </strong>
+              <div className="sp-row">
+                <Badge tone="accent">
+                  {t('modules:grades.subjectPoints', {
+                    points: summary.subjectPointsTotal,
+                    count: summary.enteredSubjectsCount,
+                  })}
+                </Badge>
+                <Badge tone="success">
+                  {t('modules:grades.coreBonus', { bonus: summary.coreBonusPoints })}
+                </Badge>
+              </div>
+            </div>
+
+            {summary.countedSubjectsWarning ? (
+              <p className="sp-muted" style={{ margin: 0, color: 'var(--status-warning)' }}>
+                {t('modules:grades.countedWarning', { count: summary.countedSubjectsCount })}
+              </p>
+            ) : null}
+
+            <div className="sp-grid-2">
+              <Select
+                label={t('modules:grades.eeGrade')}
+                value={summary.eeGrade}
+                onChange={(e) =>
+                  void handleCoreBonus(e.target.value as IbCoreGrade, summary.tokGrade)
+                }
+                options={CORE_GRADES.map((g) => ({ value: g, label: g }))}
+              />
+              <Select
+                label={t('modules:grades.tokGrade')}
+                value={summary.tokGrade}
+                onChange={(e) =>
+                  void handleCoreBonus(summary.eeGrade, e.target.value as IbCoreGrade)
+                }
+                options={CORE_GRADES.map((g) => ({ value: g, label: g }))}
+              />
+            </div>
+
+            {summary.isCoreFailingCondition ? (
+              <p className="sp-error-text">{t('modules:grades.coreFailingWarning')}</p>
+            ) : null}
+          </div>
         </Card>
       ) : (
+        <Card>
+          <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+            <strong>{t('modules:grades.customScaleHeader')}</strong>
+            <Badge tone="accent">
+              {summary.gradingScale === 'percentage'
+                ? t('settings:grades.scalePercentage')
+                : t('modules:grades.customMaxLabel', { max: summary.customMaxGrade })}
+            </Badge>
+          </div>
+        </Card>
+      )}
+
+      {summary.subjects.length === 0 ? (
+        <ZeroSubjectsEmptyState />
+      ) : (
         <div className="sp-grid-2">
-          {summary.subjects.map(({ subject, entries, averagePercentage, predictedIbGrade }) => (
-            <Card
-              key={subject.id}
-              title={`${subject.shortCode} — ${subject.name} (${subject.level})`}
-              actions={
-                <div className="sp-row">
-                  {averagePercentage !== null ? (
-                    <Badge>{t('modules:grades.averagePct', { pct: averagePercentage })}</Badge>
-                  ) : null}
-                  <Badge tone="accent">
-                    {t('modules:grades.predictedShort', { grade: predictedIbGrade ?? '—' })}
-                  </Badge>
-                </div>
-              }
-            >
+          {summary.subjects.map(
+            ({ subject, entries, averagePercentage, predictedIbGrade, convertedGrade }) => (
+              <Card
+                key={subject.id}
+                title={subject.name}
+                actions={
+                  <div className="sp-row">
+                    <SubjectBadge
+                      name={subject.name}
+                      shortName={subject.shortName}
+                      color={subject.color}
+                      level={subject.level}
+                      compact
+                      showLevel
+                    />
+                    {averagePercentage !== null ? (
+                      <Badge>{t('modules:grades.averagePct', { pct: averagePercentage })}</Badge>
+                    ) : null}
+                    {summary.showIbTotal || summary.gradingScale === 'ib_1_7' ? (
+                      <Badge tone="accent">
+                        {t('modules:grades.predictedShort', { grade: predictedIbGrade ?? '—' })}
+                      </Badge>
+                    ) : (
+                      <Badge tone="accent">
+                        {convertedGrade !== null
+                          ? `${convertedGrade} / ${summary.customMaxGrade}`
+                          : '—'}
+                      </Badge>
+                    )}
+                  </div>
+                }
+              >
               <div className="sp-stack">
                 {entries.map((entry) => (
                   <div
@@ -175,8 +212,9 @@ export function GradesView(): JSX.Element {
                   </div>
                 ))}
               </div>
-            </Card>
-          ))}
+              </Card>
+            ),
+          )}
         </div>
       )}
 

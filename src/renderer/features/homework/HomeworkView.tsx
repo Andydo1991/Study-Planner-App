@@ -8,7 +8,7 @@ import type {
   TaskWithSubtasksDto,
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, Input, Select } from '../../ui';
+import { Badge, Button, Card, EmptyState, Input, Select, SubjectBadge } from '../../ui';
 import { TaskFormModal } from './TaskFormModal';
 
 export function HomeworkView(): JSX.Element {
@@ -16,6 +16,7 @@ export function HomeworkView(): JSX.Element {
   const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
+  const setWizardOpen = useAppStore((s) => s.setWizardOpen);
 
   const [tasks, setTasks] = useState<TaskWithSubtasksDto[]>([]);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
@@ -75,6 +76,15 @@ export function HomeworkView(): JSX.Element {
           + {t('modules:homework.addTask')}
         </Button>
       </div>
+
+      {subjects.length === 0 ? (
+        <div className="sp-row" style={{ justifyContent: 'space-between' }}>
+          <span className="sp-muted">{t('modules:subjects.emptyDescription')}</span>
+          <Button size="sm" variant="secondary" onClick={() => setWizardOpen(true)}>
+            {t('modules:subjects.setupCta')}
+          </Button>
+        </div>
+      ) : null}
 
       <Card>
         <div className="sp-row">
@@ -139,7 +149,14 @@ export function HomeworkView(): JSX.Element {
                       </strong>
                     </label>
                     <div className="sp-row">
-                      {subj ? <Badge>{subj.shortCode}</Badge> : null}
+                      {subj ? (
+                        <SubjectBadge
+                          name={subj.name}
+                          shortName={subj.shortName}
+                          color={subj.color}
+                          compact
+                        />
+                      ) : null}
                       <Badge
                         tone={
                           task.priority === 'high'

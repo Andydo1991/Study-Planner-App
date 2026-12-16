@@ -36,11 +36,14 @@ export function App(): JSX.Element {
     bootstrap,
     settings,
     activeRoute,
+    wizardOpen,
     searchOpen,
     quickAddOpen,
+    dataRevision,
     toast,
     setBootstrap,
     setActiveRoute,
+    setWizardOpen,
     setSearchOpen,
     setQuickAddOpen,
     bumpDataRevision,
@@ -66,6 +69,13 @@ export function App(): JSX.Element {
   useEffect(() => {
     void loadBootstrap();
   }, [loadBootstrap]);
+
+  useEffect(() => {
+    if (!bootstrap) return;
+    void window.studyPlanner.subjects.list({ includeArchived: false }).then((subRes) => {
+      if (subRes.ok) setSubjects(subRes.data);
+    });
+  }, [bootstrap, dataRevision]);
 
   // Global Pomodoro wall-clock sync ticker
   useEffect(() => {
@@ -141,12 +151,19 @@ export function App(): JSX.Element {
     );
   }
 
-  if (bootstrap.isFirstRun) {
+  if (bootstrap.isFirstRun || wizardOpen) {
     return (
       <OnboardingWizard
+        isFirstRun={bootstrap.isFirstRun}
         initialLocale={bootstrap.locale}
         initialWeekStart={bootstrap.settings.timetable.weekAbStartDate}
-        onCompleted={() => void loadBootstrap()}
+        initialIbCore={bootstrap.settings.ibCore}
+        onCompleted={() => {
+          setWizardOpen(false);
+          void loadBootstrap();
+          bumpDataRevision();
+        }}
+        onCancel={() => setWizardOpen(false)}
       />
     );
   }

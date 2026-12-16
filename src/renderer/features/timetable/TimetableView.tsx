@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SlotWeekType, SubjectDto, WeekScheduleDto } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, Input, Modal, Select } from '../../ui';
-import { SubjectManagerModal } from './SubjectManagerModal';
+import { Badge, Button, Card, Input, Modal, Select, SubjectBadge } from '../../ui';
+import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
 function addDaysIso(dateStr: string, days: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -17,11 +17,11 @@ export function TimetableView(): JSX.Element {
   const settings = useAppStore((s) => s.settings);
   const dataRevision = useAppStore((s) => s.dataRevision);
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
+  const openSubjectsSettings = useAppStore((s) => s.openSubjectsSettings);
 
   const [cursorDate, setCursorDate] = useState(bootstrap?.todayIso ?? '2026-12-16');
   const [schedule, setSchedule] = useState<WeekScheduleDto | null>(null);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
-  const [subjectsModalOpen, setSubjectsModalOpen] = useState(false);
   const [slotModalOpen, setSlotModalOpen] = useState(false);
 
   const [subjectId, setSubjectId] = useState('');
@@ -96,7 +96,7 @@ export function TimetableView(): JSX.Element {
           <Button size="sm" onClick={() => setCursorDate((d) => addDaysIso(d, 7))}>
             {t('modules:timetable.nextWeek')}
           </Button>
-          <Button onClick={() => setSubjectsModalOpen(true)}>
+          <Button onClick={openSubjectsSettings}>
             {t('modules:timetable.manageSubjects')}
           </Button>
           <Button
@@ -110,16 +110,7 @@ export function TimetableView(): JSX.Element {
       </div>
 
       {subjects.length === 0 ? (
-        <Card>
-          <EmptyState
-            title={t('modules:timetable.noSubjects')}
-            action={
-              <Button variant="primary" onClick={() => setSubjectsModalOpen(true)}>
-                {t('modules:timetable.manageSubjects')}
-              </Button>
-            }
-          />
-        </Card>
+        <ZeroSubjectsEmptyState descriptionKey="modules:timetable.noSubjects" />
       ) : (
         <div className="sp-grid-2">
           {schoolDays.map((day) => {
@@ -138,14 +129,22 @@ export function TimetableView(): JSX.Element {
                           className="sp-row"
                           style={{
                             justifyContent: 'space-between',
-                            borderLeft: `3px solid var(--${subj?.colorToken ?? 'subject-blue'})`,
+                            borderLeft: `3px solid ${subj?.color ?? '#2563eb'}`,
                             paddingLeft: 'var(--space-2)',
                           }}
                         >
                           <div>
-                            <strong>
-                              {subj ? `${subj.shortCode} — ${subj.name}` : slot.subjectId}
-                            </strong>
+                            <div className="sp-row">
+                              {subj ? (
+                                <SubjectBadge
+                                  name={subj.name}
+                                  shortName={subj.shortName}
+                                  color={subj.color}
+                                  compact
+                                />
+                              ) : null}
+                              <strong>{subj ? subj.name : slot.subjectId}</strong>
+                            </div>
                             <div className="sp-muted">
                               {slot.startTime}–{slot.endTime} · {slot.weekType} ·{' '}
                               {slot.roomOverride ?? subj?.room ?? '—'}
@@ -169,13 +168,6 @@ export function TimetableView(): JSX.Element {
         </div>
       )}
 
-      <SubjectManagerModal
-        open={subjectsModalOpen}
-        subjects={subjects}
-        onClose={() => setSubjectsModalOpen(false)}
-        onChanged={bumpDataRevision}
-      />
-
       <Modal
         open={slotModalOpen}
         onClose={() => setSlotModalOpen(false)}
@@ -195,7 +187,10 @@ export function TimetableView(): JSX.Element {
             label={t('common:labels.subject')}
             value={subjectId}
             onChange={(e) => setSubjectId(e.target.value)}
-            options={subjects.map((s) => ({ value: s.id, label: `${s.shortCode} — ${s.name}` }))}
+            options={subjects.map((s) => ({
+              value: s.id,
+              label: s.shortName ? `${s.shortName} — ${s.name}` : s.name,
+            }))}
           />
           <div className="sp-grid-2">
             <Select

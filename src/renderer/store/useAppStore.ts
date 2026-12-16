@@ -12,6 +12,8 @@ interface AppStoreState {
   bootstrap: BootstrapState | null;
   settings: AppSettings | null;
   activeRoute: NavRoute;
+  settingsTab: string;
+  wizardOpen: boolean;
   searchOpen: boolean;
   quickAddOpen: boolean;
   dataRevision: number;
@@ -19,6 +21,9 @@ interface AppStoreState {
   setBootstrap: (b: BootstrapState) => void;
   setSettings: (s: AppSettings) => void;
   setActiveRoute: (r: NavRoute) => void;
+  setSettingsTab: (tab: string) => void;
+  setWizardOpen: (open: boolean) => void;
+  openSubjectsSettings: () => void;
   setSearchOpen: (open: boolean) => void;
   setQuickAddOpen: (open: boolean) => void;
   bumpDataRevision: () => void;
@@ -30,6 +35,8 @@ export const useAppStore = create<AppStoreState>((set) => ({
   bootstrap: null,
   settings: null,
   activeRoute: 'today',
+  settingsTab: 'general',
+  wizardOpen: false,
   searchOpen: false,
   quickAddOpen: false,
   dataRevision: 0,
@@ -42,6 +49,9 @@ export const useAppStore = create<AppStoreState>((set) => ({
     }),
   setSettings: (settings) => set({ settings }),
   setActiveRoute: (activeRoute) => set({ activeRoute }),
+  setSettingsTab: (settingsTab) => set({ settingsTab }),
+  setWizardOpen: (wizardOpen) => set({ wizardOpen }),
+  openSubjectsSettings: () => set({ activeRoute: 'settings', settingsTab: 'subjects' }),
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   setQuickAddOpen: (quickAddOpen) => set({ quickAddOpen }),
   bumpDataRevision: () => set((s) => ({ dataRevision: s.dataRevision + 1 })),

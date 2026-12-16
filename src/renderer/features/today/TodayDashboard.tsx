@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TodayDashboardDto } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState } from '../../ui';
+import { Badge, Button, Card, EmptyState, SubjectBadge } from '../../ui';
+import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
 export function TodayDashboard(): JSX.Element {
   const { t } = useTranslation(['modules', 'common']);
@@ -13,11 +14,18 @@ export function TodayDashboard(): JSX.Element {
   const setQuickAddOpen = useAppStore((s) => s.setQuickAddOpen);
 
   const [data, setData] = useState<TodayDashboardDto | null>(null);
+  const [hasSubjects, setHasSubjects] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!bootstrap) return;
-    const res = await window.studyPlanner.today.getDashboard({ dateIso: bootstrap.todayIso });
+    const [res, subjRes] = await Promise.all([
+      window.studyPlanner.today.getDashboard({ dateIso: bootstrap.todayIso }),
+      window.studyPlanner.subjects.list({ includeArchived: false }),
+    ]);
+    if (subjRes.ok) {
+      setHasSubjects(subjRes.data.length > 0);
+    }
     if (res.ok) {
       setData(res.data);
       setError(null);
@@ -61,6 +69,8 @@ export function TodayDashboard(): JSX.Element {
         </Button>
       </div>
 
+      {!hasSubjects ? <ZeroSubjectsEmptyState /> : null}
+
       <div className="sp-grid-2">
         <Card
           title={t('modules:today.classesTitle')}
@@ -76,11 +86,14 @@ export function TodayDashboard(): JSX.Element {
             <div className="sp-stack">
               {data.todayClasses.map(({ slot, subject }) => (
                 <div key={slot.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                  <span>
-                    <strong style={{ color: `var(--${subject.colorToken})` }}>
-                      {subject.shortCode}
-                    </strong>{' '}
-                    {subject.name}
+                  <span className="sp-row">
+                    <SubjectBadge
+                      name={subject.name}
+                      shortName={subject.shortName}
+                      color={subject.color}
+                      compact
+                    />
+                    <span>{subject.name}</span>
                   </span>
                   <span className="sp-muted">
                     {slot.startTime}–{slot.endTime} ({slot.roomOverride ?? subject.room ?? '—'})

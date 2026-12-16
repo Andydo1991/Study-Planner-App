@@ -95,7 +95,10 @@ export function TaskFormModal({
             onChange={(e) => setSubjectId(e.target.value)}
             options={[
               { value: '', label: t('common:labels.none') },
-              ...subjects.map((s) => ({ value: s.id, label: `${s.shortCode} — ${s.name}` })),
+              ...subjects.map((s) => ({
+                value: s.id,
+                label: s.shortName ? `${s.shortName} — ${s.name}` : s.name,
+              })),
             ]}
           />
           <Select

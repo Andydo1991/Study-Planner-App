@@ -9,7 +9,17 @@ import type {
   SubjectDto,
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, EmptyState, Input, Modal, Select, Tabs, TextArea } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  Select,
+  SubjectBadge,
+  Tabs,
+} from '../../ui';
+import { IbCasLogModal, IbCoreItemModal } from './IbTrackerModals';
 
 export function IbTrackerView(): JSX.Element {
   const { t } = useTranslation(['modules', 'common']);
@@ -36,16 +46,27 @@ export function IbTrackerView(): JSX.Element {
   const [casSupervisor, setCasSupervisor] = useState('');
   const [casReflection, setCasReflection] = useState('');
 
+  const ibCoreCfg = settings?.ibCore ?? { eeEnabled: true, tokEnabled: true, casEnabled: true };
+  const visibleTabs: Array<{ id: 'IA' | 'EE' | 'TOK' | 'CAS'; label: string }> = [
+    { id: 'IA', label: t('modules:ibTracker.tabs.ia') },
+    ...(ibCoreCfg.eeEnabled ? [{ id: 'EE' as const, label: t('modules:ibTracker.tabs.ee') }] : []),
+    ...(ibCoreCfg.tokEnabled ? [{ id: 'TOK' as const, label: t('modules:ibTracker.tabs.tok') }] : []),
+    ...(ibCoreCfg.casEnabled ? [{ id: 'CAS' as const, label: t('modules:ibTracker.tabs.cas') }] : []),
+  ];
+  const effectiveTab = visibleTabs.some((x) => x.id === tab) ? tab : 'IA';
+
   const load = useCallback(async () => {
     const [itemsRes, casRes, subjRes] = await Promise.all([
-      window.studyPlanner.ib.listCoreItems(tab === 'CAS' ? undefined : { category: tab }),
+      window.studyPlanner.ib.listCoreItems(
+        effectiveTab === 'CAS' ? undefined : { category: effectiveTab },
+      ),
       window.studyPlanner.ib.listCasLogs(),
       window.studyPlanner.subjects.list({ includeArchived: false }),
     ]);
     if (itemsRes.ok) setCoreItems(itemsRes.data);
     if (casRes.ok) setCasSummary(casRes.data);
     if (subjRes.ok) setSubjects(subjRes.data);
-  }, [tab]);
+  }, [effectiveTab]);
 
   useEffect(() => {
     void load();
@@ -56,9 +77,9 @@ export function IbTrackerView(): JSX.Element {
   const handleSaveCoreItem = async (): Promise<void> => {
     if (!itemTitle.trim()) return;
     const res = await window.studyPlanner.ib.upsertCoreItem({
-      category: tab as IbCategory,
+      category: effectiveTab as IbCategory,
       title: itemTitle,
-      subjectId: tab === 'IA' && itemSubjectId ? itemSubjectId : null,
+      subjectId: (effectiveTab === 'IA' || effectiveTab === 'EE') && itemSubjectId ? itemSubjectId : null,
       targetDate: itemTargetDate || null,
       status: 'in_progress',
     });
@@ -94,7 +115,7 @@ export function IbTrackerView(): JSX.Element {
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
         <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)' }}>{t('modules:ibTracker.title')}</h1>
-        {tab === 'CAS' ? (
+        {effectiveTab === 'CAS' ? (
           <Button variant="primary" onClick={() => setCasModalOpen(true)}>
             + {t('modules:ibTracker.cas.logCas')}
           </Button>
@@ -106,17 +127,12 @@ export function IbTrackerView(): JSX.Element {
       </div>
 
       <Tabs
-        activeId={tab}
+        activeId={effectiveTab}
         onChange={(id) => setTab(id as 'IA' | 'EE' | 'TOK' | 'CAS')}
-        items={[
-          { id: 'IA', label: t('modules:ibTracker.tabs.ia') },
-          { id: 'EE', label: t('modules:ibTracker.tabs.ee') },
-          { id: 'TOK', label: t('modules:ibTracker.tabs.tok') },
-          { id: 'CAS', label: t('modules:ibTracker.tabs.cas') },
-        ]}
+        items={visibleTabs}
       />
 
-      {tab === 'CAS' && casSummary ? (
+      {effectiveTab === 'CAS' && casSummary ? (
         <div className="sp-stack">
           <div className="sp-grid-2">
             {(['creativity', 'activity', 'service'] as CasStrand[]).map((strand) => (
@@ -177,30 +193,42 @@ export function IbTrackerView(): JSX.Element {
         </Card>
       ) : (
         <div className="sp-stack">
-          {coreItems.map((item) => (
-            <Card
-              key={item.id}
-              title={item.title}
-              actions={
-                <Select
-                  value={item.status}
-                  onChange={async (e) => {
-                    await window.studyPlanner.ib.upsertCoreItem({
-                      id: item.id,
-                      category: item.category,
-                      subjectId: item.subjectId,
-                      title: item.title,
-                      targetDate: item.targetDate,
-                      status: e.target.value as IbItemStatus,
-                    });
-                    bumpDataRevision();
-                  }}
-                  options={(
-                    ['not_started', 'in_progress', 'submitted', 'completed'] as IbItemStatus[]
-                  ).map((st) => ({ value: st, label: t(`modules:ibTracker.statuses.${st}`) }))}
-                />
-              }
-            >
+          {coreItems.map((item) => {
+            const subj = item.subjectId ? subjects.find((s) => s.id === item.subjectId) : undefined;
+            return (
+              <Card
+                key={item.id}
+                title={item.title}
+                actions={
+                  <div className="sp-row">
+                    {subj ? (
+                      <SubjectBadge
+                        name={subj.name}
+                        shortName={subj.shortName}
+                        color={subj.color}
+                        compact
+                      />
+                    ) : null}
+                    <Select
+                      value={item.status}
+                      onChange={async (e) => {
+                        await window.studyPlanner.ib.upsertCoreItem({
+                          id: item.id,
+                          category: item.category,
+                          subjectId: item.subjectId,
+                          title: item.title,
+                          targetDate: item.targetDate,
+                          status: e.target.value as IbItemStatus,
+                        });
+                        bumpDataRevision();
+                      }}
+                      options={(
+                        ['not_started', 'in_progress', 'submitted', 'completed'] as IbItemStatus[]
+                      ).map((st) => ({ value: st, label: t(`modules:ibTracker.statuses.${st}`) }))}
+                    />
+                  </div>
+                }
+              >
               <div className="sp-stack">
                 {item.milestones.map((ms) => (
                   <label key={ms.id} className="sp-row" style={{ cursor: 'pointer' }}>
@@ -247,109 +275,43 @@ export function IbTrackerView(): JSX.Element {
                   </Button>
                 </div>
               </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
 
-      <Modal
+      <IbCoreItemModal
         open={itemModalOpen}
         onClose={() => setItemModalOpen(false)}
-        title={t('modules:ibTracker.addItem')}
-        closeLabel={t('common:actions.close')}
-        footer={
-          <>
-            <Button onClick={() => setItemModalOpen(false)}>{t('common:actions.cancel')}</Button>
-            <Button variant="primary" onClick={() => void handleSaveCoreItem()}>
-              {t('common:actions.save')}
-            </Button>
-          </>
-        }
-      >
-        <div className="sp-stack">
-          <Input
-            label={t('modules:ibTracker.itemTitle')}
-            value={itemTitle}
-            onChange={(e) => setItemTitle(e.target.value)}
-          />
-          {tab === 'IA' ? (
-            <Select
-              label={t('common:labels.subject')}
-              value={itemSubjectId}
-              onChange={(e) => setItemSubjectId(e.target.value)}
-              options={[
-                { value: '', label: t('common:labels.none') },
-                ...subjects.map((s) => ({ value: s.id, label: s.name })),
-              ]}
-            />
-          ) : null}
-          <Input
-            label={t('modules:ibTracker.targetDate')}
-            type="date"
-            value={itemTargetDate}
-            onChange={(e) => setItemTargetDate(e.target.value)}
-          />
-        </div>
-      </Modal>
+        onSave={handleSaveCoreItem}
+        itemTitle={itemTitle}
+        setItemTitle={setItemTitle}
+        showSubject={effectiveTab === 'IA' || effectiveTab === 'EE'}
+        itemSubjectId={itemSubjectId}
+        setItemSubjectId={setItemSubjectId}
+        itemTargetDate={itemTargetDate}
+        setItemTargetDate={setItemTargetDate}
+        subjects={subjects}
+      />
 
-      <Modal
+      <IbCasLogModal
         open={casModalOpen}
         onClose={() => setCasModalOpen(false)}
-        title={t('modules:ibTracker.cas.logCas')}
-        closeLabel={t('common:actions.close')}
-        footer={
-          <>
-            <Button onClick={() => setCasModalOpen(false)}>{t('common:actions.cancel')}</Button>
-            <Button variant="primary" onClick={() => void handleSaveCas()}>
-              {t('common:actions.save')}
-            </Button>
-          </>
-        }
-      >
-        <div className="sp-stack">
-          <Select
-            label={t('common:labels.status')}
-            value={casStrand}
-            onChange={(e) => setCasStrand(e.target.value as CasStrand)}
-            options={[
-              { value: 'creativity', label: t('modules:ibTracker.cas.creativity') },
-              { value: 'activity', label: t('modules:ibTracker.cas.activity') },
-              { value: 'service', label: t('modules:ibTracker.cas.service') },
-            ]}
-          />
-          <Input
-            label={t('common:labels.title')}
-            value={casTitle}
-            onChange={(e) => setCasTitle(e.target.value)}
-          />
-          <div className="sp-grid-2">
-            <Input
-              label={t('common:labels.date')}
-              type="date"
-              value={casDate}
-              onChange={(e) => setCasDate(e.target.value)}
-            />
-            <Input
-              label={t('modules:ibTracker.cas.hours')}
-              type="number"
-              step="0.5"
-              min="0.5"
-              value={casHours}
-              onChange={(e) => setCasHours(e.target.value)}
-            />
-          </div>
-          <Input
-            label={t('modules:ibTracker.cas.supervisor')}
-            value={casSupervisor}
-            onChange={(e) => setCasSupervisor(e.target.value)}
-          />
-          <TextArea
-            label={t('modules:ibTracker.cas.reflection')}
-            value={casReflection}
-            onChange={(e) => setCasReflection(e.target.value)}
-          />
-        </div>
-      </Modal>
+        onSave={handleSaveCas}
+        casStrand={casStrand}
+        setCasStrand={setCasStrand}
+        casTitle={casTitle}
+        setCasTitle={setCasTitle}
+        casDate={casDate}
+        setCasDate={setCasDate}
+        casHours={casHours}
+        setCasHours={setCasHours}
+        casSupervisor={casSupervisor}
+        setCasSupervisor={setCasSupervisor}
+        casReflection={casReflection}
+        setCasReflection={setCasReflection}
+      />
     </div>
   );
 }
