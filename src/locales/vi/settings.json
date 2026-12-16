@@ -28,6 +28,17 @@
     "dateFormat": "Định dạng ngày",
     "defaultScreen": "Màn hình mặc định"
   },
+  "animations": {
+    "title": "Hiệu ứng chuyển động",
+    "full": "Đầy đủ",
+    "reduced": "Giảm thiểu",
+    "off": "Tắt",
+    "help": "Giảm hoặc tắt chuyển động giao diện. Mặc định theo cài đặt hệ thống."
+  },
+  "startupAnimation": {
+    "title": "Hiển thị hiệu ứng khởi động",
+    "help": "Phát hiệu ứng logo ngắn khi mở ứng dụng."
+  },
   "startup": {
     "launchAtLogin": "Khởi động cùng hệ thống",
     "startMinimized": "Thu nhỏ xuống khay khi khởi động (áp dụng lần đăng nhập sau)",

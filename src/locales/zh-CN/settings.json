@@ -28,6 +28,17 @@
     "dateFormat": "日期格式",
     "defaultScreen": "默认启动页面"
   },
+  "animations": {
+    "title": "动画效果",
+    "full": "完整",
+    "reduced": "减弱",
+    "off": "关闭",
+    "help": "减弱或关闭界面动态效果，默认遵循系统设置。"
+  },
+  "startupAnimation": {
+    "title": "显示启动动画",
+    "help": "打开应用时播放简短的品牌图标动画。"
+  },
   "startup": {
     "launchAtLogin": "登录时自动启动",
     "startMinimized": "启动时最小化到托盘（下次登录生效）",

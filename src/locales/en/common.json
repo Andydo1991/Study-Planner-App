@@ -51,5 +51,16 @@
     "date": "Date",
     "time": "Time",
     "loading": "Loading..."
+  },
+  "splash": {
+    "tagline": "Plan. Focus. Achieve.",
+    "offline": "Works fully offline",
+    "status": {
+      "starting": "Starting...",
+      "data": "Loading your data...",
+      "ready": "Ready",
+      "slow": "Still working...",
+      "error": "Something went wrong while starting."
+    }
   }
 }

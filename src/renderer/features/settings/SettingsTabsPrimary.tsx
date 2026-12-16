@@ -11,7 +11,20 @@ import type {
   TimeFormat,
   WeekType,
 } from '../../../shared/types/dto';
-import { Badge, Button, Card, Input, SegmentedControl, Select } from '../../ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Input,
+  SegmentedControl,
+  Select,
+  getStartupAnimationEnabled,
+  setMotionLevel,
+  setStartupAnimationEnabled,
+  triggerThemeTransition,
+  useMotion,
+  type MotionLevel,
+} from '../../ui';
 
 interface TabProps {
   settings: AppSettings;
@@ -30,6 +43,8 @@ function parseIntList(raw: string): number[] {
 
 export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element {
   const { t } = useTranslation(['settings', 'common']);
+  const motionLevel = useMotion();
+  const [startupAnim, setStartupAnim] = useState<boolean>(() => getStartupAnimationEnabled());
   const g = settings.general;
   const screens: AppScreen[] = [
     'today',
@@ -57,7 +72,10 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
             <span className="sp-label">{t('settings:general.theme')}</span>
             <SegmentedControl
               activeId={g.theme}
-              onChange={(id) => void onPatch({ general: { ...g, theme: id as ThemeMode } })}
+              onChange={(id) => {
+                triggerThemeTransition();
+                void onPatch({ general: { ...g, theme: id as ThemeMode } });
+              }}
               items={[
                 { id: 'light', label: t('settings:general.themes.light') },
                 { id: 'dark', label: t('settings:general.themes.dark') },
@@ -112,6 +130,39 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
             }))}
           />
         </div>
+
+        <div className="sp-setting-row">
+          <div className="sp-stack" style={{ gap: 2 }}>
+            <span className="sp-label">{t('settings:animations.title')}</span>
+            <span className="sp-caption">{t('settings:animations.help')}</span>
+          </div>
+          <SegmentedControl
+            activeId={motionLevel}
+            onChange={(id) => setMotionLevel(id as MotionLevel)}
+            items={[
+              { id: 'full', label: t('settings:animations.full') },
+              { id: 'reduced', label: t('settings:animations.reduced') },
+              { id: 'off', label: t('settings:animations.off') },
+            ]}
+          />
+        </div>
+
+        <label className="sp-setting-row" style={{ cursor: 'pointer' }}>
+          <div className="sp-stack" style={{ gap: 2 }}>
+            <span className="sp-label">{t('settings:startupAnimation.title')}</span>
+            <span className="sp-caption">{t('settings:startupAnimation.help')}</span>
+          </div>
+          <input
+            type="checkbox"
+            style={{ width: 18, height: 18 }}
+            checked={startupAnim}
+            onChange={(e) => {
+              const next = e.target.checked;
+              setStartupAnim(next);
+              setStartupAnimationEnabled(next);
+            }}
+          />
+        </label>
       </div>
     </Card>
   );

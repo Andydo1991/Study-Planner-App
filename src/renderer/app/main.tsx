@@ -6,6 +6,7 @@ import '../theme/light.css';
 import '../theme/dark.css';
 import '../theme/fonts.css';
 import '../theme/global.css';
+import '../theme/motion.css';
 import { App } from './App';
 import { ErrorBoundary } from './ErrorBoundary';
 

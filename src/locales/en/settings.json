@@ -28,6 +28,17 @@
     "dateFormat": "Date Format",
     "defaultScreen": "Default Screen"
   },
+  "animations": {
+    "title": "Animations",
+    "full": "Full",
+    "reduced": "Reduced",
+    "off": "Off",
+    "help": "Reduce or turn off movement. Follows your system setting by default."
+  },
+  "startupAnimation": {
+    "title": "Show startup animation",
+    "help": "Plays a short logo animation when the app opens."
+  },
   "startup": {
     "launchAtLogin": "Launch at login",
     "startMinimized": "Start minimized to tray (takes effect on next login)",

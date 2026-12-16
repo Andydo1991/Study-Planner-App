@@ -51,5 +51,16 @@
     "date": "Ngày",
     "time": "Giờ",
     "loading": "Đang tải..."
+  },
+  "splash": {
+    "tagline": "Lập kế hoạch. Tập trung. Bứt phá.",
+    "offline": "Hoạt động ngoại tuyến hoàn toàn",
+    "status": {
+      "starting": "Đang khởi động...",
+      "data": "Đang tải dữ liệu của bạn...",
+      "ready": "Sẵn sàng",
+      "slow": "Vẫn đang xử lý...",
+      "error": "Đã xảy ra sự cố khi khởi động."
+    }
   }
 }
