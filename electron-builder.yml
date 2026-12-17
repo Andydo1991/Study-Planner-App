@@ -14,6 +14,7 @@ files:
 asar: true
 asarUnpack:
   - '**/better-sqlite3/**'
+afterPack: ./scripts/patch-win-exe.cjs
 
 extraResources:
   - from: migrations
@@ -32,6 +33,7 @@ win:
         - x64
         - arm64
   icon: build/icons/icon.ico
+  # afterPack embeds the Windows icon and version info via resedit without requiring winCodeSign symlinks on unsigned builds
   signAndEditExecutable: false
   artifactName: Study-Planner-${version}-win-${arch}.${ext}
 
