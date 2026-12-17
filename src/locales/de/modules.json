@@ -110,7 +110,7 @@
     "holidaysHint": "Ferien oder freie Tage markieren; Stunden an diesen Tagen werden abgeblendet."
   },
   "homework": {
-    "title": "Aufgaben & Hausaufgaben",
+    "title": "Aufgaben",
     "addTask": "Neue Aufgabe",
     "editTask": "Aufgabe bearbeiten",
     "taskTitle": "Titel",
@@ -136,7 +136,13 @@
       "medium": "Mittel",
       "high": "Hoch"
     },
-    "empty": "Keine passenden Aufgaben gefunden."
+    "empty": "Keine passenden Aufgaben gefunden.",
+    "taskDetails": "Aufgabendetails",
+    "noDescription": "Keine Beschreibung hinzugefügt.",
+    "noDueDate": "Kein Fälligkeitsdatum",
+    "estimatedValue": "{{minutes}} Min.",
+    "markComplete": "Als erledigt markieren",
+    "markPending": "Als offen markieren"
   },
   "exams": {
     "title": "Prüfungen",

@@ -3,7 +3,7 @@
     "prevMonth": "上個月",
     "nextMonth": "下個月",
     "goToday": "今天",
-    "legendTask": "作業",
+    "legendTask": "任務",
     "legendExam": "考試",
     "legendMilestone": "IB 里程碑",
     "legendDayOff": "休假日",
@@ -110,7 +110,7 @@
     "holidaysHint": "標記學校假期或休假日，對應日期的課程將自動淡化顯示。"
   },
   "homework": {
-    "title": "作業與任務",
+    "title": "任務",
     "addTask": "新增任務",
     "editTask": "編輯任務",
     "taskTitle": "任務標題",
@@ -136,7 +136,13 @@
       "medium": "中",
       "high": "高"
     },
-    "empty": "沒有符合目前篩選條件的作業。"
+    "empty": "沒有符合目前篩選條件的作業。",
+    "taskDetails": "任務詳情",
+    "noDescription": "暫無描述。",
+    "noDueDate": "無截止日期",
+    "estimatedValue": "{{minutes}} 分鐘",
+    "markComplete": "標記為已完成",
+    "markPending": "標記為未完成"
   },
   "exams": {
     "title": "考試安排",

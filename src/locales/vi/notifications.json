@@ -1,14 +1,14 @@
 {
   "tray": {
     "openApp": "Mở Kế hoạch Học tập",
-    "quickAdd": "Thêm nhanh bài tập",
+    "quickAdd": "Thêm nhanh nhiệm vụ",
     "today": "Đi tới Hôm nay",
     "quit": "Thoát"
   },
   "task": {
-    "dueTitle": "Bài tập đến hạn",
+    "dueTitle": "Nhiệm vụ đến hạn",
     "dueTitleBody": "{{title}} đã đến hạn.",
-    "upcomingTitle": "Bài tập sắp đến hạn",
+    "upcomingTitle": "Nhiệm vụ sắp đến hạn",
     "upcomingTitleBody": "{{title}} sẽ đến hạn sau {{minutes}} phút."
   },
   "exam": {
@@ -25,7 +25,7 @@
   },
   "dailySummary": {
     "title": "Tóm tắt học tập hôm nay",
-    "body": "{{classes}} tiết học hôm nay (Tuần {{week}}), {{tasks}} bài tập đến hạn, {{exams}} kỳ thi sắp tới."
+    "body": "{{classes}} tiết học hôm nay (Tuần {{week}}), {{tasks}} nhiệm vụ đến hạn, {{exams}} kỳ thi sắp tới."
   },
   "focus": {
     "workCompleteTitle": "Hoàn thành phiên tập trung",

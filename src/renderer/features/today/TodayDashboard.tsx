@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatRelativeDaysLocal } from '../../../shared/i18n/formatters';
-import type { SupportedLocale, TodayDashboardDto } from '../../../shared/types/dto';
+import type {
+  SubjectDto,
+  SupportedLocale,
+  TaskWithSubtasksDto,
+  TodayDashboardDto,
+} from '../../../shared/types/dto';
 import type { ProgramTrackerItemDto } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
 import {
@@ -17,6 +22,8 @@ import {
   Stagger,
   SubjectBadge,
 } from '../../ui';
+import { TaskDetailModal } from '../homework/TaskDetailModal';
+import { TaskFormModal } from '../homework/TaskFormModal';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 
 function daysBetween(targetIso: string, todayIso: string): number {
@@ -38,8 +45,12 @@ export function TodayDashboard(): JSX.Element {
   const [programMilestones, setProgramMilestones] = useState<
     Array<{ id: string; badge: string; title: string; date: string | null }>
   >([]);
+  const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [hasSubjects, setHasSubjects] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
+  const [editingTask, setEditingTask] = useState<TaskWithSubtasksDto | null>(null);
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!bootstrap) return;
@@ -52,6 +63,7 @@ export function TodayDashboard(): JSX.Element {
         : Promise.resolve({ ok: true as const, data: [] as ProgramTrackerItemDto[] }),
     ]);
     if (subjRes.ok) {
+      setSubjects(subjRes.data);
       setHasSubjects(subjRes.data.length > 0);
     }
     if (trRes.ok) {
@@ -289,17 +301,31 @@ export function TodayDashboard(): JSX.Element {
             <div className="sp-stack" style={{ gap: 'var(--space-2)', marginBottom: 'var(--space-3)' }}>
               <Badge tone="danger">{t('modules:today.overdueTasks')}</Badge>
               {data.overdueTasks.map((task) => (
-                <label key={task.id} className="sp-list-item" style={{ cursor: 'pointer' }}>
-                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <div key={task.id} className="sp-list-item" style={{ alignItems: 'flex-start' }}>
+                  <div className="sp-row" style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
                     <input
                       type="checkbox"
-                      style={{ width: 18, height: 18 }}
+                      style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
+                      aria-label={task.title}
                       checked={task.status === 'completed'}
                       onChange={() => void toggleTask(task.id, task.status)}
                     />
-                    <span>{task.title}</span>
-                  </span>
-                </label>
+                    <button
+                      type="button"
+                      className="sp-task-trigger"
+                      onClick={() => setViewingTaskId(task.id)}
+                    >
+                      <span dir="auto" style={{ wordBreak: 'break-word' }}>
+                        {task.title}
+                      </span>
+                      {task.description && task.description.trim() ? (
+                        <span className="sp-task-desc-preview sp-task-desc-preview-1" dir="auto">
+                          {task.description}
+                        </span>
+                      ) : null}
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
           ) : null}
@@ -309,23 +335,38 @@ export function TodayDashboard(): JSX.Element {
           ) : (
             <div className="sp-divider-list">
               {data.dueTodayTasks.map((task) => (
-                <label key={task.id} className="sp-divider-row" style={{ cursor: 'pointer' }}>
-                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <div key={task.id} className="sp-divider-row" style={{ alignItems: 'flex-start' }}>
+                  <div className="sp-row" style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
                     <input
                       type="checkbox"
+                      style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
+                      aria-label={task.title}
                       checked={task.status === 'completed'}
                       onChange={() => void toggleTask(task.id, task.status)}
                     />
-                    <span
-                      style={{
-                        textDecoration: task.status === 'completed' ? 'line-through' : 'none',
-                        color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
-                      }}
+                    <button
+                      type="button"
+                      className="sp-task-trigger"
+                      onClick={() => setViewingTaskId(task.id)}
                     >
-                      {task.title}
-                    </span>
-                  </span>
-                </label>
+                      <span
+                        dir="auto"
+                        style={{
+                          textDecoration: task.status === 'completed' ? 'line-through' : 'none',
+                          color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {task.title}
+                      </span>
+                      {task.description && task.description.trim() ? (
+                        <span className="sp-task-desc-preview sp-task-desc-preview-1" dir="auto">
+                          {task.description}
+                        </span>
+                      ) : null}
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
           )}
@@ -412,6 +453,36 @@ export function TodayDashboard(): JSX.Element {
           })()}
         </Card>
       ) : null}
+
+      {(() => {
+        const viewingTask = viewingTaskId
+          ? ([...data.overdueTasks, ...data.dueTodayTasks].find((tk) => tk.id === viewingTaskId) ??
+            null)
+          : null;
+        const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+        return (
+          <>
+            <TaskDetailModal
+              task={viewingTask}
+              subject={viewingTask?.subjectId ? subjectMap.get(viewingTask.subjectId) : undefined}
+              onClose={() => setViewingTaskId(null)}
+              onEdit={(tk) => {
+                setViewingTaskId(null);
+                setEditingTask(tk);
+                setTaskModalOpen(true);
+              }}
+              onChanged={bumpDataRevision}
+            />
+            <TaskFormModal
+              open={taskModalOpen}
+              subjects={subjects}
+              editingTask={editingTask}
+              onClose={() => setTaskModalOpen(false)}
+              onSaved={bumpDataRevision}
+            />
+          </>
+        );
+      })()}
     </div>
   );
 }

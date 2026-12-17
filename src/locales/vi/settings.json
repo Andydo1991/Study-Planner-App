@@ -51,14 +51,14 @@
   "notifications": {
     "masterEnabled": "Bật thông báo",
     "types": {
-      "tasks": "Nhắc hạn bài tập",
+      "tasks": "Nhắc hạn nhiệm vụ",
       "exams": "Nhắc lịch thi",
       "classes": "Nhắc giờ học",
       "ibMilestones": "Nhắc mốc lộ trình học tập",
       "dailySummary": "Tóm tắt hằng ngày",
       "focusEnd": "Kết thúc phiên tập trung"
     },
-    "taskLeadMinutes": "Nhắc trước hạn bài tập (phút, cách nhau bởi dấu phẩy)",
+    "taskLeadMinutes": "Nhắc trước hạn nhiệm vụ (phút, cách nhau bởi dấu phẩy)",
     "examLeadMinutes": "Nhắc trước kỳ thi (phút, cách nhau bởi dấu phẩy)",
     "classReminderMinutes": "Nhắc trước giờ học (phút)",
     "dailySummaryTime": "Giờ gửi tóm tắt hằng ngày",
@@ -117,9 +117,9 @@
     "backupRestored": "Đã khôi phục bản sao lưu thành công.",
     "dangerZoneTitle": "Đưa về dữ liệu trống",
     "resetAllButton": "Xóa toàn bộ dữ liệu",
-    "resetAllHint": "Xóa toàn bộ môn học, bài tập, kỳ thi, điểm số, thời khóa biểu, ngày nghỉ, lịch sử tập trung và lộ trình để bắt đầu lại từ đầu.",
+    "resetAllHint": "Xóa toàn bộ môn học, nhiệm vụ, kỳ thi, điểm số, thời khóa biểu, ngày nghỉ, lịch sử tập trung và lộ trình để bắt đầu lại từ đầu.",
     "resetAllConfirmTitle": "Xóa toàn bộ dữ liệu học tập?",
-    "resetAllConfirmBody": "Cảnh báo: thao tác này sẽ xóa vĩnh viễn tất cả môn học, tiết học, ngày nghỉ, bài tập, kỳ thi, điểm số, phiên tập trung và mục theo dõi. Không thể hoàn tác.",
+    "resetAllConfirmBody": "Cảnh báo: thao tác này sẽ xóa vĩnh viễn tất cả môn học, tiết học, ngày nghỉ, nhiệm vụ, kỳ thi, điểm số, phiên tập trung và mục theo dõi. Không thể hoàn tác.",
     "resetAllBackupNote": "Các bản sao lưu SQLite và file JSON đã xuất trước đó sẽ không bị xóa.",
     "resetAllReopenWizard": "Đặt lại thiết lập ban đầu và mở lại trình hướng dẫn cài đặt",
     "resetAllConfirmAction": "Đồng ý, xóa toàn bộ",
@@ -137,10 +137,10 @@
     "importPasswordAction": "Giải mã & Nhập"
   },
   "shortcuts": {
-    "globalQuickAdd": "Phím tắt toàn cục thêm nhanh bài tập (vd: CommandOrControl+Shift+Space)",
+    "globalQuickAdd": "Phím tắt toàn cục thêm nhanh nhiệm vụ (vd: CommandOrControl+Shift+Space)",
     "inAppList": "Phím tắt trong ứng dụng",
     "searchShortcut": "Ctrl/Cmd + K — Tìm kiếm nhanh",
-    "newTaskShortcut": "Ctrl/Cmd + N — Thêm nhanh bài tập",
+    "newTaskShortcut": "Ctrl/Cmd + N — Thêm nhanh nhiệm vụ",
     "navShortcut": "Ctrl/Cmd + 1..7 — Chuyển màn hình",
     "settingsShortcut": "Ctrl/Cmd + , — Mở Cài đặt"
   },

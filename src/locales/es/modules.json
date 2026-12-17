@@ -110,7 +110,7 @@
     "holidaysHint": "Marca vacaciones o días libres; las clases en esas fechas se atenúan."
   },
   "homework": {
-    "title": "Tareas y Deberes",
+    "title": "Tareas",
     "addTask": "Nueva tarea",
     "editTask": "Editar tarea",
     "taskTitle": "Título",
@@ -136,7 +136,13 @@
       "medium": "Media",
       "high": "Alta"
     },
-    "empty": "Ninguna tarea coincide con los filtros."
+    "empty": "Ninguna tarea coincide con los filtros.",
+    "taskDetails": "Detalles de la tarea",
+    "noDescription": "Sin descripción.",
+    "noDueDate": "Sin fecha límite",
+    "estimatedValue": "{{minutes}} min",
+    "markComplete": "Marcar como completada",
+    "markPending": "Marcar como pendiente"
   },
   "exams": {
     "title": "Exámenes",

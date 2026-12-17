@@ -21,6 +21,7 @@ import {
   Stagger,
   SubjectBadge,
 } from '../../ui';
+import { TaskDetailModal } from './TaskDetailModal';
 import { TaskFormModal } from './TaskFormModal';
 
 export function HomeworkView(): JSX.Element {
@@ -38,6 +39,7 @@ export function HomeworkView(): JSX.Element {
   const [priorityFilter, setPriorityFilter] = useState<'' | TaskPriority>('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskWithSubtasksDto | null>(null);
+  const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
   const [subtaskDrafts, setSubtaskDrafts] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
@@ -59,6 +61,7 @@ export function HomeworkView(): JSX.Element {
   }, [load, dataRevision]);
 
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+  const viewingTask = viewingTaskId ? (tasks.find((item) => item.id === viewingTaskId) ?? null) : null;
   const nowIso = new Date().toISOString();
 
   const handleToggle = async (task: TaskWithSubtasksDto): Promise<void> => {
@@ -167,23 +170,37 @@ export function HomeworkView(): JSX.Element {
             return (
               <Card key={task.id}>
                 <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
-                  <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                    <label className="sp-row" style={{ cursor: 'pointer', flex: 1, minWidth: 0 }}>
+                  <div className="sp-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div className="sp-row" style={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
                       <input
                         type="checkbox"
-                        style={{ width: 18, height: 18 }}
+                        style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
+                        aria-label={task.title}
                         checked={task.status === 'completed'}
                         onChange={() => void handleToggle(task)}
                       />
-                      <strong
-                        style={{
-                          textDecoration: task.status === 'completed' ? 'line-through' : 'none',
-                          color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
-                        }}
+                      <button
+                        type="button"
+                        className="sp-task-trigger"
+                        onClick={() => setViewingTaskId(task.id)}
                       >
-                        {task.title}
-                      </strong>
-                    </label>
+                        <strong
+                          dir="auto"
+                          style={{
+                            textDecoration: task.status === 'completed' ? 'line-through' : 'none',
+                            color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {task.title}
+                        </strong>
+                        {task.description && task.description.trim() ? (
+                          <span className="sp-task-desc-preview" dir="auto">
+                            {task.description}
+                          </span>
+                        ) : null}
+                      </button>
+                    </div>
                     <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
                       {subj ? (
                         <SubjectBadge
@@ -241,20 +258,27 @@ export function HomeworkView(): JSX.Element {
                     </div>
                   </div>
 
-                  {task.dueAt ? (
+                  {task.dueAt || task.estimatedMinutes ? (
                     <div className="sp-row" style={{ paddingLeft: 30, gap: 'var(--space-2)' }}>
-                      <span
-                        className="sp-caption num"
-                        style={{ color: isOverdue ? 'var(--danger)' : 'var(--text-muted)' }}
-                      >
-                        {formatDateTimeLocal(
-                          task.dueAt,
-                          (i18n.language as SupportedLocale) || 'en',
-                          settings?.general.dateFormat ?? 'auto',
-                          settings?.general.timeFormat ?? '24h',
-                        )}
-                      </span>
+                      {task.dueAt ? (
+                        <span
+                          className="sp-caption num"
+                          style={{ color: isOverdue ? 'var(--danger)' : 'var(--text-muted)' }}
+                        >
+                          {formatDateTimeLocal(
+                            task.dueAt,
+                            (i18n.language as SupportedLocale) || 'en',
+                            settings?.general.dateFormat ?? 'auto',
+                            settings?.general.timeFormat ?? '24h',
+                          )}
+                        </span>
+                      ) : null}
                       {isOverdue ? <Badge tone="danger">{t('modules:homework.filterOverdue')}</Badge> : null}
+                      {task.estimatedMinutes ? (
+                        <span className="sp-caption num">
+                          {t('modules:homework.estimatedValue', { minutes: task.estimatedMinutes })}
+                        </span>
+                      ) : null}
                     </div>
                   ) : null}
 
@@ -320,6 +344,18 @@ export function HomeworkView(): JSX.Element {
           })}
         </Stagger>
       )}
+
+      <TaskDetailModal
+        task={viewingTask}
+        subject={viewingTask?.subjectId ? subjectMap.get(viewingTask.subjectId) : undefined}
+        onClose={() => setViewingTaskId(null)}
+        onEdit={(tk) => {
+          setViewingTaskId(null);
+          setEditingTask(tk);
+          setModalOpen(true);
+        }}
+        onChanged={bumpDataRevision}
+      />
 
       <TaskFormModal
         open={modalOpen}

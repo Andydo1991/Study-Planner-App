@@ -140,7 +140,7 @@
     "globalQuickAdd": "全局快速添加快捷键（例如 CommandOrControl+Shift+Space）",
     "inAppList": "应用内快捷键",
     "searchShortcut": "Ctrl/Cmd + K — 快速搜索",
-    "newTaskShortcut": "Ctrl/Cmd + N — 快速添加作业",
+    "newTaskShortcut": "Ctrl/Cmd + N — 快速添加任务",
     "navShortcut": "Ctrl/Cmd + 1..7 — 切换模块",
     "settingsShortcut": "Ctrl/Cmd + , — 打开设置"
   },

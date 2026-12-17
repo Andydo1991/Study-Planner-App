@@ -3,7 +3,7 @@
     "prevMonth": "上个月",
     "nextMonth": "下个月",
     "goToday": "今天",
-    "legendTask": "作业",
+    "legendTask": "任务",
     "legendExam": "考试",
     "legendMilestone": "IB 里程碑",
     "legendDayOff": "休息日",
@@ -110,7 +110,7 @@
     "holidaysHint": "标记学校假期或休息日，对应日期的课程将自动淡化显示。"
   },
   "homework": {
-    "title": "作业与任务",
+    "title": "任务",
     "addTask": "新建任务",
     "editTask": "编辑任务",
     "taskTitle": "任务标题",
@@ -136,7 +136,13 @@
       "medium": "中",
       "high": "高"
     },
-    "empty": "没有符合当前筛选条件的作业。"
+    "empty": "没有符合当前筛选条件的作业。",
+    "taskDetails": "任务详情",
+    "noDescription": "暂无描述。",
+    "noDueDate": "无截止日期",
+    "estimatedValue": "{{minutes}} 分钟",
+    "markComplete": "标记为已完成",
+    "markPending": "标记为未完成"
   },
   "exams": {
     "title": "考试安排",

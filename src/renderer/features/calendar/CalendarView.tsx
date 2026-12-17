@@ -6,18 +6,27 @@ import {
   getPublicHolidaysForYears,
   type HolidayRegion,
 } from '../../../shared/holidays/publicHolidays';
-import type { SubjectDto, SupportedLocale, TimetableHoliday } from '../../../shared/types/dto';
+import type {
+  SubjectDto,
+  SupportedLocale,
+  TaskWithSubtasksDto,
+  TimetableHoliday,
+} from '../../../shared/types/dto';
 import type { NavRoute } from '../../app/RouterShell';
 import { useAppStore } from '../../store/useAppStore';
 import { Badge, Button, Card, Icon, SkeletonList } from '../../ui';
+import { TaskDetailModal } from '../homework/TaskDetailModal';
+import { TaskFormModal } from '../homework/TaskFormModal';
 import { TimetableHolidaysModal } from '../timetable/TimetableModals';
 
 type EventKind = 'dayoff' | 'holiday' | 'task' | 'exam' | 'milestone';
 
 interface CalendarEvent {
   id: string;
+  taskId?: string | undefined;
   kind: EventKind;
   title: string;
+  description?: string | null | undefined;
   dateKey: string;
   time: string | null;
   color: string;
@@ -97,6 +106,11 @@ export function CalendarView(): JSX.Element {
   });
   const [selected, setSelected] = useState<string>(todayKey);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
+  const [tasks, setTasks] = useState<TaskWithSubtasksDto[]>([]);
+  const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
+  const [editingTask, setEditingTask] = useState<TaskWithSubtasksDto | null>(null);
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [holidaysModalOpen, setHolidaysModalOpen] = useState(false);
   const [enabledRegions, setEnabledRegions] = useState<HolidayRegion[]>(loadSavedRegions);
 
@@ -108,9 +122,11 @@ export function CalendarView(): JSX.Element {
       window.studyPlanner.programs.listTrackerItems(),
       window.studyPlanner.subjects.list({ includeArchived: true }),
     ]);
-    const subjects: SubjectDto[] = subjRes.ok ? subjRes.data : [];
+    const loadedSubjects: SubjectDto[] = subjRes.ok ? subjRes.data : [];
+    setSubjects(loadedSubjects);
+    setTasks(taskRes.ok ? taskRes.data : []);
     const colorOf = (id: string | null, fallback: string): string =>
-      subjects.find((s) => s.id === id)?.color ?? fallback;
+      loadedSubjects.find((s) => s.id === id)?.color ?? fallback;
     const out: CalendarEvent[] = [];
 
     if (taskRes.ok) {
@@ -119,8 +135,10 @@ export function CalendarView(): JSX.Element {
         const p = toLocalParts(task.dueAt);
         out.push({
           id: `task-${task.id}`,
+          taskId: task.id,
           kind: 'task',
           title: task.title,
+          description: task.description,
           dateKey: p.dateKey,
           time: p.time,
           color: colorOf(task.subjectId, KIND_COLOR.task),
@@ -572,22 +590,43 @@ export function CalendarView(): JSX.Element {
                     key={ev.id}
                     type="button"
                     className="sp-divider-row sp-cal-event"
-                    onClick={() => ev.route && setActiveRoute(ev.route)}
+                    style={{ alignItems: 'flex-start' }}
+                    onClick={() => {
+                      if (ev.kind === 'task' && ev.taskId) {
+                        setViewingTaskId(ev.taskId);
+                      } else if (ev.route) {
+                        setActiveRoute(ev.route);
+                      }
+                    }}
                   >
-                    <span className="sp-row" style={{ gap: 'var(--space-2)', minWidth: 0 }}>
-                      <span className="sp-cal-dot" style={{ background: ev.color }} />
+                    <span
+                      className="sp-row"
+                      style={{ gap: 'var(--space-2)', minWidth: 0, flex: 1, alignItems: 'flex-start' }}
+                    >
                       <span
-                        dir="auto"
-                        style={{
-                          textAlign: 'left',
-                          textDecoration: ev.done ? 'line-through' : 'none',
-                          color: ev.done ? 'var(--text-muted)' : 'var(--text)',
-                        }}
-                      >
-                        {ev.title}
+                        className="sp-cal-dot"
+                        style={{ background: ev.color, marginTop: 6 }}
+                      />
+                      <span className="sp-stack" style={{ gap: 2, minWidth: 0, flex: 1 }}>
+                        <span
+                          dir="auto"
+                          style={{
+                            textAlign: 'left',
+                            textDecoration: ev.done ? 'line-through' : 'none',
+                            color: ev.done ? 'var(--text-muted)' : 'var(--text)',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {ev.title}
+                        </span>
+                        {ev.description && ev.description.trim() ? (
+                          <span className="sp-task-desc-preview sp-task-desc-preview-1" dir="auto">
+                            {ev.description}
+                          </span>
+                        ) : null}
                       </span>
                     </span>
-                    <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <span className="sp-row" style={{ gap: 'var(--space-2)', flexShrink: 0 }}>
                       {ev.done ? (
                         <Badge tone="success">{t('modules:calendar.done')}</Badge>
                       ) : ev.dateKey < todayKey ? (
@@ -610,6 +649,35 @@ export function CalendarView(): JSX.Element {
         onClose={() => setHolidaysModalOpen(false)}
         onSaveHolidays={saveHolidays}
       />
+
+      {(() => {
+        const viewingTask = viewingTaskId
+          ? (tasks.find((tk) => tk.id === viewingTaskId) ?? null)
+          : null;
+        const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+        return (
+          <>
+            <TaskDetailModal
+              task={viewingTask}
+              subject={viewingTask?.subjectId ? subjectMap.get(viewingTask.subjectId) : undefined}
+              onClose={() => setViewingTaskId(null)}
+              onEdit={(tk) => {
+                setViewingTaskId(null);
+                setEditingTask(tk);
+                setTaskModalOpen(true);
+              }}
+              onChanged={bumpDataRevision}
+            />
+            <TaskFormModal
+              open={taskModalOpen}
+              subjects={subjects.filter((s) => !s.archivedAt)}
+              editingTask={editingTask}
+              onClose={() => setTaskModalOpen(false)}
+              onSaved={bumpDataRevision}
+            />
+          </>
+        );
+      })()}
     </div>
   );
 }

@@ -119,7 +119,7 @@
     "resetAllButton": "Delete All Data",
     "resetAllHint": "Remove all subjects, tasks, exams, grades, timetable slots, holidays, focus history, and tracker items so you can start completely empty.",
     "resetAllConfirmTitle": "Delete all study data?",
-    "resetAllConfirmBody": "Warning: this will permanently erase all subjects, timetable classes, holidays, homework, exams, grades, focus sessions, and tracker items. This action cannot be undone.",
+    "resetAllConfirmBody": "Warning: this will permanently erase all subjects, timetable classes, holidays, tasks, exams, grades, focus sessions, and tracker items. This action cannot be undone.",
     "resetAllBackupNote": "Your existing SQLite backup files and exported JSON files will not be deleted.",
     "resetAllReopenWizard": "Also reset initial setup and open the Setup Wizard",
     "resetAllConfirmAction": "Yes, Delete All Data",

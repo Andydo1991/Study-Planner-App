@@ -3,7 +3,7 @@
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
     "goToday": "Aujourd'hui",
-    "legendTask": "Devoir",
+    "legendTask": "Tâche",
     "legendExam": "Examen",
     "legendMilestone": "Étape IB",
     "legendDayOff": "Jour chômé",
@@ -110,7 +110,7 @@
     "holidaysHint": "Indiquez vos jours fériés ou vacances ; les cours ces jours-là sont grisés."
   },
   "homework": {
-    "title": "Devoirs & Tâches",
+    "title": "Tâches",
     "addTask": "Nouvelle tâche",
     "editTask": "Modifier la tâche",
     "taskTitle": "Titre",
@@ -136,7 +136,13 @@
       "medium": "Moyenne",
       "high": "Haute"
     },
-    "empty": "Aucune tâche ne correspond aux filtres."
+    "empty": "Aucune tâche ne correspond aux filtres.",
+    "taskDetails": "Détails de la tâche",
+    "noDescription": "Aucune description ajoutée.",
+    "noDueDate": "Aucune échéance",
+    "estimatedValue": "{{minutes}} min",
+    "markComplete": "Marquer comme terminée",
+    "markPending": "Marquer comme en cours"
   },
   "exams": {
     "title": "Examens",

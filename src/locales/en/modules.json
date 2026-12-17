@@ -3,7 +3,7 @@
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "goToday": "Today",
-    "legendTask": "Homework",
+    "legendTask": "Task",
     "legendExam": "Exam",
     "legendMilestone": "IB milestone",
     "legendDayOff": "Day off",
@@ -110,7 +110,7 @@
     "holidaysHint": "Mark holidays, school breaks, or off-days; classes on those dates are muted."
   },
   "homework": {
-    "title": "Homework & Tasks",
+    "title": "Tasks",
     "addTask": "New Task",
     "editTask": "Edit Task",
     "taskTitle": "Task Title",
@@ -136,7 +136,13 @@
       "medium": "Medium",
       "high": "High"
     },
-    "empty": "No tasks match your current filters."
+    "empty": "No tasks match your current filters.",
+    "taskDetails": "Task Details",
+    "noDescription": "No description added.",
+    "noDueDate": "No due date",
+    "estimatedValue": "{{minutes}} min",
+    "markComplete": "Mark as completed",
+    "markPending": "Mark as pending"
   },
   "exams": {
     "title": "Exams",
@@ -258,7 +264,7 @@
     "addTitle": "Add Subject",
     "editTitle": "Edit Subject",
     "emptyTitle": "No subjects set up yet",
-    "emptyDescription": "Add your own school subjects to organize classes, homework, exams, and grades.",
+    "emptyDescription": "Add your own school subjects to organize classes, tasks, exams, and grades.",
     "setupCta": "Set Up Your Subjects",
     "manageCta": "Manage Subjects",
     "runWizard": "Run Setup Wizard",
