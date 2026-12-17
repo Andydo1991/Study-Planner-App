@@ -22,7 +22,11 @@ export function resolveIconPath(fileName: string): string {
   if (app.isPackaged && existsSync(packaged)) {
     return packaged;
   }
-  return join(app.getAppPath(), 'build', 'icons', fileName);
+  const appPathIcon = join(app.getAppPath(), 'build', 'icons', fileName);
+  if (existsSync(appPathIcon)) {
+    return appPathIcon;
+  }
+  return join(__dirname, '../../build/icons', fileName);
 }
 
 export class NativeNotifier {
