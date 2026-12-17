@@ -64,7 +64,7 @@ function registerGlobalQuickAdd(
 
 async function bootstrapMain(): Promise<void> {
   if (process.platform === 'win32') {
-    app.setAppUserModelId(APP_ID);
+    app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`);
   }
   if (process.platform !== 'darwin') {
     Menu.setApplicationMenu(null);
@@ -102,11 +102,16 @@ async function bootstrapMain(): Promise<void> {
     }
   } catch (error) {
     dbHealth = 'corrupted';
-    quarantinedDbPath = quarantineCorruptDb(dbPath);
-    logger.error(
-      'db',
-      `Failed to open DB: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    const errCode = (error as { code?: string } | null)?.code;
+    const errMsg = error instanceof Error ? error.message : String(error);
+    const isNativeLoadError =
+      errCode === 'ERR_DLOPEN_FAILED' ||
+      errCode === 'MODULE_NOT_FOUND' ||
+      /not a valid Win32 application/i.test(errMsg);
+    if (!isNativeLoadError) {
+      quarantinedDbPath = quarantineCorruptDb(dbPath);
+    }
+    logger.error('db', `Failed to open DB: ${errMsg}`);
   }
 
   const detectedLocale = normalizeOsLocale(app.getLocale());

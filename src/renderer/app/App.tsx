@@ -83,8 +83,10 @@ export function App(): JSX.Element {
     document.documentElement.lang = res.data.locale;
     void i18n.changeLanguage(res.data.locale);
     applyTheme(res.data.settings.general?.theme ?? 'system');
-    const subRes = await window.studyPlanner.subjects.list({ includeArchived: false });
-    if (subRes.ok) setSubjects(subRes.data);
+    if (res.data.dbHealth === 'ok') {
+      const subRes = await window.studyPlanner.subjects.list({ includeArchived: false });
+      if (subRes.ok) setSubjects(subRes.data);
+    }
     if (res.data.programs) setPrograms(res.data.programs);
     stopSlow();
     updateSplashStatus(i18n.t('common:splash.status.ready'));
@@ -110,7 +112,7 @@ export function App(): JSX.Element {
   }, [settings?.general?.theme]);
 
   useEffect(() => {
-    if (!bootstrap) return;
+    if (!bootstrap || bootstrap.dbHealth !== 'ok') return;
     void window.studyPlanner.subjects.list({ includeArchived: false }).then((subRes) => {
       if (subRes.ok) setSubjects(subRes.data);
     });
