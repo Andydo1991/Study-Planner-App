@@ -359,6 +359,16 @@ export const PartialSettingsSchema = z
   .strict();
 
 export const RestoreBackupSchema = z.object({ fileName: z.string().min(1).max(255) });
+export const ResetAllDataSchema = z
+  .object({ reopenWizard: z.boolean().optional() })
+  .optional();
+export const ExportDataSchema = z.object({ password: z.string().max(256).optional() }).optional();
+export const ImportDataSchema = z
+  .object({
+    password: z.string().max(256).optional(),
+    cancelPending: z.boolean().optional(),
+  })
+  .optional();
 export const LogErrorSchema = z.object({
   scope: z.string().min(1).max(64),
   message: z.string().min(1).max(2000),

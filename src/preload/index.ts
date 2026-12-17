@@ -115,11 +115,12 @@ const api: StudyPlannerAPI = {
     update: (input) => ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_UPDATE, input),
   },
   data: {
-    exportJson: () => ipcRenderer.invoke(IPC_CHANNELS.DATA_EXPORT_JSON),
-    importJson: () => ipcRenderer.invoke(IPC_CHANNELS.DATA_IMPORT_JSON),
+    exportJson: (input) => ipcRenderer.invoke(IPC_CHANNELS.DATA_EXPORT_JSON, input),
+    importJson: (input) => ipcRenderer.invoke(IPC_CHANNELS.DATA_IMPORT_JSON, input),
     listBackups: () => ipcRenderer.invoke(IPC_CHANNELS.DATA_LIST_BACKUPS),
     createBackup: () => ipcRenderer.invoke(IPC_CHANNELS.DATA_CREATE_BACKUP),
     restoreBackup: (input) => ipcRenderer.invoke(IPC_CHANNELS.DATA_RESTORE_BACKUP, input),
+    resetAll: (input) => ipcRenderer.invoke(IPC_CHANNELS.DATA_RESET_ALL, input),
     getPaths: () => ipcRenderer.invoke(IPC_CHANNELS.DATA_GET_PATHS),
   },
   log: {

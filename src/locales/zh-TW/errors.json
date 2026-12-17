@@ -22,7 +22,9 @@
   },
   "data": {
     "unsupportedSchemaVersion": "此匯出檔案是由較新版本的資料架構所建立。",
-    "invalidImportFile": "所選檔案不是有效的學習規劃 JSON 匯出檔案。"
+    "invalidImportFile": "所選檔案不是有效的學習規劃 .splanner（或舊版 JSON）匯出檔案。",
+    "wrongPassword": "此加密 .splanner 檔案的密碼不正確。",
+    "passwordRequired": "此 .splanner 檔案受密碼保護，請輸入密碼。"
   },
   "db": {
     "corrupted": "資料庫完整性檢查失敗。"

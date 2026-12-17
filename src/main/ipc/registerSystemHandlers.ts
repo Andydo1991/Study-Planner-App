@@ -2,11 +2,14 @@ import { app } from 'electron';
 import { computeWeekType } from '../../core/timetable/weekAbCalculator';
 import { IPC_CHANNELS } from '../../shared/constants/ipcChannels';
 import {
+  ExportDataSchema,
+  ImportDataSchema,
   LoadSeedSchema,
   LogErrorSchema,
   OnboardingInputSchema,
   PartialSettingsSchema,
   RecoverDbSchema,
+  ResetAllDataSchema,
   RestoreBackupSchema,
   VoidInputSchema,
 } from '../../shared/schemas/ipcSchemas';
@@ -28,11 +31,17 @@ export interface SystemHandlerDeps {
   onSettingsUpdated?: (updated: AppSettings) => void;
   onSendTestNotification?: () => Promise<{ delivered: boolean; permissionStatus: string }>;
   onGetNotificationStatus?: () => NotificationStatusDto;
-  onExportJson?: () => Promise<Result<{ canceled: boolean; filePath?: string }>>;
-  onImportJson?: () => Promise<Result<{ canceled: boolean; counts?: Record<string, number> }>>;
+  onExportJson?: (input?: {
+    password?: string | undefined;
+  }) => Promise<Result<{ canceled: boolean; filePath?: string; passwordProtected?: boolean }>>;
+  onImportJson?: (input?: {
+    password?: string | undefined;
+    cancelPending?: boolean | undefined;
+  }) => Promise<Result<{ canceled: boolean; needsPassword?: boolean; counts?: Record<string, number> }>>;
   onListBackups?: () => BackupFileInfo[];
   onCreateBackup?: () => Promise<BackupFileInfo>;
   onRestoreBackup?: (fileName: string) => Promise<Result<void>>;
+  onResetAllData?: (reopenWizard: boolean) => Promise<Result<void>>;
   onRecoverDb?: (
     action: 'restore_backup' | 'reset_empty',
     backupFileName?: string,
@@ -49,10 +58,10 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
     const settings = deps.services ? deps.services.settings.getAll() : ({} as AppSettings);
     const weekType = deps.services
       ? computeWeekType(
-          todayIso,
-          settings.timetable.weekAbStartDate,
-          settings.timetable.weekAbStartType,
-        )
+        todayIso,
+        settings.timetable.weekAbStartDate,
+        settings.timetable.weekAbStartType,
+      )
       : 'A';
 
     const programs = deps.services ? deps.services.programs.listInstalled(true) : [];
@@ -219,14 +228,14 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
     return ok(deps.onGetNotificationStatus());
   });
 
-  registerValidatedHandler(IPC_CHANNELS.DATA_EXPORT_JSON, VoidInputSchema, logger, async () => {
+  registerValidatedHandler(IPC_CHANNELS.DATA_EXPORT_JSON, ExportDataSchema, logger, async (input) => {
     if (!deps.onExportJson) return ok({ canceled: true });
-    return deps.onExportJson();
+    return deps.onExportJson(input);
   });
 
-  registerValidatedHandler(IPC_CHANNELS.DATA_IMPORT_JSON, VoidInputSchema, logger, async () => {
+  registerValidatedHandler(IPC_CHANNELS.DATA_IMPORT_JSON, ImportDataSchema, logger, async (input) => {
     if (!deps.onImportJson) return ok({ canceled: true });
-    return deps.onImportJson();
+    return deps.onImportJson(input);
   });
 
   registerValidatedHandler(IPC_CHANNELS.DATA_LIST_BACKUPS, VoidInputSchema, logger, () => {
@@ -245,6 +254,16 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
     async (input) => {
       if (!deps.onRestoreBackup) return err('INTERNAL_ERROR', 'errors:common.internalError');
       return deps.onRestoreBackup(input.fileName);
+    },
+  );
+
+  registerValidatedHandler(
+    IPC_CHANNELS.DATA_RESET_ALL,
+    ResetAllDataSchema,
+    logger,
+    async (input) => {
+      if (!deps.onResetAllData) return err('INTERNAL_ERROR', 'errors:common.internalError');
+      return deps.onResetAllData(Boolean(input?.reopenWizard));
     },
   );
 

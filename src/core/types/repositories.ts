@@ -233,7 +233,7 @@ export interface ProgramRepository {
 export interface ExportRepository {
   exportAll(): ExportBundleData;
   replaceAllInTransaction(bundle: ExportBundleData): Record<string, number>;
-  clearAllData(): void;
+  clearAllData(includeSettings?: boolean): void;
   removeSampleData(): void;
   hasSampleData(): boolean;
 }

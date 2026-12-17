@@ -22,7 +22,9 @@
   },
   "data": {
     "unsupportedSchemaVersion": "Tệp xuất này được tạo bởi phiên bản lược đồ mới hơn.",
-    "invalidImportFile": "Tệp đã chọn không phải là tệp JSON hợp lệ của Study Planner."
+    "invalidImportFile": "Tệp đã chọn không phải là tệp .splanner (hoặc JSON cũ) hợp lệ của Study Planner.",
+    "wrongPassword": "Mật khẩu giải mã tệp .splanner không đúng.",
+    "passwordRequired": "Tệp .splanner này được bảo vệ bằng mật khẩu. Vui lòng nhập mật khẩu."
   },
   "db": {
     "corrupted": "Kiểm tra toàn vẹn cơ sở dữ liệu thất bại."

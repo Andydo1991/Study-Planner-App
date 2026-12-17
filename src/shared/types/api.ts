@@ -240,11 +240,17 @@ export interface StudyPlannerAPI {
     update(input: Partial<AppSettings>): Promise<Result<AppSettings>>;
   };
   data: {
-    exportJson(): Promise<Result<{ canceled: boolean; filePath?: string }>>;
-    importJson(): Promise<Result<{ canceled: boolean; counts?: Record<string, number> }>>;
+    exportJson(input?: {
+      password?: string | undefined;
+    }): Promise<Result<{ canceled: boolean; filePath?: string; passwordProtected?: boolean }>>;
+    importJson(input?: {
+      password?: string | undefined;
+      cancelPending?: boolean | undefined;
+    }): Promise<Result<{ canceled: boolean; needsPassword?: boolean; counts?: Record<string, number> }>>;
     listBackups(): Promise<Result<BackupFileInfo[]>>;
     createBackup(): Promise<Result<BackupFileInfo>>;
     restoreBackup(input: { fileName: string }): Promise<Result<void>>;
+    resetAll(input?: { reopenWizard?: boolean }): Promise<Result<void>>;
     getPaths(): Promise<Result<DataPathsDto>>;
   };
   log: {

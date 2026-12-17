@@ -85,7 +85,7 @@ export function createExportRepo(db: Database.Database): ExportRepository {
         }
       })();
     },
-    clearAllData() {
+    clearAllData(includeSettings = false) {
       db.transaction(() => {
         db.exec(`
           DELETE FROM notification_log;
@@ -107,6 +107,9 @@ export function createExportRepo(db: Database.Database): ExportRepository {
           DELETE FROM subjects;
           DELETE FROM programs;
         `);
+        if (includeSettings) {
+          db.exec('DELETE FROM settings;');
+        }
       })();
     },
     replaceAllInTransaction(bundle) {

@@ -22,7 +22,9 @@
   },
   "data": {
     "unsupportedSchemaVersion": "Este archivo de exportación se creó con una versión más reciente.",
-    "invalidImportFile": "El archivo seleccionado no es una exportación JSON válida de Study Planner."
+    "invalidImportFile": "El archivo seleccionado no es una exportación válida de Study Planner (.splanner o JSON antiguo).",
+    "wrongPassword": "Contraseña incorrecta para este archivo .splanner cifrado.",
+    "passwordRequired": "Este archivo .splanner está protegido con contraseña. Introduce la contraseña."
   },
   "db": {
     "corrupted": "Falló la comprobación de integridad de la base de datos."

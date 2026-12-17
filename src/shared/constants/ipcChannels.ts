@@ -83,6 +83,7 @@ export const IPC_CHANNELS = {
   DATA_LIST_BACKUPS: 'data:listBackups',
   DATA_CREATE_BACKUP: 'data:createBackup',
   DATA_RESTORE_BACKUP: 'data:restoreBackup',
+  DATA_RESET_ALL: 'data:resetAll',
   DATA_GET_PATHS: 'data:getPaths',
 
   LOG_ERROR: 'log:error',

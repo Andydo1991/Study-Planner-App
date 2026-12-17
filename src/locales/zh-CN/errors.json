@@ -22,7 +22,9 @@
   },
   "data": {
     "unsupportedSchemaVersion": "此导出文件由更新版本的数据架构生成。",
-    "invalidImportFile": "所选文件不是有效的学习规划 JSON 导出文件。"
+    "invalidImportFile": "所选文件不是有效的学习规划 .splanner（或旧版 JSON）导出文件。",
+    "wrongPassword": "该加密 .splanner 文件的密码不正确。",
+    "passwordRequired": "此 .splanner 文件已受密码保护，请输入密码。"
   },
   "db": {
     "corrupted": "数据库完整性检查失败。"

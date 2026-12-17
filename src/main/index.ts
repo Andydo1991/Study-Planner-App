@@ -6,7 +6,7 @@ import { APP_ID } from '../shared/constants/defaults';
 import { IPC_CHANNELS } from '../shared/constants/ipcChannels';
 import { createMainI18n } from '../shared/i18n/initI18next';
 import { normalizeOsLocale } from '../shared/i18n/locales';
-import { ok } from '../shared/types/common';
+import { err, ok } from '../shared/types/common';
 import type { AppScreen, AppSettings, SupportedLocale } from '../shared/types/dto';
 import { applyAutostartSetting } from './autostart/autostartManager';
 import { acquireSingleInstanceLock } from './app/singleInstance';
@@ -208,12 +208,14 @@ async function bootstrapMain(): Promise<void> {
         onSettingsUpdated: applySideEffects,
         onSendTestNotification: async () => notifier.sendTest(hasTray),
         onGetNotificationStatus: () => notifier.getStatus(hasTray),
-        onExportJson: async () =>
-          services ? exportDatabaseToJsonDialog(mainWindow, services) : ok({ canceled: true }),
-        onImportJson: async () => {
+        onExportJson: async (input) =>
+          services
+            ? exportDatabaseToJsonDialog(mainWindow, services, input?.password)
+            : ok({ canceled: true }),
+        onImportJson: async (input) => {
           if (!services) return ok({ canceled: true });
-          const res = await importDatabaseFromJsonDialog(mainWindow, services, logger);
-          if (res.ok && !res.data.canceled) {
+          const res = await importDatabaseFromJsonDialog(mainWindow, services, logger, input);
+          if (res.ok && !res.data.canceled && !res.data.needsPassword) {
             applySideEffects(services.settings.getAll());
             mainWindow?.webContents.send(IPC_CHANNELS.EVENT_DATA_CHANGED, { scopes: ['all'] });
           }
@@ -244,6 +246,13 @@ async function bootstrapMain(): Promise<void> {
             mainWindow?.webContents.send(IPC_CHANNELS.EVENT_DATA_CHANGED, { scopes: ['all'] });
           }
           return res;
+        },
+        onResetAllData: async (reopenWizard) => {
+          if (!services) return err('DB_CORRUPTED', 'errors:db.corrupted');
+          services.export.resetAllData(services.settings, services.programs, { reopenWizard });
+          applySideEffects(services.settings.getAll());
+          mainWindow?.webContents.send(IPC_CHANNELS.EVENT_DATA_CHANGED, { scopes: ['all'] });
+          return ok(undefined);
         },
         onRecoverDb: async (action, backupFileName) => {
           const res = await recoverDatabaseAction(

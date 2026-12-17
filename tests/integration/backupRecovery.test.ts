@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { decodeSplannerArchive, encodeSplannerArchive } from '../../src/core/backup/splannerCodec';
 import { listBackupFiles, runAutoBackupIfDue } from '../../src/main/db/backup';
 import { openDatabase, runQuickCheck } from '../../src/main/db/connection';
 import { runMigrations } from '../../src/main/db/migrator';
@@ -221,6 +222,92 @@ describe('JSON export/import, auto-backup & corrupted-DB recovery', () => {
     expect(services.programs.listInstalled(false).length).toBeGreaterThanOrEqual(3);
     expect(services.programs.listTargets(s1.data.id)[0]?.scaleValue).toBe('8.5');
     expect(services.grades.getMultiSummary().find((p) => p.programId === 'vn-thpt')?.subjects[0]?.yearAverage).toBe(9);
+    db.close();
+  });
+
+  it('resets all user data to an empty workspace while preserving language/theme and supporting reopenWizard', async () => {
+    const db = openDatabase(':memory:');
+    await runMigrations(db, resolve('migrations'));
+    const services = createAppServices(db, {
+      nowIso: () => '2026-12-17T02:00:00.000Z',
+      todayLocalDate: () => '2026-12-17',
+    });
+
+    services.programs.enableProgram('vn-thpt', 'grade-12', true);
+    const currentSettings = services.settings.getAll();
+    services.settings.update({
+      general: { ...currentSettings.general, language: 'vi', theme: 'dark' },
+      timetable: {
+        ...currentSettings.timetable,
+        holidays: [{ id: 'hol-1', startDate: '2026-12-24', endDate: '2026-12-25', title: 'Break' }],
+      },
+      onboardingCompleted: true,
+    });
+
+    const sub = services.subjects.upsert({ name: 'Toán', programId: 'vn-thpt', color: '#2563eb' });
+    expect(sub.ok).toBe(true);
+    if (!sub.ok) return;
+    services.tasks.upsert({ subjectId: sub.data.id, title: 'Homework 1', priority: 'high' });
+    services.timetable.upsertSlot({
+      subjectId: sub.data.id,
+      weekType: 'A',
+      dayOfWeek: 1,
+      periodIndex: 1,
+      startTime: '08:00',
+      endTime: '08:45',
+    });
+
+    // 1. Reset to empty workspace keeping onboardingCompleted = true and active preset
+    services.export.resetAllData(services.settings, services.programs, { reopenWizard: false });
+    expect(services.subjects.list(true)).toHaveLength(0);
+    expect(services.tasks.list({ status: 'all' })).toHaveLength(0);
+    expect(services.timetable.getWeek('2026-12-17').slots).toHaveLength(0);
+    const afterEmptySettings = services.settings.getAll();
+    expect(afterEmptySettings.onboardingCompleted).toBe(true);
+    expect(afterEmptySettings.general.language).toBe('vi');
+    expect(afterEmptySettings.general.theme).toBe('dark');
+    expect(afterEmptySettings.timetable.holidays).toHaveLength(0);
+    expect(services.programs.listInstalled(true).some((p) => p.presetId === 'vn-thpt')).toBe(true);
+
+    // 2. Re-populate and reset with reopenWizard: true
+    services.subjects.upsert({ name: 'Lý', programId: 'vn-thpt', color: '#16a34a' });
+    services.export.resetAllData(services.settings, services.programs, { reopenWizard: true });
+    expect(services.subjects.list(true)).toHaveLength(0);
+    expect(services.programs.listInstalled(false)).toHaveLength(0);
+    const afterWizardSettings = services.settings.getAll();
+    expect(afterWizardSettings.onboardingCompleted).toBe(false);
+    expect(afterWizardSettings.general.language).toBe('vi');
+    expect(afterWizardSettings.general.theme).toBe('dark');
+    db.close();
+  });
+
+  it('round-trips a full database through encrypted .splanner archive with password', async () => {
+    const db = openDatabase(':memory:');
+    await runMigrations(db, resolve('migrations'));
+    const services = createAppServices(db, {
+      nowIso: () => '2026-12-17T02:00:00.000Z',
+      todayLocalDate: () => '2026-12-17',
+    });
+
+    services.seed.seedSampleData('vi', false);
+    const bundle = services.export.exportBundle('1.0.0-rc.1');
+    const archiveBuf = encodeSplannerArchive(bundle, 'StudyPass#2026');
+
+    db.exec('DELETE FROM tasks; DELETE FROM exams; DELETE FROM subjects;');
+    expect(services.subjects.list()).toHaveLength(0);
+
+    const decoded = decodeSplannerArchive(archiveBuf, 'StudyPass#2026');
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+
+    const validated = ExportBundleSchema.safeParse(decoded.data);
+    expect(validated.success).toBe(true);
+    if (!validated.success) return;
+
+    const impRes = services.export.importBundle(validated.data);
+    expect(impRes.ok).toBe(true);
+    expect(services.subjects.list()).toHaveLength(3);
+    expect(services.tasks.list({ status: 'all' })).toHaveLength(3);
     db.close();
   });
 });
