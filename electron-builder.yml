@@ -85,7 +85,7 @@ linux:
       arch:
         - x64
         - arm64
-  icon: build/icons
+  icon: build/icons/icon.png
   category: Education
   artifactName: study-planner-${version}-linux-${arch}.${ext}
   desktop:

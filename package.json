@@ -1,6 +1,6 @@
 {
   "name": "study-planner",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "description": "Offline K-12+ multi-curriculum personal study planner desktop app",
   "main": "./out/main/index.js",

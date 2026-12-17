@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-1.0.0--rc.1-4f46e5?style=flat-square" alt="Version 1.0.0-rc.1" />
+    <img src="https://img.shields.io/badge/version-1.0.0--rc.2-4f46e5?style=flat-square" alt="Version 1.0.0-rc.2" />
     <img src="https://img.shields.io/badge/offline-100%25%20local-059669?style=flat-square" alt="100% Offline" />
     <img src="https://img.shields.io/badge/curricula-27%20presets-0284c7?style=flat-square" alt="27 Curricula" />
     <img src="https://img.shields.io/badge/languages-7%20bundled-d97706?style=flat-square" alt="7 Languages" />
