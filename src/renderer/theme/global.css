@@ -12,6 +12,7 @@ html, body, #root {
   flex: 1; min-height: 0; overflow: hidden;
 }
 .sp-titlebar {
+  position: relative; z-index: 200;
   height: 36px; flex-shrink: 0;
   display: flex; align-items: center; gap: 8px;
   padding: 0 140px 0 14px;
@@ -512,12 +513,12 @@ input[type='checkbox'] {
 @keyframes sp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
 .sp-modal-backdrop {
-  position: fixed; inset: 0; background: rgba(18, 16, 27, 0.45); backdrop-filter: blur(6px);
+  position: fixed; top: 36px; left: 0; right: 0; bottom: 0; background: rgba(18, 16, 27, 0.45); backdrop-filter: blur(6px);
   display: flex; align-items: center; justify-content: center; padding: var(--space-4); z-index: 100;
 }
 .sp-modal {
   display: flex; flex-direction: column;
-  width: 100%; max-width: 520px; max-height: 88vh; overflow: hidden;
+  width: 100%; max-width: 520px; max-height: min(88vh, calc(100vh - 68px)); overflow: hidden;
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-xl); padding: 0; box-shadow: var(--shadow-lg);
 }

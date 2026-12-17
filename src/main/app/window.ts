@@ -65,8 +65,8 @@ function saveWindowState(statePath: string, win: BrowserWindow): void {
 
 export function getTitleBarOverlay(isDark: boolean): Electron.TitleBarOverlayOptions {
   return isDark
-    ? { color: '#12101b', symbolColor: '#f2efe8', height: 36 }
-    : { color: '#faf8f3', symbolColor: '#1e1b16', height: 36 };
+    ? { color: '#00000000', symbolColor: '#f2efe8', height: 36 }
+    : { color: '#00000000', symbolColor: '#1e1b16', height: 36 };
 }
 
 export function applyWindowTitleBarTheme(
