@@ -31,7 +31,10 @@
     "workCompleteTitle": "专注时段完成",
     "workCompleteBody": "干得好！休息一下吧。",
     "breakCompleteTitle": "休息结束",
-    "breakCompleteBody": "准备好开始下一轮专注了吗？"
+    "breakCompleteBody": "准备好开始下一轮专注了吗？",
+    "blockedTitle": "保持专注",
+    "blockedAppBody": "专注期间已拦截应用“{{target}}”。",
+    "blockedSiteBody": "专注期间已拦截网站“{{target}}”。"
   },
   "catchUp": {
     "title": "离线提醒汇总",

@@ -31,7 +31,10 @@
     "workCompleteTitle": "專注時段完成",
     "workCompleteBody": "做得好！休息一下吧。",
     "breakCompleteTitle": "休息結束",
-    "breakCompleteBody": "準備好開始下一輪專注了嗎？"
+    "breakCompleteBody": "準備好開始下一輪專注了嗎？",
+    "blockedTitle": "保持專注",
+    "blockedAppBody": "專注期間已攔截應用程式「{{target}}」。",
+    "blockedSiteBody": "專注期間已攔截網站「{{target}}」。"
   },
   "catchUp": {
     "title": "離線提醒彙總",

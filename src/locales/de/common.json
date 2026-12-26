@@ -12,7 +12,8 @@
     "grades": "Noten",
     "focus": "Fokus",
     "ibTracker": "IB-Tracker",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "library": "Dateien"
   },
   "actions": {
     "save": "Speichern",

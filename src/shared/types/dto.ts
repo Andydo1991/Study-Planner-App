@@ -3,14 +3,15 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export type TimeFormat = '12h' | '24h';
 export type DateFormat = 'auto' | 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY';
 export type AppScreen =
-    | 'today'
+  | 'today'
   | 'timetable'
   | 'calendar'
   | 'homework'
   | 'exams'
   | 'grades'
   | 'focus'
-  | 'ib-tracker';
+  | 'ib-tracker'
+  | 'library';
 export type WeekType = 'A' | 'B';
 export type SlotWeekType = 'A' | 'B' | 'BOTH';
 export type SubjectLevel = 'SL' | 'HL' | 'NONE';
@@ -45,6 +46,43 @@ export interface TimetableHoliday {
 
 export type FocusMode = 'work' | 'short_break' | 'long_break';
 export type FocusSessionStatus = 'completed' | 'cancelled';
+export type FocusFilterMode = 'allowlist' | 'blocklist' | 'off';
+
+export interface FocusBlockerSettings {
+  enabled: boolean;
+  appMode: FocusFilterMode;
+  allowedApps: string[];
+  blockedApps: string[];
+  webMode: FocusFilterMode;
+  allowedSites: string[];
+  blockedSites: string[];
+  blockDuringPause: boolean;
+  showBlockNotification: boolean;
+}
+
+export interface RunningAppDto {
+  processName: string;
+  displayName: string;
+  windowTitle: string;
+  isBrowser: boolean;
+}
+
+export interface FocusBlockedEventDto {
+  kind: 'app' | 'website';
+  target: string;
+  processName: string;
+  url: string | null;
+  title: string;
+  atIso: string;
+}
+
+export interface FocusGuardStatusDto {
+  active: boolean;
+  supported: boolean;
+  platform: string;
+  blockedCount: number;
+  lastBlocked: FocusBlockedEventDto | null;
+}
 export type ReminderEntityType =
   'task' | 'exam' | 'timetable_slot' | 'ib_milestone' | 'daily_summary' | 'focus_session';
 export type ReminderStatus = 'pending' | 'sent' | 'snoozed' | 'dismissed' | 'cancelled';
@@ -100,6 +138,7 @@ export interface AppSettings {
     longBreakMinutes: number;
     longBreakInterval: number;
     autoStartNext: boolean;
+    blocker: FocusBlockerSettings;
   };
   grades: {
     eeGrade: IbCoreGrade;
@@ -118,6 +157,7 @@ export interface AppSettings {
     autoBackupEnabled: boolean;
     backupRetentionCount: number;
     casTargetHoursPerStrand: number;
+    libraryRootPath?: string | null | undefined;
   };
   shortcuts: {
     globalQuickAdd: string | null;

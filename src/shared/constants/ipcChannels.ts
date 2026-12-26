@@ -61,6 +61,10 @@ export const IPC_CHANNELS = {
   FOCUS_LOG_SESSION: 'focus:logSession',
   FOCUS_LIST_HISTORY: 'focus:listHistory',
   FOCUS_NOTIFY_COMPLETE: 'focus:notifyComplete',
+  FOCUS_START_GUARD: 'focus:startGuard',
+  FOCUS_STOP_GUARD: 'focus:stopGuard',
+  FOCUS_GET_GUARD_STATUS: 'focus:getGuardStatus',
+  FOCUS_LIST_RUNNING_APPS: 'focus:listRunningApps',
 
   IB_LIST_CORE_ITEMS: 'ib:listCoreItems',
   IB_UPSERT_CORE_ITEM: 'ib:upsertCoreItem',
@@ -88,8 +92,27 @@ export const IPC_CHANNELS = {
 
   LOG_ERROR: 'log:error',
 
+  LIBRARY_LIST_CONTENTS: 'library:listContents',
+  LIBRARY_CREATE_FOLDER: 'library:createFolder',
+  LIBRARY_RENAME_FOLDER: 'library:renameFolder',
+  LIBRARY_MOVE_FOLDER: 'library:moveFolder',
+  LIBRARY_DELETE_FOLDER: 'library:deleteFolder',
+  LIBRARY_IMPORT_FILES: 'library:importFiles',
+  LIBRARY_PICK_IMPORT_FILES: 'library:pickAndImportFiles',
+  LIBRARY_CREATE_DOCUMENT: 'library:createDocument',
+  LIBRARY_RENAME_FILE: 'library:renameFile',
+  LIBRARY_MOVE_FILE: 'library:moveFile',
+  LIBRARY_DELETE_FILE: 'library:deleteFile',
+  LIBRARY_READ_FILE: 'library:readFile',
+  LIBRARY_SAVE_DOCUMENT: 'library:saveDocument',
+  LIBRARY_OPEN_EXTERNAL: 'library:openExternal',
+  LIBRARY_REVEAL_IN_FOLDER: 'library:revealInFolder',
+  LIBRARY_OPEN_ROOT_FOLDER: 'library:openRootFolder',
+  LIBRARY_CHANGE_ROOT_FOLDER: 'library:changeRootFolder',
+
   EVENT_NAVIGATE: 'event:navigate',
   EVENT_OPEN_QUICK_ADD: 'event:openQuickAdd',
   EVENT_DATA_CHANGED: 'event:dataChanged',
   EVENT_LOCALE_CHANGED: 'event:localeChanged',
+  EVENT_FOCUS_GUARD_STATUS: 'event:focusGuardStatus',
 } as const;

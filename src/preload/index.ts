@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { IPC_CHANNELS } from '../shared/constants/ipcChannels';
 import type { StudyPlannerAPI } from '../shared/types/api';
 
@@ -91,6 +91,10 @@ const api: StudyPlannerAPI = {
     logSession: (input) => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_LOG_SESSION, input),
     listHistory: (input) => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_LIST_HISTORY, input),
     notifyComplete: (input) => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_NOTIFY_COMPLETE, input),
+    startGuard: () => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_START_GUARD),
+    stopGuard: () => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_STOP_GUARD),
+    getGuardStatus: () => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_GET_GUARD_STATUS),
+    listRunningApps: () => ipcRenderer.invoke(IPC_CHANNELS.FOCUS_LIST_RUNNING_APPS),
   },
   ib: {
     listCoreItems: (input) => ipcRenderer.invoke(IPC_CHANNELS.IB_LIST_CORE_ITEMS, input),
@@ -126,11 +130,38 @@ const api: StudyPlannerAPI = {
   log: {
     error: (input) => ipcRenderer.invoke(IPC_CHANNELS.LOG_ERROR, input),
   },
+  library: {
+    listContents: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_LIST_CONTENTS, input),
+    createFolder: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_CREATE_FOLDER, input),
+    renameFolder: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_RENAME_FOLDER, input),
+    moveFolder: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_MOVE_FOLDER, input),
+    deleteFolder: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_DELETE_FOLDER, input),
+    importFiles: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_IMPORT_FILES, input),
+    pickAndImportFiles: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_PICK_IMPORT_FILES, input),
+    createDocument: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_CREATE_DOCUMENT, input),
+    renameFile: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_RENAME_FILE, input),
+    moveFile: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_MOVE_FILE, input),
+    deleteFile: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_DELETE_FILE, input),
+    readFile: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_READ_FILE, input),
+    saveDocument: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_SAVE_DOCUMENT, input),
+    openExternal: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_OPEN_EXTERNAL, input),
+    revealInFolder: (input) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_REVEAL_IN_FOLDER, input),
+    openRootFolder: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_OPEN_ROOT_FOLDER),
+    changeRootFolder: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_CHANGE_ROOT_FOLDER),
+    getPathForFile: (file: File): string => {
+      try {
+        return webUtils.getPathForFile(file) || '';
+      } catch {
+        return '';
+      }
+    },
+  },
   events: {
     onNavigate: (cb) => subscribe(IPC_CHANNELS.EVENT_NAVIGATE, cb),
     onOpenQuickAdd: (cb) => subscribe(IPC_CHANNELS.EVENT_OPEN_QUICK_ADD, cb),
     onDataChanged: (cb) => subscribe(IPC_CHANNELS.EVENT_DATA_CHANGED, cb),
     onLocaleChanged: (cb) => subscribe(IPC_CHANNELS.EVENT_LOCALE_CHANGED, cb),
+    onFocusGuardStatus: (cb) => subscribe(IPC_CHANNELS.EVENT_FOCUS_GUARD_STATUS, cb),
   },
 };
 

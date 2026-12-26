@@ -10,6 +10,7 @@ const ROUTE_KEYS: Record<string, NavRoute> = {
   '6': 'focus',
   '7': 'ib-tracker',
   '8': 'calendar',
+  '9': 'library',
 };
 
 export function useKeyboardShortcuts(handlers: {

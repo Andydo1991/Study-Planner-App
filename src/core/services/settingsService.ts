@@ -20,13 +20,13 @@ function deepMergeSettings(base: AppSettings, partial: Record<string, unknown>):
     ) {
       for (const [k, v] of Object.entries(sectionVal as Record<string, unknown>)) {
         if (
-          k === 'types' &&
+          (k === 'types' || k === 'blocker') &&
           typeof v === 'object' &&
           v !== null &&
-          typeof (targetSection as Record<string, unknown>)['types'] === 'object'
+          typeof (targetSection as Record<string, unknown>)[k] === 'object'
         ) {
           Object.assign(
-            (targetSection as Record<string, unknown>)['types'] as Record<string, unknown>,
+            (targetSection as Record<string, unknown>)[k] as Record<string, unknown>,
             v,
           );
         } else {

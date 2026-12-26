@@ -24,6 +24,7 @@ import { HomeworkView } from '../features/homework/HomeworkView';
 import { TaskFormModal } from '../features/homework/TaskFormModal';
 import { CalendarView } from '../features/calendar/CalendarView';
 import { IbTrackerView } from '../features/ib-tracker/IbTrackerView';
+import { LibraryView } from '../features/library/LibraryView';
 import { OnboardingWizard } from '../features/onboarding/OnboardingWizard';
 import { RecoveryScreen } from '../features/onboarding/RecoveryScreen';
 import { QuickSearchModal } from '../features/search/QuickSearchModal';
@@ -153,6 +154,42 @@ export function App(): JSX.Element {
     return () => clearInterval(id);
   }, [settings, bumpDataRevision]);
 
+  const timerMode = useTimerStore((s) => s.mode);
+  const timerRunning = useTimerStore((s) => s.running);
+  const timerStartedAtIso = useTimerStore((s) => s.startedAtIso);
+  const setGuardStatus = useTimerStore((s) => s.setGuardStatus);
+
+  // Sync Focus Guard with Pomodoro work timer lifecycle
+  useEffect(() => {
+    const blocker = settings?.focus.blocker;
+    const shouldGuard =
+      Boolean(blocker?.enabled) &&
+      timerMode === 'work' &&
+      (timerRunning || (timerStartedAtIso !== null && (blocker?.blockDuringPause ?? true)));
+
+    if (shouldGuard) {
+      void window.studyPlanner.focus.startGuard().then((res) => {
+        if (res.ok) setGuardStatus(res.data);
+      });
+    } else {
+      void window.studyPlanner.focus.stopGuard().then((res) => {
+        if (res.ok) setGuardStatus(res.data);
+      });
+    }
+  }, [
+    settings?.focus.blocker,
+    timerMode,
+    timerRunning,
+    timerStartedAtIso,
+    setGuardStatus,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      void window.studyPlanner.focus.stopGuard();
+    };
+  }, []);
+
   // Main-process push events
   useEffect(() => {
     const unsubNav = window.studyPlanner.events.onNavigate(({ route }) => setActiveRoute(route));
@@ -162,13 +199,17 @@ export function App(): JSX.Element {
       document.documentElement.lang = locale;
       void i18n.changeLanguage(locale);
     });
+    const unsubGuard = window.studyPlanner.events.onFocusGuardStatus((status) => {
+      setGuardStatus(status);
+    });
     return () => {
       unsubNav();
       unsubQuick();
       unsubData();
       unsubLoc();
+      unsubGuard();
     };
-  }, [i18n, setActiveRoute, setQuickAddOpen, bumpDataRevision]);
+  }, [i18n, setActiveRoute, setQuickAddOpen, bumpDataRevision, setGuardStatus]);
 
   useKeyboardShortcuts({
     onNavigate: setActiveRoute,
@@ -344,6 +385,7 @@ export function App(): JSX.Element {
           },
         ]
       : []),
+    { id: 'library', label: t('common:nav.library'), icon: 'library', shortcut: `${modKey}9` },
     { id: 'settings', label: t('common:nav.settings'), icon: 'settings', shortcut: `${modKey},` },
   ];
 
@@ -368,6 +410,8 @@ export function App(): JSX.Element {
         return <FocusView />;
       case 'ib-tracker':
         return <IbTrackerView />;
+      case 'library':
+        return <LibraryView />;
       case 'settings':
         return <SettingsView />;
     }

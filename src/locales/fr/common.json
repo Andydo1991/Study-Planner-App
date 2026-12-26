@@ -12,7 +12,8 @@
     "grades": "Notes",
     "focus": "Concentration",
     "ibTracker": "Suivi IB",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "library": "Fichiers"
   },
   "actions": {
     "save": "Enregistrer",

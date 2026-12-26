@@ -88,6 +88,8 @@ export function createExportRepo(db: Database.Database): ExportRepository {
     clearAllData(includeSettings = false) {
       db.transaction(() => {
         db.exec(`
+          DELETE FROM library_files;
+          DELETE FROM library_folders;
           DELETE FROM notification_log;
           DELETE FROM reminders;
           DELETE FROM focus_sessions;
@@ -115,6 +117,8 @@ export function createExportRepo(db: Database.Database): ExportRepository {
     replaceAllInTransaction(bundle) {
       return db.transaction(() => {
         db.exec(`
+          DELETE FROM library_files;
+          DELETE FROM library_folders;
           DELETE FROM notification_log;
           DELETE FROM reminders;
           DELETE FROM focus_sessions;

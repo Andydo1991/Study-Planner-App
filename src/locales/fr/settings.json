@@ -83,7 +83,41 @@
     "shortBreakMinutes": "Pause courte (min)",
     "longBreakMinutes": "Pause longue (min)",
     "longBreakInterval": "Sessions avant pause longue",
-    "autoStartNext": "Démarrer automatiquement la session suivante"
+    "autoStartNext": "Démarrer automatiquement la session suivante",
+    "blocker": {
+      "title": "Bouclier de concentration (Apps & sites web)",
+      "enabled": "Activer le bouclier pendant les sessions de concentration",
+      "description": "Réduit les applications ou sites web bloqués lorsque vous y basculez, tout en les laissant fonctionner en arrière-plan.",
+      "blockDuringPause": "Maintenir le blocage en pause (débloquer sur Arrêter ou Pause détente)",
+      "showBlockNotification": "Afficher une notification de rappel lors d’un blocage",
+      "appsTitle": "Applications",
+      "appsAllowHint": "Liste blanche : seules les applications ci-dessous (et Study Planner / outils système) peuvent rester au premier plan.",
+      "appsBlockHint": "Liste noire : les applications ci-dessous seront réduites si vous y basculez.",
+      "emptyAllowedApps": "Aucune application supplémentaire autorisée.",
+      "emptyBlockedApps": "Aucune application dans la liste noire.",
+      "addAppLabel": "Ajouter une application par nom de processus",
+      "addAppPlaceholder": "ex. code, notion, discord",
+      "runningAppsTitle": "Applications en cours (cliquer pour basculer)",
+      "refreshApps": "Actualiser",
+      "noRunningApps": "Aucune autre application de bureau détectée.",
+      "browserTag": "Navigateur",
+      "webTitle": "Sites web",
+      "webAllowHint": "Liste blanche : seuls les domaines ou chemins ci-dessous sont autorisés.",
+      "webBlockHint": "Liste noire : les navigateurs ouvrant ces domaines ou chemins seront réduits.",
+      "emptyAllowedSites": "Aucun site autorisé. Tous les sites seront bloqués tant que la liste est vide.",
+      "emptyBlockedSites": "Aucun site dans la liste noire.",
+      "addSiteLabel": "Ajouter un domaine ou chemin",
+      "addSitePlaceholder": "ex. youtube.com, khanacademy.org",
+      "invalidSite": "Saisissez un domaine valide (ex. youtube.com).",
+      "quickAddSites": "Suggestions rapides",
+      "add": "Ajouter",
+      "modes": {
+        "allowlist": "Liste blanche",
+        "blocklist": "Liste noire",
+        "off": "Désactivé"
+      },
+      "offlineNote": "Fonctionne 100 % hors ligne sans extension ni droits administrateur. Study Planner, le gestionnaire des tâches et les méthodes de saisie restent autorisés."
+    }
   },
   "grades": {
     "gradingScale": "Barème",
@@ -134,7 +168,11 @@
     "importPasswordTitle": "Déchiffrer le fichier .splanner",
     "importPasswordHint": "Cette archive .splanner est protégée par mot de passe. Saisissez-le pour déchiffrer et importer vos données.",
     "importPasswordLabel": "Mot de passe de déchiffrement",
-    "importPasswordAction": "Déchiffrer et importer"
+    "importPasswordAction": "Déchiffrer et importer",
+    "libraryFolder": "Dossier de la bibliothèque",
+    "openLibraryFolder": "Ouvrir le dossier",
+    "changeLibraryFolder": "Changer de dossier...",
+    "libraryFolderChanged": "Dossier de bibliothèque mis à jour."
   },
   "shortcuts": {
     "globalQuickAdd": "Raccourci global d'ajout rapide (ex. CommandOrControl+Shift+Space)",

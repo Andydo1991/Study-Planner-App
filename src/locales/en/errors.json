@@ -33,5 +33,12 @@
     "cannotDisablePrimary": "Cannot disable or delete the primary program. Switch primary program first.",
     "mustDuplicatePreset": "Built-in presets are read-only. Duplicate as a custom program to edit.",
     "cannotDeletePreset": "Built-in presets cannot be deleted."
+  },
+  "library": {
+    "cannotModifyRoot": "System subject root folders cannot be renamed, moved, or deleted.",
+    "folderCycle": "Cannot move a folder inside itself or one of its subfolders.",
+    "fileTooLarge": "This file is over 50 MB. Open it with the system application instead.",
+    "readFailed": "Failed to read or parse this file.",
+    "openExternalFailed": "Could not open this file with the system application."
   }
 }

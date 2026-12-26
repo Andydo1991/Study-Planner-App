@@ -33,5 +33,12 @@
     "cannotDisablePrimary": "Impossible de désactiver ou supprimer le programme principal. Changez d'abord de programme principal.",
     "mustDuplicatePreset": "Les modèles intégrés sont en lecture seule. Dupliquez-le en programme personnalisé pour le modifier.",
     "cannotDeletePreset": "Les modèles intégrés ne peuvent pas être supprimés."
+  },
+  "library": {
+    "cannotModifyRoot": "Les dossiers racines des matières ne peuvent pas être modifiés ou supprimés.",
+    "folderCycle": "Impossible de déplacer un dossier dans lui-même ou dans un sous-dossier.",
+    "fileTooLarge": "Fichier supérieur à 50 Mo. Ouvrez-le avec l’application système.",
+    "readFailed": "Impossible de lire ou d’analyser ce fichier.",
+    "openExternalFailed": "Impossible d’ouvrir ce fichier avec l’application système."
   }
 }

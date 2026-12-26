@@ -13,7 +13,7 @@ describe('SQLite migrations & seed data', () => {
     const db = openDatabase(dbPath);
     try {
       const first = await runMigrations(db, resolve('migrations'), join(dir, 'backups'));
-      expect(first).toEqual([1, 2, 3]);
+      expect(first).toEqual([1, 2, 3, 4]);
       expect(runQuickCheck(db)).toBe(true);
 
       const second = await runMigrations(db, resolve('migrations'), join(dir, 'backups'));
@@ -90,7 +90,7 @@ describe('SQLite migrations & seed data', () => {
       ).run('slot-1', 'sub-2', 'A', 1, 1, '08:30', '09:20', now, now);
 
       const step2 = await runMigrations(db, migAllDir, join(dir, 'backups'));
-      expect(step2).toEqual([2, 3]);
+      expect(step2).toEqual([2, 3, 4]);
       expect(runQuickCheck(db)).toBe(true);
       expect(db.pragma('foreign_key_check')).toEqual([]);
 
@@ -113,6 +113,13 @@ describe('SQLite migrations & seed data', () => {
       expect(subjects[1]?.color).toBe('#0d9488');
       expect(services.tasks.list({ status: 'all' })[0]?.subjectId).toBe('sub-1');
       expect(services.grades.getSummary().subjects[0]?.predictedIbGrade).toBe(6);
+      services.settings.update({
+        timetable: {
+          ...services.settings.getAll().timetable,
+          weekAbStartDate: '2026-10-05',
+          weekAbStartType: 'A',
+        },
+      });
       expect(services.timetable.getWeek('2026-10-05').slots).toHaveLength(1);
     } finally {
       db.close();

@@ -4,7 +4,7 @@ import { app, Notification, systemPreferences } from 'electron';
 import type { i18n as I18nInstance } from 'i18next';
 import type { PlannedNotification } from '../../core/scheduler/computeDueNotifications';
 import type { NotificationStatusDto } from '../../shared/types/api';
-import type { AppScreen, FocusMode } from '../../shared/types/dto';
+import type { AppScreen, FocusBlockedEventDto, FocusMode } from '../../shared/types/dto';
 import type { RotatingLogger } from '../logger/rotatingLogger';
 
 export interface NativeNotifierDeps {
@@ -114,6 +114,25 @@ export class NativeNotifier {
       title,
       body,
       silent: !this.deps.getSoundEnabled(),
+    });
+    n.on('click', () => this.deps.onNavigate('focus'));
+    n.show();
+  }
+
+  showFocusBlocked(event: FocusBlockedEventDto): void {
+    if (!Notification.isSupported()) return;
+    const { t } = this.deps.i18n;
+    const iconFile = resolveIconPath('icon.png');
+    const title = t('notifications:focus.blockedTitle');
+    const body =
+      event.kind === 'website'
+        ? t('notifications:focus.blockedSiteBody', { target: event.target })
+        : t('notifications:focus.blockedAppBody', { target: event.target });
+    const n = new Notification({
+      title,
+      body,
+      silent: true,
+      ...(existsSync(iconFile) ? { icon: iconFile } : {}),
     });
     n.on('click', () => this.deps.onNavigate('focus'));
     n.show();

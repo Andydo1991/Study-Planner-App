@@ -33,5 +33,12 @@
     "cannotDisablePrimary": "Không thể tắt hoặc xóa chương trình chính. Hãy đổi chương trình chính trước.",
     "mustDuplicatePreset": "Mẫu có sẵn chỉ đọc. Hãy nhân bản thành chương trình tùy chỉnh để sửa.",
     "cannotDeletePreset": "Không thể xóa chương trình mẫu tích hợp sẵn."
+  },
+  "library": {
+    "cannotModifyRoot": "Không thể đổi tên, di chuyển hoặc xoá thư mục gốc theo môn.",
+    "folderCycle": "Không thể chuyển thư mục vào chính nó hoặc thư mục con.",
+    "fileTooLarge": "Tệp lớn hơn 50 MB. Hãy mở bằng ứng dụng hệ thống.",
+    "readFailed": "Không thể đọc hoặc phân tích tệp này.",
+    "openExternalFailed": "Không thể mở tệp bằng ứng dụng hệ thống."
   }
 }

@@ -31,7 +31,10 @@
     "workCompleteTitle": "Sesión de concentración completada",
     "workCompleteBody": "¡Buen trabajo! Hora de un descanso.",
     "breakCompleteTitle": "Descanso terminado",
-    "breakCompleteBody": "¿Listo para la siguiente sesión?"
+    "breakCompleteBody": "¿Listo para la siguiente sesión?",
+    "blockedTitle": "Mantén la concentración",
+    "blockedAppBody": "\"{{target}}\" está bloqueado durante tu sesión.",
+    "blockedSiteBody": "El sitio \"{{target}}\" está bloqueado durante tu sesión."
   },
   "catchUp": {
     "title": "Recordatorios perdidos",

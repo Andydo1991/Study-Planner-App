@@ -268,7 +268,11 @@ export function registerSystemHandlers(deps: SystemHandlerDeps): void {
   );
 
   registerValidatedHandler(IPC_CHANNELS.DATA_GET_PATHS, VoidInputSchema, logger, () => {
-    return ok(deps.paths);
+    const customLibraryDir = deps.services?.settings.getAll().data.libraryRootPath;
+    return ok({
+      ...deps.paths,
+      libraryDir: customLibraryDir || deps.paths.libraryDir,
+    });
   });
 
   registerValidatedHandler(IPC_CHANNELS.LOG_ERROR, LogErrorSchema, logger, (input) => {

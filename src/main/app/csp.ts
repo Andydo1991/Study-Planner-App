@@ -4,8 +4,10 @@ export const STRICT_CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
   "font-src 'self'",
+  "worker-src 'self' blob:",
   "connect-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -18,8 +20,10 @@ function buildDevCsp(devOrigin: string): string {
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
     "font-src 'self'",
+    "worker-src 'self' blob:",
     `connect-src 'self' ${devOrigin} ${wsOrigin}`,
     "object-src 'none'",
     "base-uri 'self'",
@@ -51,7 +55,10 @@ export function installSecurityPolicies(): void {
   ses.webRequest.onBeforeRequest((details, callback) => {
     const url = details.url;
     const isLocalFile =
-      url.startsWith('file://') || url.startsWith('devtools://') || url.startsWith('data:');
+      url.startsWith('file://') ||
+      url.startsWith('devtools://') ||
+      url.startsWith('data:') ||
+      url.startsWith('blob:');
     const devOrigin = !app.isPackaged ? process.env['ELECTRON_RENDERER_URL'] : undefined;
     const wsOrigin = devOrigin ? devOrigin.replace(/^http/, 'ws') : undefined;
     const isDevServer = Boolean(

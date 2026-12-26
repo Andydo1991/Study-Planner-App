@@ -83,7 +83,41 @@
     "shortBreakMinutes": "Short break (minutes)",
     "longBreakMinutes": "Long break (minutes)",
     "longBreakInterval": "Sessions before long break",
-    "autoStartNext": "Auto-start next session"
+    "autoStartNext": "Auto-start next session",
+    "blocker": {
+      "title": "Focus Shield (App & Website Blocker)",
+      "enabled": "Enable Focus Shield during focus sessions",
+      "description": "Minimizes blocked apps or disallowed websites when you switch to them during a Focus session, keeping them running in the background without closing them.",
+      "blockDuringPause": "Keep blocking while timer is paused (unlock on Stop or Break)",
+      "showBlockNotification": "Show a gentle reminder notification when blocked",
+      "appsTitle": "Applications",
+      "appsAllowHint": "Allowlist mode: only the apps below (plus Study Planner and system tools) can stay in focus.",
+      "appsBlockHint": "Blocklist mode: apps below will be minimized when you switch to them.",
+      "emptyAllowedApps": "No extra apps allowed yet. Add apps you need for studying below.",
+      "emptyBlockedApps": "No apps in blocklist yet.",
+      "addAppLabel": "Add app by process name",
+      "addAppPlaceholder": "e.g. code, notion, discord",
+      "runningAppsTitle": "Currently running apps (click to toggle)",
+      "refreshApps": "Refresh",
+      "noRunningApps": "No other desktop apps detected right now.",
+      "browserTag": "Browser",
+      "webTitle": "Websites",
+      "webAllowHint": "Allowlist mode: only websites matching these domains or URLs are allowed in browsers.",
+      "webBlockHint": "Blocklist mode: browsers visiting these domains or URLs will be minimized.",
+      "emptyAllowedSites": "No websites allowed yet. All websites will be blocked until you add at least one.",
+      "emptyBlockedSites": "No websites in blocklist yet.",
+      "addSiteLabel": "Add domain or URL path",
+      "addSitePlaceholder": "e.g. youtube.com, khanacademy.org",
+      "invalidSite": "Enter a valid domain or path (e.g. youtube.com).",
+      "quickAddSites": "Quick-add suggestions",
+      "add": "Add",
+      "modes": {
+        "allowlist": "Allowlist",
+        "blocklist": "Blocklist",
+        "off": "Off"
+      },
+      "offlineNote": "Runs 100% offline with no browser extension or Administrator privileges required. Study Planner, Task Manager, system shell, and IMEs are always allowed."
+    }
   },
   "grades": {
     "gradingScale": "Grading Scale",
@@ -134,7 +168,11 @@
     "importPasswordTitle": "Decrypt .splanner File",
     "importPasswordHint": "This .splanner archive is protected by a password. Enter it to decrypt and import your data.",
     "importPasswordLabel": "Decryption Password",
-    "importPasswordAction": "Decrypt & Import"
+    "importPasswordAction": "Decrypt & Import",
+    "libraryFolder": "Library Storage Folder",
+    "openLibraryFolder": "Open Library Folder",
+    "changeLibraryFolder": "Change Folder...",
+    "libraryFolderChanged": "Library storage folder updated."
   },
   "shortcuts": {
     "globalQuickAdd": "Global Quick-Add Shortcut (e.g. CommandOrControl+Shift+Space)",

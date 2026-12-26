@@ -33,5 +33,12 @@
     "cannotDisablePrimary": "無法停用或刪除主課程體系。請先切換主課程體系。",
     "mustDuplicatePreset": "內建預設為唯讀。請先複製為自訂課程後再編輯。",
     "cannotDeletePreset": "無法刪除內建預設。"
+  },
+  "library": {
+    "cannotModifyRoot": "系統科目根目錄無法重新命名、移動或刪除。",
+    "folderCycle": "無法將資料夾移動到自身或其子資料夾內。",
+    "fileTooLarge": "檔案超過 50 MB，請使用系統應用程式開啟。",
+    "readFailed": "無法讀取或解析此檔案。",
+    "openExternalFailed": "無法使用系統應用程式開啟此檔案。"
   }
 }

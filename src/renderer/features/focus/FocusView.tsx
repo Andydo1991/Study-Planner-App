@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal } from '../../../shared/i18n/formatters';
 import type {
+  AppSettings,
   FocusMode,
   FocusSessionDto,
   SubjectDto,
@@ -16,12 +17,14 @@ import {
   Card,
   EmptyState,
   Icon,
+  Modal,
   ProgressBar,
   ProgressRing,
   SegmentedControl,
   Select,
   SubjectBadge,
 } from '../../ui';
+import { FocusBlockerPanel } from './FocusBlockerPanel';
 
 function formatMmSs(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -40,6 +43,14 @@ export function FocusView(): JSX.Element {
   const [history, setHistory] = useState<FocusSessionDto[]>([]);
   const [tasks, setTasks] = useState<TaskWithSubtasksDto[]>([]);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
+  const [shieldModalOpen, setShieldModalOpen] = useState(false);
+
+  const patchSettings = useCallback(async (patch: Partial<AppSettings>): Promise<void> => {
+    const res = await window.studyPlanner.settings.update(patch);
+    if (res.ok) {
+      useAppStore.getState().setSettings(res.data);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     const [histRes, taskRes, subjRes] = await Promise.all([
@@ -94,6 +105,17 @@ export function FocusView(): JSX.Element {
     return cfg.longBreakMinutes;
   };
 
+  const blocker = settings?.focus.blocker;
+  const guardStatus = timer.guardStatus;
+  const isPaused = !timer.running && timer.startedAtIso !== null;
+  const isSessionStarted = timer.running || isPaused;
+
+  const modeSummary = (mode: 'allowlist' | 'blocklist' | 'off', count: number): string => {
+    if (mode === 'off') return t('modules:focus.shield.modeOff');
+    if (mode === 'allowlist') return t('modules:focus.shield.modeAllow', { count });
+    return t('modules:focus.shield.modeBlock', { count });
+  };
+
   const totalSec = Math.max(1, timer.plannedMinutes * 60);
   const elapsedPct = Math.max(0, Math.min(100, ((totalSec - timer.remainingSeconds) / totalSec) * 100));
   const isSmoothLive = timer.running && livePct !== null;
@@ -146,7 +168,7 @@ export function FocusView(): JSX.Element {
             <ProgressBar variant="stripe" percent={displayPct} smooth={isSmoothLive} />
           </div>
 
-          <div className="sp-row" style={{ justifyContent: 'center' }}>
+          <div className="sp-row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
             {timer.running ? (
               <Button variant="primary" size="lg" onClick={timer.pause}>
                 <Icon name="pause" size={18} />
@@ -155,7 +177,7 @@ export function FocusView(): JSX.Element {
             ) : (
               <Button variant="primary" size="lg" onClick={timer.start}>
                 <Icon name="play" size={18} />
-                <span>{t('modules:focus.start')}</span>
+                <span>{isPaused ? t('modules:focus.resume') : t('modules:focus.start')}</span>
               </Button>
             )}
             <Button
@@ -163,8 +185,8 @@ export function FocusView(): JSX.Element {
               size="lg"
               onClick={() => timer.reset(minutesForMode(timer.mode))}
             >
-              <Icon name="reset" size={16} />
-              <span>{t('modules:focus.reset')}</span>
+              <Icon name={isSessionStarted ? 'stop' : 'reset'} size={16} />
+              <span>{isSessionStarted ? t('modules:focus.stop') : t('modules:focus.reset')}</span>
             </Button>
             <Button
               variant="ghost"
@@ -214,6 +236,87 @@ export function FocusView(): JSX.Element {
         </div>
       </section>
 
+      {blocker && settings ? (
+        <Card title={t('modules:focus.shield.title')}>
+          <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+            <div className="sp-blocker-status-bar">
+              <div className="sp-row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                <Icon name="shield" size={18} />
+                <Badge
+                  tone={
+                    guardStatus?.active
+                      ? 'success'
+                      : blocker.enabled
+                        ? 'accent'
+                        : 'neutral'
+                  }
+                >
+                  {guardStatus?.active
+                    ? t('modules:focus.shield.active')
+                    : blocker.enabled
+                      ? t('modules:focus.shield.standby')
+                      : t('modules:focus.shield.off')}
+                </Badge>
+                {guardStatus && guardStatus.blockedCount > 0 ? (
+                  <Badge tone="warning">
+                    {t('modules:focus.shield.blockedCount', { count: guardStatus.blockedCount })}
+                  </Badge>
+                ) : null}
+              </div>
+              <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <label className="sp-row" style={{ gap: 'var(--space-2)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={blocker.enabled}
+                    onChange={(e) =>
+                      void patchSettings({
+                        focus: {
+                          ...settings.focus,
+                          blocker: { ...blocker, enabled: e.target.checked },
+                        },
+                      })
+                    }
+                  />
+                  <span>{t('modules:focus.shield.enableToggle')}</span>
+                </label>
+                <Button variant="secondary" size="sm" onClick={() => setShieldModalOpen(true)}>
+                  {t('modules:focus.shield.configure')}
+                </Button>
+              </div>
+            </div>
+
+            <div className="sp-row" style={{ gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+              <span className="sp-caption">
+                {t('modules:focus.shield.appsSummary', {
+                  summary: modeSummary(
+                    blocker.appMode,
+                    blocker.appMode === 'blocklist'
+                      ? blocker.blockedApps.length
+                      : blocker.allowedApps.length,
+                  ),
+                })}
+              </span>
+              <span className="sp-caption">
+                {t('modules:focus.shield.webSummary', {
+                  summary: modeSummary(
+                    blocker.webMode,
+                    blocker.webMode === 'allowlist'
+                      ? blocker.allowedSites.length
+                      : blocker.blockedSites.length,
+                  ),
+                })}
+              </span>
+            </div>
+
+            {guardStatus?.lastBlocked ? (
+              <span className="sp-muted" style={{ fontSize: 'var(--text-xs)' }}>
+                {t('modules:focus.shield.lastBlocked', { target: guardStatus.lastBlocked.target })}
+              </span>
+            ) : null}
+          </div>
+        </Card>
+      ) : null}
+
       <Card title={t('modules:focus.history')}>
         {history.length === 0 ? (
           <EmptyState icon="focus" title={t('modules:focus.emptyHistory')} />
@@ -222,8 +325,8 @@ export function FocusView(): JSX.Element {
             {history.map((s) => {
               const subj = s.subjectId ? subjects.find((x) => x.id === s.subjectId) : undefined;
               return (
-                <div key={s.id} className="sp-list-item">
-                  <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <div key={s.id} className="sp-list-item" style={{ flexWrap: 'nowrap' }}>
+                  <span className="sp-row-nowrap" style={{ flex: 1, minWidth: 0 }}>
                     <Badge tone={s.mode === 'work' ? 'accent' : 'success'}>
                       {s.mode === 'work'
                         ? t('modules:focus.work')
@@ -239,9 +342,11 @@ export function FocusView(): JSX.Element {
                         compact
                       />
                     ) : null}
-                    <span className="num">{t('modules:focus.minutesUnit', { count: s.actualMinutes })}</span>
+                    <span className="num sp-truncate">
+                      {t('modules:focus.minutesUnit', { count: s.actualMinutes })}
+                    </span>
                   </span>
-                  <span className="sp-caption num">
+                  <span className="sp-caption num" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
                     {formatDateTimeLocal(
                       s.endedAt,
                       (i18n.language as SupportedLocale) || 'en',
@@ -255,6 +360,18 @@ export function FocusView(): JSX.Element {
           </div>
         )}
       </Card>
+
+      {settings ? (
+        <Modal
+          open={shieldModalOpen}
+          onClose={() => setShieldModalOpen(false)}
+          title={t('modules:focus.shield.title')}
+          closeLabel={t('common:actions.close')}
+          size="md"
+        >
+          <FocusBlockerPanel settings={settings} onPatch={patchSettings} />
+        </Modal>
+      ) : null}
     </div>
   );
 }

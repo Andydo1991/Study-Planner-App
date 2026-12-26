@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { FocusMode } from '../../shared/types/dto';
+import type { FocusGuardStatusDto, FocusMode } from '../../shared/types/dto';
 
 interface TimerState {
   mode: FocusMode;
@@ -11,8 +11,10 @@ interface TimerState {
   taskId: string | null;
   subjectId: string | null;
   completedWorkCount: number;
+  guardStatus: FocusGuardStatusDto | null;
   setMode: (mode: FocusMode, minutes: number) => void;
   setLink: (taskId: string | null, subjectId: string | null) => void;
+  setGuardStatus: (status: FocusGuardStatusDto | null) => void;
   start: () => void;
   pause: () => void;
   reset: (minutes: number) => void;
@@ -44,6 +46,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   taskId: null,
   subjectId: null,
   completedWorkCount: 0,
+  guardStatus: null,
 
   setMode: (mode, minutes) =>
     set({
@@ -56,6 +59,8 @@ export const useTimerStore = create<TimerState>((set, get) => ({
     }),
 
   setLink: (taskId, subjectId) => set({ taskId, subjectId }),
+
+  setGuardStatus: (guardStatus) => set({ guardStatus }),
 
   start: () => {
     const state = get();

@@ -33,5 +33,12 @@
     "cannotDisablePrimary": "No se puede desactivar ni eliminar el programa principal. Cambia primero el programa principal.",
     "mustDuplicatePreset": "Las plantillas integradas son de solo lectura. Duplícala como programa personalizado para editarla.",
     "cannotDeletePreset": "Las plantillas integradas no se pueden eliminar."
+  },
+  "library": {
+    "cannotModifyRoot": "Las carpetas raíz de asignaturas no se pueden renombrar ni eliminar.",
+    "folderCycle": "No se puede mover una carpeta dentro de sí misma ni de sus subcarpetas.",
+    "fileTooLarge": "Archivo mayor de 50 MB. Ábrelo con la aplicación del sistema.",
+    "readFailed": "No se pudo leer o analizar este archivo.",
+    "openExternalFailed": "No se pudo abrir este archivo con la aplicación del sistema."
   }
 }

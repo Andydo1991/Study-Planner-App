@@ -8,6 +8,7 @@ import type {
   IbCoreGrade,
 } from '../../../shared/types/dto';
 import { Badge, Button, Card, Input, Modal, Select } from '../../ui';
+import { FocusBlockerPanel } from '../focus/FocusBlockerPanel';
 
 interface SecondaryTabProps {
   settings: AppSettings;
@@ -24,60 +25,66 @@ export function FocusSettingsTab({ settings, onPatch }: SecondaryTabProps): JSX.
   const { t } = useTranslation(['settings']);
   const f = settings.focus;
   return (
-    <Card title={t('settings:groups.focus')}>
-      <div className="sp-stack">
-        <div className="sp-grid-2">
-          <Input
-            label={t('settings:focus.workMinutes')}
-            type="number"
-            min={5}
-            max={120}
-            value={String(f.workMinutes)}
-            onChange={(e) =>
-              void onPatch({ focus: { ...f, workMinutes: Number(e.target.value) || 25 } })
-            }
-          />
-          <Input
-            label={t('settings:focus.shortBreakMinutes')}
-            type="number"
-            min={1}
-            max={30}
-            value={String(f.shortBreakMinutes)}
-            onChange={(e) =>
-              void onPatch({ focus: { ...f, shortBreakMinutes: Number(e.target.value) || 5 } })
-            }
-          />
-          <Input
-            label={t('settings:focus.longBreakMinutes')}
-            type="number"
-            min={5}
-            max={60}
-            value={String(f.longBreakMinutes)}
-            onChange={(e) =>
-              void onPatch({ focus: { ...f, longBreakMinutes: Number(e.target.value) || 15 } })
-            }
-          />
-          <Input
-            label={t('settings:focus.longBreakInterval')}
-            type="number"
-            min={2}
-            max={8}
-            value={String(f.longBreakInterval)}
-            onChange={(e) =>
-              void onPatch({ focus: { ...f, longBreakInterval: Number(e.target.value) || 4 } })
-            }
-          />
+    <div className="sp-stack">
+      <Card title={t('settings:groups.focus')}>
+        <div className="sp-stack">
+          <div className="sp-grid-2">
+            <Input
+              label={t('settings:focus.workMinutes')}
+              type="number"
+              min={5}
+              max={120}
+              value={String(f.workMinutes)}
+              onChange={(e) =>
+                void onPatch({ focus: { ...f, workMinutes: Number(e.target.value) || 25 } })
+              }
+            />
+            <Input
+              label={t('settings:focus.shortBreakMinutes')}
+              type="number"
+              min={1}
+              max={30}
+              value={String(f.shortBreakMinutes)}
+              onChange={(e) =>
+                void onPatch({ focus: { ...f, shortBreakMinutes: Number(e.target.value) || 5 } })
+              }
+            />
+            <Input
+              label={t('settings:focus.longBreakMinutes')}
+              type="number"
+              min={5}
+              max={60}
+              value={String(f.longBreakMinutes)}
+              onChange={(e) =>
+                void onPatch({ focus: { ...f, longBreakMinutes: Number(e.target.value) || 15 } })
+              }
+            />
+            <Input
+              label={t('settings:focus.longBreakInterval')}
+              type="number"
+              min={2}
+              max={8}
+              value={String(f.longBreakInterval)}
+              onChange={(e) =>
+                void onPatch({ focus: { ...f, longBreakInterval: Number(e.target.value) || 4 } })
+              }
+            />
+          </div>
+          <label className="sp-row">
+            <input
+              type="checkbox"
+              checked={f.autoStartNext}
+              onChange={(e) => void onPatch({ focus: { ...f, autoStartNext: e.target.checked } })}
+            />
+            <span>{t('settings:focus.autoStartNext')}</span>
+          </label>
         </div>
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={f.autoStartNext}
-            onChange={(e) => void onPatch({ focus: { ...f, autoStartNext: e.target.checked } })}
-          />
-          <span>{t('settings:focus.autoStartNext')}</span>
-        </label>
-      </div>
-    </Card>
+      </Card>
+
+      <Card title={t('settings:focus.blocker.title')}>
+        <FocusBlockerPanel settings={settings} onPatch={onPatch} />
+      </Card>
+    </div>
   );
 }
 

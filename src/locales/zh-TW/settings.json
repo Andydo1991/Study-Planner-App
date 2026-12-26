@@ -83,7 +83,41 @@
     "shortBreakMinutes": "短休息時長（分鐘）",
     "longBreakMinutes": "長休息時長（分鐘）",
     "longBreakInterval": "長休息間隔專注次數",
-    "autoStartNext": "自動開始下一階段"
+    "autoStartNext": "自動開始下一階段",
+    "blocker": {
+      "title": "專注護盾（應用程式與網站攔截）",
+      "enabled": "專注計時期間啟用專注護盾",
+      "description": "切換到被攔截的應用程式或網站時，將其最小化並切回 Study Planner。其他程式保持背景執行，不會被關閉。",
+      "blockDuringPause": "暫停計時期間保持攔截（僅在停止或休息時解除）",
+      "showBlockNotification": "觸發攔截時顯示溫和提醒通知",
+      "appsTitle": "應用程式",
+      "appsAllowHint": "白名單模式：僅允許以下應用程式（以及 Study Planner 和系統工具）保持在前景。",
+      "appsBlockHint": "黑名單模式：切換到以下應用程式時將自動最小化。",
+      "emptyAllowedApps": "尚未新增允許的應用程式。請在下方新增學習需要的程式。",
+      "emptyBlockedApps": "黑名單中暫無應用程式。",
+      "addAppLabel": "依處理程序名稱新增",
+      "addAppPlaceholder": "例如：code, notion, discord",
+      "runningAppsTitle": "執行中的應用程式（點擊切換）",
+      "refreshApps": "重新整理",
+      "noRunningApps": "目前未偵測到其他桌面應用程式。",
+      "browserTag": "瀏覽器",
+      "webTitle": "網站",
+      "webAllowHint": "白名單模式：瀏覽器僅允許造訪符合以下網域或路徑的網站。",
+      "webBlockHint": "黑名單模式：瀏覽器造訪以下網域或路徑時將自動最小化。",
+      "emptyAllowedSites": "尚未新增允許的網站。在新增至少一個網站前，所有網站都會被攔截。",
+      "emptyBlockedSites": "黑名單中暫無網站。",
+      "addSiteLabel": "新增網域或路徑",
+      "addSitePlaceholder": "例如：youtube.com, khanacademy.org",
+      "invalidSite": "請輸入有效的網域或路徑（例如：youtube.com）。",
+      "quickAddSites": "快速新增建議",
+      "add": "新增",
+      "modes": {
+        "allowlist": "白名單",
+        "blocklist": "黑名單",
+        "off": "關閉"
+      },
+      "offlineNote": "100% 離線執行，無需瀏覽器擴充功能或管理員權限。Study Planner、工作管理員、系統介面與輸入法始終放行。"
+    }
   },
   "grades": {
     "gradingScale": "評分制",
@@ -134,7 +168,11 @@
     "importPasswordTitle": "解密 .splanner 檔案",
     "importPasswordHint": "此 .splanner 檔案受密碼保護。請輸入密碼以解密並匯入資料。",
     "importPasswordLabel": "解密密碼",
-    "importPasswordAction": "解密並匯入"
+    "importPasswordAction": "解密並匯入",
+    "libraryFolder": "資料庫儲存目錄",
+    "openLibraryFolder": "開啟資料資料夾",
+    "changeLibraryFolder": "變更目錄...",
+    "libraryFolderChanged": "已更新資料庫儲存目錄。"
   },
   "shortcuts": {
     "globalQuickAdd": "全域快速新增快速鍵（例如 CommandOrControl+Shift+Space）",

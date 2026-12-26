@@ -83,7 +83,41 @@
     "shortBreakMinutes": "短休息时长（分钟）",
     "longBreakMinutes": "长休息时长（分钟）",
     "longBreakInterval": "长休息间隔专注次数",
-    "autoStartNext": "自动开始下一阶段"
+    "autoStartNext": "自动开始下一阶段",
+    "blocker": {
+      "title": "专注护盾（应用与网站拦截）",
+      "enabled": "专注计时期间启用专注护盾",
+      "description": "切换到被拦截的应用或网站时，将其最小化并切回 Study Planner。其他应用保持后台运行，不会被关闭。",
+      "blockDuringPause": "暂停计时期间保持拦截（仅在停止或休息时解除）",
+      "showBlockNotification": "触发拦截时显示温和提醒通知",
+      "appsTitle": "应用程序",
+      "appsAllowHint": "白名单模式：仅允许以下应用（以及 Study Planner 和系统工具）保持在前台。",
+      "appsBlockHint": "黑名单模式：切换到以下应用时将被自动最小化。",
+      "emptyAllowedApps": "暂未添加允许的应用。请在下方添加学习需要的应用。",
+      "emptyBlockedApps": "黑名单中暂无应用。",
+      "addAppLabel": "按进程名添加应用",
+      "addAppPlaceholder": "例如：code, notion, discord",
+      "runningAppsTitle": "正在运行的应用（点击切换）",
+      "refreshApps": "刷新",
+      "noRunningApps": "当前未检测到其他桌面应用。",
+      "browserTag": "浏览器",
+      "webTitle": "网站",
+      "webAllowHint": "白名单模式：浏览器仅允许访问匹配以下域名或路径的网站。",
+      "webBlockHint": "黑名单模式：浏览器访问以下域名或路径时将被自动最小化。",
+      "emptyAllowedSites": "暂未添加允许的网站。在添加至少一个网站前，所有网站都会被拦截。",
+      "emptyBlockedSites": "黑名单中暂无网站。",
+      "addSiteLabel": "添加域名或路径",
+      "addSitePlaceholder": "例如：youtube.com, khanacademy.org",
+      "invalidSite": "请输入有效的域名或路径（例如：youtube.com）。",
+      "quickAddSites": "快捷添加建议",
+      "add": "添加",
+      "modes": {
+        "allowlist": "白名单",
+        "blocklist": "黑名单",
+        "off": "关闭"
+      },
+      "offlineNote": "100% 离线运行，无需浏览器扩展或管理员权限。Study Planner、任务管理器、系统外壳与输入法始终放行。"
+    }
   },
   "grades": {
     "gradingScale": "评分制",
@@ -134,7 +168,11 @@
     "importPasswordTitle": "解密 .splanner 文件",
     "importPasswordHint": "此 .splanner 文件受密码保护。请输入密码以解密并导入数据。",
     "importPasswordLabel": "解密密码",
-    "importPasswordAction": "解密并导入"
+    "importPasswordAction": "解密并导入",
+    "libraryFolder": "资料库存储目录",
+    "openLibraryFolder": "打开资料文件夹",
+    "changeLibraryFolder": "更改目录...",
+    "libraryFolderChanged": "已更新资料库存储目录。"
   },
   "shortcuts": {
     "globalQuickAdd": "全局快速添加快捷键（例如 CommandOrControl+Shift+Space）",

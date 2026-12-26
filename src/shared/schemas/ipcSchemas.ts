@@ -19,6 +19,7 @@ export const AppScreenSchema = z.enum([
   'grades',
   'focus',
   'ib-tracker',
+  'library',
 ]);
 
 export const UpsertSubjectSchema = z.object({
@@ -310,6 +311,19 @@ export const PartialSettingsSchema = z
         longBreakMinutes: z.number().int().min(5).max(60).optional(),
         longBreakInterval: z.number().int().min(2).max(8).optional(),
         autoStartNext: z.boolean().optional(),
+        blocker: z
+          .object({
+            enabled: z.boolean().optional(),
+            appMode: z.enum(['allowlist', 'blocklist', 'off']).optional(),
+            allowedApps: z.array(z.string().trim().min(1).max(200)).max(200).optional(),
+            blockedApps: z.array(z.string().trim().min(1).max(200)).max(200).optional(),
+            webMode: z.enum(['allowlist', 'blocklist', 'off']).optional(),
+            allowedSites: z.array(z.string().trim().min(1).max(200)).max(200).optional(),
+            blockedSites: z.array(z.string().trim().min(1).max(200)).max(200).optional(),
+            blockDuringPause: z.boolean().optional(),
+            showBlockNotification: z.boolean().optional(),
+          })
+          .optional(),
       })
       .optional(),
     grades: z
@@ -334,6 +348,7 @@ export const PartialSettingsSchema = z
         autoBackupEnabled: z.boolean().optional(),
         backupRetentionCount: z.number().int().min(1).max(30).optional(),
         casTargetHoursPerStrand: z.number().int().min(1).max(500).optional(),
+        libraryRootPath: z.string().max(500).nullable().optional(),
       })
       .optional(),
     shortcuts: z
@@ -435,4 +450,173 @@ export const UpsertTrackerItemSchema = z.object({
     .max(50)
     .optional(),
   isSample: z.boolean().optional(),
+});
+
+export const LibraryListContentsSchema = z
+  .object({
+    folderId: idStr.nullable().optional(),
+    search: z.string().max(200).optional(),
+  })
+  .optional();
+
+export const LibraryCreateFolderSchema = z.object({
+  parentId: idStr.nullable(),
+  name: z.string().trim().min(1).max(160),
+  subjectId: idStr.nullable().optional(),
+});
+
+export const LibraryRenameSchema = z.object({
+  id: idStr,
+  name: z.string().trim().min(1).max(160),
+});
+
+export const LibraryMoveFolderSchema = z.object({
+  id: idStr,
+  targetParentId: idStr.nullable(),
+});
+
+export const LibraryMoveFileSchema = z.object({
+  id: idStr,
+  targetFolderId: idStr,
+});
+
+export const LibraryPickImportSchema = z.object({
+  folderId: idStr,
+});
+
+export const LibraryImportFilesSchema = z.object({
+  folderId: idStr,
+  items: z
+    .array(
+      z.object({
+        filePath: z.string().max(1000).optional(),
+        name: z.string().max(255).optional(),
+        bytesBase64: z.string().max(75_000_000).optional(),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
+export const LibraryCreateDocumentSchema = z.object({
+  folderId: idStr,
+  name: z.string().trim().min(1).max(160),
+  kind: z.enum(['docx', 'xlsx', 'pptx', 'text']),
+});
+
+const SpreadsheetCellSchema = z.object({
+  raw: z.string().max(10_000),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  underline: z.boolean().optional(),
+  strike: z.boolean().optional(),
+  fontSize: z.number().min(6).max(72).optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  valign: z.enum(['top', 'middle', 'bottom']).optional(),
+  wrap: z.boolean().optional(),
+  border: z.enum(['none', 'all', 'bottom']).optional(),
+  numFmt: z.enum(['general', 'number', 'currency', 'percent', 'integer']).optional(),
+  bg: z.string().max(32).optional(),
+  color: z.string().max(32).optional(),
+});
+
+const SpreadsheetSheetSchema = z.object({
+  id: idStr,
+  name: z.string().min(1).max(60),
+  rowCount: z.number().int().min(1).max(500),
+  colCount: z.number().int().min(1).max(52),
+  cells: z.record(z.string(), SpreadsheetCellSchema),
+  colWidths: z.record(z.string(), z.number().min(30).max(600)).optional(),
+  frozenRows: z.number().int().min(0).max(10).optional(),
+  frozenCols: z.number().int().min(0).max(10).optional(),
+});
+
+const SlideTextRunSchema = z.object({
+  text: z.string().max(20_000),
+  fontSize: z.number().min(6).max(200).optional(),
+  fontFamily: z.string().max(120).optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  underline: z.boolean().optional(),
+  color: z.string().max(32).optional(),
+});
+
+const SlideParagraphSchema = z.object({
+  runs: z.array(SlideTextRunSchema).max(200),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  bullet: z.string().max(16).optional(),
+  level: z.number().int().min(0).max(8).optional(),
+});
+
+const SlideTableDataSchema = z.object({
+  rows: z.array(z.array(z.string().max(5000)).max(30)).max(100),
+  headerRow: z.boolean().optional(),
+  borderColor: z.string().max(32).optional(),
+  headerBg: z.string().max(32).optional(),
+});
+
+const SlideElementSchema = z.object({
+  id: idStr,
+  type: z.enum(['text', 'rect', 'roundRect', 'circle', 'triangle', 'line', 'image', 'table']),
+  x: z.number().min(-50).max(150),
+  y: z.number().min(-50).max(150),
+  w: z.number().min(0.5).max(150),
+  h: z.number().min(0.1).max(150),
+  text: z.string().max(20_000).optional(),
+  fontSize: z.number().min(6).max(200).optional(),
+  fontFamily: z.string().max(120).optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  underline: z.boolean().optional(),
+  color: z.string().max(32).optional(),
+  bg: z.string().max(32).optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  valign: z.enum(['top', 'middle', 'bottom']).optional(),
+  borderColor: z.string().max(32).optional(),
+  borderWidth: z.number().min(0).max(20).optional(),
+  opacity: z.number().min(0).max(1).optional(),
+  rotation: z.number().min(-360).max(360).optional(),
+  imageDataUrl: z.string().max(15_000_000).optional(),
+  paragraphs: z.array(SlideParagraphSchema).max(200).optional(),
+  tableData: SlideTableDataSchema.optional(),
+});
+
+const SlideModelSchema = z.object({
+  id: idStr,
+  background: z.string().max(32),
+  backgroundImageDataUrl: z.string().max(15_000_000).optional(),
+  notes: z.string().max(20_000).optional(),
+  elements: z.array(SlideElementSchema).max(300),
+});
+
+export const LibrarySaveDocumentSchema = z.object({
+  id: idStr,
+  payload: z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('docx'),
+      doc: z.object({
+        html: z.string().max(20_000_000),
+        warnings: z.array(z.string()),
+      }),
+    }),
+    z.object({
+      kind: z.literal('xlsx'),
+      workbook: z.object({
+        sheets: z.array(SpreadsheetSheetSchema).min(1).max(30),
+        activeSheetId: idStr,
+      }),
+    }),
+    z.object({
+      kind: z.literal('pptx'),
+      deck: z.object({
+        slides: z.array(SlideModelSchema).min(1).max(300),
+        slideWidth: z.number().min(200).max(4000).optional(),
+        slideHeight: z.number().min(200).max(4000).optional(),
+      }),
+    }),
+    z.object({
+      kind: z.literal('text'),
+      text: z.string().max(5_000_000),
+    }),
+  ]),
 });

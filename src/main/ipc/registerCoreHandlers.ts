@@ -27,6 +27,7 @@ import {
   VoidInputSchema,
 } from '../../shared/schemas/ipcSchemas';
 import { ok } from '../../shared/types/common';
+import type { FocusGuardStatusDto, RunningAppDto } from '../../shared/types/dto';
 import type { AppServices } from '../db/sqliteRepositories';
 import type { RotatingLogger } from '../logger/rotatingLogger';
 import { registerValidatedHandler } from './ipcHelpers';
@@ -34,6 +35,10 @@ import { registerProgramHandlers } from './registerProgramHandlers';
 
 export interface CoreHandlerHooks {
   onFocusComplete?: (mode: 'work' | 'short_break' | 'long_break') => void;
+  onStartFocusGuard?: () => FocusGuardStatusDto;
+  onStopFocusGuard?: () => FocusGuardStatusDto;
+  onGetFocusGuardStatus?: () => FocusGuardStatusDto;
+  onListRunningApps?: () => Promise<RunningAppDto[]>;
 }
 
 function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
@@ -171,6 +176,45 @@ export function registerCoreHandlers(
       hooks.onFocusComplete?.(input.mode);
       return ok(undefined);
     },
+  );
+  registerValidatedHandler(IPC_CHANNELS.FOCUS_START_GUARD, VoidInputSchema, logger, () =>
+    ok(
+      hooks.onStartFocusGuard?.() ?? {
+        active: false,
+        supported: false,
+        platform: process.platform,
+        blockedCount: 0,
+        lastBlocked: null,
+      },
+    ),
+  );
+  registerValidatedHandler(IPC_CHANNELS.FOCUS_STOP_GUARD, VoidInputSchema, logger, () =>
+    ok(
+      hooks.onStopFocusGuard?.() ?? {
+        active: false,
+        supported: false,
+        platform: process.platform,
+        blockedCount: 0,
+        lastBlocked: null,
+      },
+    ),
+  );
+  registerValidatedHandler(IPC_CHANNELS.FOCUS_GET_GUARD_STATUS, VoidInputSchema, logger, () =>
+    ok(
+      hooks.onGetFocusGuardStatus?.() ?? {
+        active: false,
+        supported: false,
+        platform: process.platform,
+        blockedCount: 0,
+        lastBlocked: null,
+      },
+    ),
+  );
+  registerValidatedHandler(
+    IPC_CHANNELS.FOCUS_LIST_RUNNING_APPS,
+    VoidInputSchema,
+    logger,
+    async () => ok((await hooks.onListRunningApps?.()) ?? []),
   );
 
   registerValidatedHandler(IPC_CHANNELS.IB_LIST_CORE_ITEMS, ListIbCoreSchema, logger, (input) =>

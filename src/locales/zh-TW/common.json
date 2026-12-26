@@ -12,7 +12,8 @@
     "grades": "成績統計",
     "focus": "專注計時",
     "ibTracker": "IB 核心追蹤",
-    "settings": "設定"
+    "settings": "設定",
+    "library": "學習資料"
   },
   "actions": {
     "save": "儲存",

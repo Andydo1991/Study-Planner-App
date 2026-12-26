@@ -6,6 +6,11 @@ declare module '*.css' {
   export default classes;
 }
 
+declare module '*?url' {
+  const url: string;
+  export default url;
+}
+
 export interface BootInfo {
   theme: 'light' | 'dark' | 'system';
   lang: SupportedLocale;

@@ -31,7 +31,10 @@
     "workCompleteTitle": "Focus Session Complete",
     "workCompleteBody": "Great work! Time for a break.",
     "breakCompleteTitle": "Break Complete",
-    "breakCompleteBody": "Ready to start your next focus session?"
+    "breakCompleteBody": "Ready to start your next focus session?",
+    "blockedTitle": "Stay Focused",
+    "blockedAppBody": "\"{{target}}\" is blocked during your focus session.",
+    "blockedSiteBody": "Website \"{{target}}\" is blocked during your focus session."
   },
   "catchUp": {
     "title": "Missed Reminders Summary",

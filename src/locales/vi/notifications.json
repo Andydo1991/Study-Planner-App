@@ -31,7 +31,10 @@
     "workCompleteTitle": "Hoàn thành phiên tập trung",
     "workCompleteBody": "Làm tốt lắm! Đã đến giờ nghỉ ngơi.",
     "breakCompleteTitle": "Hết giờ nghỉ",
-    "breakCompleteBody": "Sẵn sàng cho phiên tập trung tiếp theo chưa?"
+    "breakCompleteBody": "Sẵn sàng cho phiên tập trung tiếp theo chưa?",
+    "blockedTitle": "Giữ tập trung nhé",
+    "blockedAppBody": "Ứng dụng \"{{target}}\" đang bị chặn trong phiên tập trung.",
+    "blockedSiteBody": "Trang web \"{{target}}\" đang bị chặn trong phiên tập trung."
   },
   "catchUp": {
     "title": "Tóm tắt nhắc nhở đã bỏ lỡ",

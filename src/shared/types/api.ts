@@ -16,6 +16,7 @@ import type {
   CasSummaryDto,
   ExamRevisionItemDto,
   ExamWithChecklistDto,
+  FocusGuardStatusDto,
   FocusMode,
   FocusSessionDto,
   GradeDto,
@@ -24,6 +25,7 @@ import type {
   IbCoreGrade,
   IbCoreItemWithMilestonesDto,
   IbMilestoneDto,
+  RunningAppDto,
   SearchResultDto,
   SubjectDto,
   SubjectLinkedCountsDto,
@@ -35,6 +37,13 @@ import type {
   WeekScheduleDto,
   WeekType,
 } from './dto';
+import type {
+  LibraryFileContentDto,
+  LibraryFileDto,
+  LibraryFolderDto,
+  LibraryListingDto,
+  LibrarySavePayload,
+} from './library';
 import type {
   LogFocusSessionData,
   TaskFilter,
@@ -98,6 +107,7 @@ export interface DataPathsDto {
   dbPath: string;
   backupsDir: string;
   logsDir: string;
+  libraryDir: string;
 }
 
 export interface StudyPlannerAPI {
@@ -214,6 +224,10 @@ export interface StudyPlannerAPI {
     logSession(input: LogFocusSessionData): Promise<Result<FocusSessionDto>>;
     listHistory(input?: { limit?: number; subjectId?: string }): Promise<Result<FocusSessionDto[]>>;
     notifyComplete(input: { mode: FocusMode }): Promise<Result<void>>;
+    startGuard(): Promise<Result<FocusGuardStatusDto>>;
+    stopGuard(): Promise<Result<FocusGuardStatusDto>>;
+    getGuardStatus(): Promise<Result<FocusGuardStatusDto>>;
+    listRunningApps(): Promise<Result<RunningAppDto[]>>;
   };
   ib: {
     listCoreItems(input?: {
@@ -256,10 +270,55 @@ export interface StudyPlannerAPI {
   log: {
     error(input: { scope: string; message: string }): Promise<Result<void>>;
   };
+  library: {
+    listContents(input?: {
+      folderId?: string | null | undefined;
+      search?: string | undefined;
+    }): Promise<Result<LibraryListingDto>>;
+    createFolder(input: {
+      parentId: string | null;
+      name: string;
+      subjectId?: string | null | undefined;
+    }): Promise<Result<LibraryFolderDto>>;
+    renameFolder(input: { id: string; name: string }): Promise<Result<LibraryFolderDto>>;
+    moveFolder(input: {
+      id: string;
+      targetParentId: string | null;
+    }): Promise<Result<LibraryFolderDto>>;
+    deleteFolder(input: { id: string }): Promise<Result<void>>;
+    importFiles(input: {
+      folderId: string;
+      items: Array<{
+        filePath?: string | undefined;
+        name?: string | undefined;
+        bytesBase64?: string | undefined;
+      }>;
+    }): Promise<Result<LibraryFileDto[]>>;
+    pickAndImportFiles(input: { folderId: string }): Promise<Result<LibraryFileDto[]>>;
+    createDocument(input: {
+      folderId: string;
+      name: string;
+      kind: 'docx' | 'xlsx' | 'pptx' | 'text';
+    }): Promise<Result<LibraryFileDto>>;
+    renameFile(input: { id: string; name: string }): Promise<Result<LibraryFileDto>>;
+    moveFile(input: { id: string; targetFolderId: string }): Promise<Result<LibraryFileDto>>;
+    deleteFile(input: { id: string }): Promise<Result<void>>;
+    readFile(input: { id: string }): Promise<Result<LibraryFileContentDto>>;
+    saveDocument(input: {
+      id: string;
+      payload: LibrarySavePayload;
+    }): Promise<Result<LibraryFileDto>>;
+    openExternal(input: { id: string }): Promise<Result<void>>;
+    revealInFolder(input: { id: string }): Promise<Result<void>>;
+    openRootFolder(): Promise<Result<void>>;
+    changeRootFolder(): Promise<Result<{ canceled: boolean; libraryRootPath?: string }>>;
+    getPathForFile(file: File): string;
+  };
   events: {
     onNavigate(cb: (payload: { route: AppScreen; entityId?: string }) => void): () => void;
     onOpenQuickAdd(cb: () => void): () => void;
     onDataChanged(cb: (payload: { scopes: string[] }) => void): () => void;
     onLocaleChanged(cb: (payload: { locale: SupportedLocale }) => void): () => void;
+    onFocusGuardStatus(cb: (payload: FocusGuardStatusDto) => void): () => void;
   };
 }

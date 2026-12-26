@@ -1,4 +1,25 @@
-import type { AppSettings, IbCoreGrade, TimetablePeriodDef } from '../types/dto';
+import type { AppSettings, FocusBlockerSettings, IbCoreGrade, TimetablePeriodDef } from '../types/dto';
+
+export const DEFAULT_FOCUS_BLOCKER: FocusBlockerSettings = {
+  enabled: false,
+  appMode: 'allowlist',
+  allowedApps: [],
+  blockedApps: ['discord', 'steam', 'spotify'],
+  webMode: 'blocklist',
+  allowedSites: [],
+  blockedSites: [
+    'youtube.com',
+    'facebook.com',
+    'instagram.com',
+    'tiktok.com',
+    'x.com',
+    'reddit.com',
+    'twitch.tv',
+    'netflix.com',
+  ],
+  blockDuringPause: true,
+  showBlockNotification: true,
+};
 
 export const DEFAULT_TIMETABLE_PERIODS: TimetablePeriodDef[] = [
   { id: 'homeroom', periodIndex: 0, label: 'Homeroom', startTime: '08:00', endTime: '08:15', kind: 'homeroom' },
@@ -74,6 +95,7 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
       longBreakMinutes: 15,
       longBreakInterval: 4,
       autoStartNext: false,
+      blocker: structuredClone(DEFAULT_FOCUS_BLOCKER),
     },
     grades: {
       eeGrade: 'B',
@@ -92,6 +114,7 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
       autoBackupEnabled: true,
       backupRetentionCount: 7,
       casTargetHoursPerStrand: 50,
+      libraryRootPath: null,
     },
     shortcuts: {
       globalQuickAdd: null,
@@ -112,6 +135,7 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
         'grades',
         'focus',
         'ib-tracker',
+        'library',
       ],
     },
     onboardingCompleted: false,

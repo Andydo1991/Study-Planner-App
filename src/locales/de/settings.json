@@ -83,7 +83,41 @@
     "shortBreakMinutes": "Kurze Pause (Minuten)",
     "longBreakMinutes": "Lange Pause (Minuten)",
     "longBreakInterval": "Sitzungen bis zur langen Pause",
-    "autoStartNext": "Nächste Sitzung automatisch starten"
+    "autoStartNext": "Nächste Sitzung automatisch starten",
+    "blocker": {
+      "title": "Fokus-Schild (App- & Website-Blocker)",
+      "enabled": "Fokus-Schild während Fokus-Sitzungen aktivieren",
+      "description": "Minimiert blockierte Apps oder Websites beim Wechseln und bringt Study Planner in den Vordergrund. Andere Apps laufen im Hintergrund weiter.",
+      "blockDuringPause": "Während Pause weiter blockieren (erst bei Stopp oder Pause freigeben)",
+      "showBlockNotification": "Freundliche Erinnerung anzeigen, wenn etwas blockiert wird",
+      "appsTitle": "Anwendungen",
+      "appsAllowHint": "Allowlist-Modus: Nur die unten aufgeführten Apps (plus Study Planner und Systemtools) dürfen im Vordergrund bleiben.",
+      "appsBlockHint": "Blocklist-Modus: Die unten aufgeführten Apps werden beim Wechseln minimiert.",
+      "emptyAllowedApps": "Noch keine zusätzlichen Apps erlaubt.",
+      "emptyBlockedApps": "Noch keine Apps in der Blocklist.",
+      "addAppLabel": "App nach Prozessname hinzufügen",
+      "addAppPlaceholder": "z. B. code, notion, discord",
+      "runningAppsTitle": "Laufende Apps (zum Umschalten klicken)",
+      "refreshApps": "Aktualisieren",
+      "noRunningApps": "Derzeit keine weiteren Desktop-Apps erkannt.",
+      "browserTag": "Browser",
+      "webTitle": "Websites",
+      "webAllowHint": "Allowlist-Modus: Nur passende Domains oder Pfade sind im Browser erlaubt.",
+      "webBlockHint": "Blocklist-Modus: Browser mit diesen Domains oder Pfaden werden minimiert.",
+      "emptyAllowedSites": "Noch keine Websites erlaubt. Alle Seiten werden blockiert, bis mindestens eine hinzugefügt wird.",
+      "emptyBlockedSites": "Noch keine Websites in der Blocklist.",
+      "addSiteLabel": "Domain oder URL-Pfad hinzufügen",
+      "addSitePlaceholder": "z. B. youtube.com, khanacademy.org",
+      "invalidSite": "Bitte eine gültige Domain eingeben (z. B. youtube.com).",
+      "quickAddSites": "Schnellauswahl",
+      "add": "Hinzufügen",
+      "modes": {
+        "allowlist": "Allowlist",
+        "blocklist": "Blocklist",
+        "off": "Aus"
+      },
+      "offlineNote": "Läuft zu 100 % offline ohne Browser-Erweiterung oder Admin-Rechte. Study Planner, Task-Manager und Eingabemethoden sind immer erlaubt."
+    }
   },
   "grades": {
     "gradingScale": "Notenskala",
@@ -134,7 +168,11 @@
     "importPasswordTitle": ".splanner-Datei entschlüsseln",
     "importPasswordHint": "Dieses .splanner-Archiv ist passwortgeschützt. Geben Sie das Passwort zum Entschlüsseln und Importieren ein.",
     "importPasswordLabel": "Entschlüsselungspasswort",
-    "importPasswordAction": "Entschlüsseln & importieren"
+    "importPasswordAction": "Entschlüsseln & importieren",
+    "libraryFolder": "Bibliotheksordner",
+    "openLibraryFolder": "Ordner öffnen",
+    "changeLibraryFolder": "Ordner ändern...",
+    "libraryFolderChanged": "Bibliotheksordner aktualisiert."
   },
   "shortcuts": {
     "globalQuickAdd": "Globaler Schnell-Kurzbefehl (z. B. CommandOrControl+Shift+Space)",

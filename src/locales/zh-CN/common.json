@@ -12,7 +12,8 @@
     "grades": "成绩统计",
     "focus": "专注计时",
     "ibTracker": "IB 核心追踪",
-    "settings": "设置"
+    "settings": "设置",
+    "library": "学习资料"
   },
   "actions": {
     "save": "保存",

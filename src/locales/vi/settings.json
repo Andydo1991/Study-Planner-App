@@ -83,7 +83,41 @@
     "shortBreakMinutes": "Nghỉ ngắn (phút)",
     "longBreakMinutes": "Nghỉ dài (phút)",
     "longBreakInterval": "Số phiên trước khi nghỉ dài",
-    "autoStartNext": "Tự động bắt đầu phiên kế tiếp"
+    "autoStartNext": "Tự động bắt đầu phiên kế tiếp",
+    "blocker": {
+      "title": "Lá chắn tập trung (Chặn ứng dụng & website)",
+      "enabled": "Bật chặn xao nhãng khi chạy Focus Timer",
+      "description": "Tự động thu nhỏ ứng dụng hoặc website bị chặn và đưa Study Planner quay lại màn hình. Các app khác vẫn chạy nền, không bị tắt.",
+      "blockDuringPause": "Vẫn giữ chặn khi tạm dừng (chỉ mở khóa khi Dừng hoặc sang giờ Nghỉ)",
+      "showBlockNotification": "Hiện thông báo nhắc nhẹ khi chuyển nhầm sang app/web bị chặn",
+      "appsTitle": "Ứng dụng",
+      "appsAllowHint": "Chế độ Chỉ cho phép: chỉ các ứng dụng bên dưới (cùng Study Planner và công cụ hệ thống) được phép mở.",
+      "appsBlockHint": "Chế độ Chặn danh sách: các ứng dụng bên dưới sẽ bị thu nhỏ khi bạn chuyển sang.",
+      "emptyAllowedApps": "Chưa có ứng dụng nào được phép. Hãy thêm app cần cho việc học ở bên dưới.",
+      "emptyBlockedApps": "Chưa có ứng dụng nào trong danh sách chặn.",
+      "addAppLabel": "Thêm ứng dụng theo tên tiến trình",
+      "addAppPlaceholder": "ví dụ: code, notion, discord",
+      "runningAppsTitle": "Ứng dụng đang chạy (bấm để thêm/bỏ)",
+      "refreshApps": "Làm mới",
+      "noRunningApps": "Không phát hiện ứng dụng desktop nào khác đang mở.",
+      "browserTag": "Trình duyệt",
+      "webTitle": "Trang web",
+      "webAllowHint": "Chế độ Chỉ cho phép: chỉ cho phép các tên miền hoặc đường dẫn bên dưới trên trình duyệt.",
+      "webBlockHint": "Chế độ Chặn danh sách: trình duyệt mở các tên miền hoặc đường dẫn bên dưới sẽ bị thu nhỏ.",
+      "emptyAllowedSites": "Chưa có website nào được phép. Mọi trang web sẽ bị chặn cho tới khi bạn thêm ít nhất một trang.",
+      "emptyBlockedSites": "Chưa có website nào trong danh sách chặn.",
+      "addSiteLabel": "Thêm tên miền hoặc đường dẫn",
+      "addSitePlaceholder": "ví dụ: youtube.com, khanacademy.org",
+      "invalidSite": "Vui lòng nhập tên miền hợp lệ (ví dụ: youtube.com).",
+      "quickAddSites": "Gợi ý thêm nhanh",
+      "add": "Thêm",
+      "modes": {
+        "allowlist": "Chỉ cho phép",
+        "blocklist": "Chặn danh sách",
+        "off": "Tắt"
+      },
+      "offlineNote": "Hoạt động 100% offline, không cần cài extension trình duyệt hay quyền Admin. Study Planner, Task Manager, thanh tác vụ và bộ gõ tiếng Việt/CJK luôn được phép."
+    }
   },
   "grades": {
     "gradingScale": "Thang điểm",
@@ -134,7 +168,11 @@
     "importPasswordTitle": "Giải mã tệp .splanner",
     "importPasswordHint": "Tệp .splanner này được bảo vệ bằng mật khẩu. Hãy nhập đúng mật khẩu để giải mã và nhập dữ liệu.",
     "importPasswordLabel": "Mật khẩu giải mã",
-    "importPasswordAction": "Giải mã & Nhập"
+    "importPasswordAction": "Giải mã & Nhập",
+    "libraryFolder": "Thư mục lưu tài liệu",
+    "openLibraryFolder": "Mở thư mục tài liệu",
+    "changeLibraryFolder": "Đổi thư mục...",
+    "libraryFolderChanged": "Đã cập nhật thư mục lưu tài liệu."
   },
   "shortcuts": {
     "globalQuickAdd": "Phím tắt toàn cục thêm nhanh nhiệm vụ (vd: CommandOrControl+Shift+Space)",

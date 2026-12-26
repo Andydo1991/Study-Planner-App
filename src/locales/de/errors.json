@@ -33,5 +33,12 @@
     "cannotDisablePrimary": "Das Hauptprogramm kann nicht deaktiviert oder gelöscht werden. Wechseln Sie zuerst das Hauptprogramm.",
     "mustDuplicatePreset": "Integrierte Vorlagen sind schreibgeschützt. Duplizieren Sie sie zuerst als eigenes Programm.",
     "cannotDeletePreset": "Integrierte Vorlagen können nicht gelöscht werden."
+  },
+  "library": {
+    "cannotModifyRoot": "Stammordner von Fächern können nicht umbenannt oder gelöscht werden.",
+    "folderCycle": "Ein Ordner kann nicht in sich selbst oder einen Unterordner verschoben werden.",
+    "fileTooLarge": "Datei größer als 50 MB. Bitte mit System-App öffnen.",
+    "readFailed": "Datei konnte nicht gelesen oder geparst werden.",
+    "openExternalFailed": "Datei konnte nicht mit der System-App geöffnet werden."
   }
 }

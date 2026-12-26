@@ -31,7 +31,10 @@
     "workCompleteTitle": "Fokus-Sitzung beendet",
     "workCompleteBody": "Gute Arbeit! Zeit für eine Pause.",
     "breakCompleteTitle": "Pause beendet",
-    "breakCompleteBody": "Bereit für die nächste Fokus-Sitzung?"
+    "breakCompleteBody": "Bereit für die nächste Fokus-Sitzung?",
+    "blockedTitle": "Bleib fokussiert",
+    "blockedAppBody": "„{{target}}“ ist während deiner Fokus-Sitzung blockiert.",
+    "blockedSiteBody": "Website „{{target}}“ ist während deiner Fokus-Sitzung blockiert."
   },
   "catchUp": {
     "title": "Verpasste Erinnerungen",

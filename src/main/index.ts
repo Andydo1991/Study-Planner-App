@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { app, globalShortcut, Menu, nativeTheme, type BrowserWindow } from 'electron';
-import { APP_ID } from '../shared/constants/defaults';
+import { APP_ID, DEFAULT_FOCUS_BLOCKER } from '../shared/constants/defaults';
 import { IPC_CHANNELS } from '../shared/constants/ipcChannels';
 import { createMainI18n } from '../shared/i18n/initI18next';
 import { normalizeOsLocale } from '../shared/i18n/locales';
@@ -24,7 +24,10 @@ import {
 import { runMigrations } from './db/migrator';
 import { quarantineCorruptDb } from './db/recovery';
 import { createAppServices, type AppServices } from './db/sqliteRepositories';
+import { createLibraryRepo } from './db/sqliteLibraryRepo';
 import { registerIpcHandlers } from './ipc/registerIpcHandlers';
+import { FocusGuardManager } from './focus/focusGuard';
+import { LibraryStorage } from './library/libraryStorage';
 import { RotatingLogger } from './logger/rotatingLogger';
 import { NativeNotifier, resolveIconPath } from './notifications/nativeNotifier';
 import { SchedulerRunner } from './scheduler/schedulerRunner';
@@ -34,6 +37,7 @@ let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
 let schedulerRunner: SchedulerRunner | null = null;
 let trayManager: TrayManager | null = null;
+let focusGuard: FocusGuardManager | null = null;
 
 function resolveMigrationsDir(): string {
   const packagedPath = join(process.resourcesPath, 'migrations');
@@ -73,6 +77,7 @@ async function bootstrapMain(): Promise<void> {
   const userDataPath = process.env['STUDY_PLANNER_DATA_DIR'] || app.getPath('userData');
   const logsDir = join(userDataPath, 'logs');
   const backupsDir = join(userDataPath, 'backups');
+  const defaultLibraryDir = join(userDataPath, 'library');
   const dbPath = join(userDataPath, 'study-planner.db');
   const migrationsDir = resolveMigrationsDir();
 
@@ -182,6 +187,18 @@ async function bootstrapMain(): Promise<void> {
     },
   });
 
+  focusGuard = new FocusGuardManager({
+    getConfig: () => services?.settings.getAll().focus.blocker ?? DEFAULT_FOCUS_BLOCKER,
+    getMainWindow: () => mainWindow,
+    onBlockedNotify: (ev) => notifier.showFocusBlocked(ev),
+    onStatusChanged: (status) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(IPC_CHANNELS.EVENT_FOCUS_GUARD_STATUS, status);
+      }
+    },
+    logger,
+  });
+
   const applySideEffects = (updated: AppSettings): void => {
     nativeTheme.themeSource = updated.general.theme;
     applyWindowTitleBarTheme(mainWindow, updated.general.theme);
@@ -197,8 +214,13 @@ async function bootstrapMain(): Promise<void> {
       () => ensureWindowShown(undefined, undefined, true),
       logger,
     );
+    focusGuard?.updateConfig();
     schedulerRunner?.tick();
   };
+
+  const libraryStorage = new LibraryStorage(
+    () => services?.settings.getAll().data.libraryRootPath || defaultLibraryDir,
+  );
 
   const wireIpc = (): void => {
     registerIpcHandlers(
@@ -208,7 +230,7 @@ async function bootstrapMain(): Promise<void> {
         dbHealth,
         quarantinedDbPath,
         hasTray,
-        paths: { userDataPath, dbPath, backupsDir, logsDir },
+        paths: { userDataPath, dbPath, backupsDir, logsDir, libraryDir: libraryStorage.getRootPath() },
         getLocale: () => (mainI18n.language as SupportedLocale) ?? 'en',
         onSettingsUpdated: applySideEffects,
         onSendTestNotification: async () => notifier.sendTest(hasTray),
@@ -255,6 +277,7 @@ async function bootstrapMain(): Promise<void> {
         onResetAllData: async (reopenWizard) => {
           if (!services) return err('DB_CORRUPTED', 'errors:db.corrupted');
           services.export.resetAllData(services.settings, services.programs, { reopenWizard });
+          libraryStorage.clearAllBlobs();
           applySideEffects(services.settings.getAll());
           mainWindow?.webContents.send(IPC_CHANNELS.EVENT_DATA_CHANGED, { scopes: ['all'] });
           return ok(undefined);
@@ -289,7 +312,42 @@ async function bootstrapMain(): Promise<void> {
             notifier.showFocusComplete(mode);
           }
         },
+        onStartFocusGuard: () =>
+          focusGuard?.start() ?? {
+            active: false,
+            supported: false,
+            platform: process.platform,
+            blockedCount: 0,
+            lastBlocked: null,
+          },
+        onStopFocusGuard: () =>
+          focusGuard?.stop() ?? {
+            active: false,
+            supported: false,
+            platform: process.platform,
+            blockedCount: 0,
+            lastBlocked: null,
+          },
+        onGetFocusGuardStatus: () =>
+          focusGuard?.getStatus() ?? {
+            active: false,
+            supported: false,
+            platform: process.platform,
+            blockedCount: 0,
+            lastBlocked: null,
+          },
+        onListRunningApps: async () => (await focusGuard?.listRunningApps()) ?? [],
       },
+      services && dbInstance
+        ? {
+            services,
+            libraryRepo: createLibraryRepo(dbInstance),
+            storage: libraryStorage,
+            logger,
+            getGeneralFolderName: () => String(mainI18n.t('modules:library.generalFolder')),
+            getParentWindow: () => mainWindow,
+          }
+        : undefined,
     );
   };
 
@@ -353,6 +411,7 @@ if (acquireSingleInstanceLock(() => mainWindow)) {
 
   app.on('before-quit', () => {
     isQuitting = true;
+    focusGuard?.stop(true);
     schedulerRunner?.stop();
     globalShortcut.unregisterAll();
     trayManager?.destroy();

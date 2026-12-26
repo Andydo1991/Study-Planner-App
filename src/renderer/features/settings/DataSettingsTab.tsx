@@ -252,17 +252,61 @@ export function DataSettingsTab({
         </div>
 
         {paths ? (
-          <div className="sp-muted">
-            <strong>{t('settings:data.dataFolder')}:</strong>{' '}
-            <code className="sp-caption">{paths.userDataPath}</code>
+          <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+            <div className="sp-muted">
+              <strong>{t('settings:data.dataFolder')}:</strong>{' '}
+              <code className="sp-caption">{paths.userDataPath}</code>
+            </div>
+            <div
+              className="sp-row"
+              style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)' }}
+            >
+              <div className="sp-muted" style={{ minWidth: 0, flex: '1 1 260px' }}>
+                <strong>{t('settings:data.libraryFolder')}:</strong>{' '}
+                <code className="sp-caption">{paths.libraryDir}</code>
+              </div>
+              <div className="sp-row-nowrap">
+                <Button
+                  size="sm"
+                  onClick={async () => {
+                    const res = await window.studyPlanner.library.openRootFolder();
+                    if (!res.ok) onToast(t(res.error.messageKey), 'danger');
+                  }}
+                >
+                  {t('settings:data.openLibraryFolder')}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={async () => {
+                    const res = await window.studyPlanner.library.changeRootFolder();
+                    if (!res.ok) {
+                      onToast(t(res.error.messageKey), 'danger');
+                      return;
+                    }
+                    if (!res.data.canceled) {
+                      const sRes = await window.studyPlanner.settings.getAll();
+                      if (sRes.ok) useAppStore.getState().setSettings(sRes.data);
+                      onToast(t('settings:data.libraryFolderChanged'), 'success');
+                      onDataMutated();
+                    }
+                  }}
+                >
+                  {t('settings:data.changeLibraryFolder')}
+                </Button>
+              </div>
+            </div>
           </div>
         ) : null}
 
         <strong>{t('settings:data.backupsList')}</strong>
         <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
           {backups.map((b) => (
-            <div key={b.fileName} className="sp-list-item">
-              <span className="sp-muted num">
+            <div key={b.fileName} className="sp-list-item" style={{ flexWrap: 'nowrap' }}>
+              <span
+                className="sp-muted num sp-truncate"
+                style={{ flex: 1 }}
+                title={`${b.fileName} (${Math.round(b.sizeBytes / 1024)} KB)`}
+              >
                 {b.fileName} ({Math.round(b.sizeBytes / 1024)} KB)
               </span>
               <Button
