@@ -1,8 +1,28 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Menu, Tray, nativeImage } from 'electron';
 import type { i18n as I18nInstance } from 'i18next';
 import type { RotatingLogger } from '../logger/rotatingLogger';
 import { resolveIconPath } from '../notifications/nativeNotifier';
+
+const MAC_TRAY_REPS: ReadonlyArray<readonly [number, string]> = [
+  [1, 'tray-Template.png'],
+  [2, 'tray-Template@2x.png'],
+  [3, 'tray-Template@3x.png'],
+];
+
+function loadMacTrayTemplateImage(): Electron.NativeImage {
+  const img = nativeImage.createEmpty();
+  let added = 0;
+  for (const [scaleFactor, fileName] of MAC_TRAY_REPS) {
+    const iconPath = resolveIconPath(fileName);
+    if (!existsSync(iconPath)) continue;
+    img.addRepresentation({ scaleFactor, buffer: readFileSync(iconPath) });
+    added++;
+  }
+  if (added === 0) return nativeImage.createEmpty();
+  img.setTemplateImage(true);
+  return img;
+}
 
 export interface TrayManagerDeps {
   i18n: I18nInstance;
@@ -41,15 +61,15 @@ export class TrayManager {
     }
 
     try {
-      const iconName = process.platform === 'darwin' ? 'tray-Template.png' : 'tray.png';
-      const iconPath = resolveIconPath(iconName);
-      const img = existsSync(iconPath)
-        ? nativeImage.createFromPath(iconPath)
-        : nativeImage.createEmpty();
-
-      if (process.platform === 'darwin') {
-        img.setTemplateImage(true);
-      }
+      const img =
+        process.platform === 'darwin'
+          ? loadMacTrayTemplateImage()
+          : (() => {
+              const iconPath = resolveIconPath('tray.png');
+              return existsSync(iconPath)
+                ? nativeImage.createFromPath(iconPath)
+                : nativeImage.createEmpty();
+            })();
 
       this.tray = new Tray(img);
       this.tray.setToolTip(this.deps.i18n.t('common:app.name'));
