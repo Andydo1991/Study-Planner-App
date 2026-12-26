@@ -87,6 +87,7 @@ linux:
         - arm64
   icon: build/icons/icon.png
   category: Education
+  maintainer: Study Planner Contributors <study-planner@users.noreply.github.com>
   artifactName: study-planner-${version}-linux-${arch}.${ext}
   desktop:
     entry:
@@ -100,7 +101,7 @@ deb:
     - libayatana-appindicator3-1
     - libxtst6
     - libnss3
-    - libasound2
+    - libasound2t64 | libasound2
 
 rpm:
   depends:
