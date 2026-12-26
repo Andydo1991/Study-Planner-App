@@ -6,15 +6,18 @@ on:
       - 'v*'
   workflow_dispatch:
 
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   build-windows-x64:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: pnpm
@@ -25,7 +28,7 @@ jobs:
         # Signing placeholders (unsigned initially): CSC_LINK, CSC_KEY_PASSWORD
         run: pnpm exec electron-builder --win nsis zip --x64 --publish never
       - run: node scripts/verify-arch.mjs --target win-x64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: win-x64
           path: |
@@ -35,11 +38,11 @@ jobs:
   build-windows-arm64:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: pnpm
@@ -52,7 +55,7 @@ jobs:
           npm_config_target_arch: arm64
         run: pnpm exec electron-builder --win nsis zip --arm64 --publish never
       - run: node scripts/verify-arch.mjs --target win-arm64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: win-arm64
           path: |
@@ -72,11 +75,11 @@ jobs:
           - arch: universal
             target: mac-universal
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: pnpm
@@ -87,7 +90,7 @@ jobs:
         # Signing/notarization placeholders: CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
         run: pnpm exec electron-builder --mac dmg pkg --${{ matrix.arch }} --publish never
       - run: node scripts/verify-arch.mjs --target ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}
           path: |
@@ -107,11 +110,11 @@ jobs:
             arch: arm64
             target: linux-arm64
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: pnpm
@@ -122,7 +125,7 @@ jobs:
       - run: pnpm check:offline
       - run: pnpm exec electron-builder --linux deb rpm --${{ matrix.arch }} --publish never
       - run: node scripts/verify-arch.mjs --target ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}
           path: |
@@ -136,8 +139,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
@@ -146,7 +149,7 @@ jobs:
           ls -lh release-assets
           test "$(ls -1 release-assets | wc -l)" -gt 0
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: Study Planner ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
