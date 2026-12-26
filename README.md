@@ -1,219 +1,240 @@
 <div align="center">
-  <img src="build/icons/icon.png" width="96" height="96" alt="Study Planner Logo" />
+  <img src="build/icons/icon.png" width="88" height="88" alt="Study Planner logo" />
   <h1>Study Planner</h1>
-  <p>
-    <strong>100% offline, privacy-first K–12+ multi-curriculum desktop study planner</strong><br />
-    Built with Electron, React, TypeScript, local SQLite, and encrypted <code>.splanner</code> archives across 27 curricula and 7 languages.
-  </p>
+  <p>Offline desktop study planner for K-12+ students.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-1.0.0--rc.2-4f46e5?style=flat-square" alt="Version 1.0.0-rc.2" />
-    <img src="https://img.shields.io/badge/offline-100%25%20local-059669?style=flat-square" alt="100% Offline" />
-    <img src="https://img.shields.io/badge/curricula-27%20presets-0284c7?style=flat-square" alt="27 Curricula" />
-    <img src="https://img.shields.io/badge/languages-7%20bundled-d97706?style=flat-square" alt="7 Languages" />
-    <img src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1e1b16?style=flat-square" alt="Windows, macOS, Linux" />
+    <img src="https://img.shields.io/badge/version-1.3.1--rc.2-4f46e5?style=flat-square" alt="Version 1.3.1-rc.2" />
+    <img src="https://img.shields.io/badge/offline-100%25%20local-059669?style=flat-square" alt="100% offline" />
+    <img src="https://img.shields.io/badge/curricula-27%20presets-0284c7?style=flat-square" alt="27 curriculum presets" />
+    <img src="https://img.shields.io/badge/languages-7%20bundled-d97706?style=flat-square" alt="7 bundled languages" />
+    <img src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1e1b16?style=flat-square" alt="Windows, macOS, and Linux" />
     <img src="https://img.shields.io/badge/license-MIT-6b7280?style=flat-square" alt="MIT License" />
   </p>
 
   <p>
-    <a href="#highlights">Highlights</a> ·
-    <a href="#screenshots">Screenshots</a> ·
-    <a href="#supported-education-programs">Curricula</a> ·
-    <a href="#encrypted-splanner-archives--data-safety"><code>.splanner</code> Encryption</a> ·
-    <a href="#downloads--platforms">Downloads</a> ·
-    <a href="#architecture--tech-stack">Architecture</a> ·
-    <a href="#development">Development</a>
+    <a href="#light-and-dark-themes">Themes</a> ·
+    <a href="#daily-planning-and-grades">Planning</a> ·
+    <a href="#library-and-built-in-document-editors">Library</a> ·
+    <a href="#focus-timer-and-distraction-blocker">Focus Shield</a> ·
+    <a href="#curricula-and-languages">Curricula</a> ·
+    <a href="#desktop-integration">Desktop</a> ·
+    <a href="#local-storage-and-encrypted-backups">Backups</a> ·
+    <a href="#downloads">Downloads</a> ·
+    <a href="#building-from-source">Build</a>
   </p>
-
-  <br />
-  <img src="docs/screenshots/today-light.png" width="100%" alt="Study Planner — Today Dashboard (Light Theme)" />
 </div>
 
----
+Study Planner runs locally for a single user, with no accounts, no cloud sync, no telemetry, and no runtime network calls. All fonts, translations, and assets ship inside the installer, and the renderer enforces a `default-src 'self'` Content Security Policy.
 
-## Light & Dark Themes
+## Light and dark themes
 
-Designed around calm, distraction-free paper tones in **Light** mode and deep slate-indigo contrast in **Dark** mode, with a theme-matched custom window titlebar (`Win` / `macOS` / `Linux`).
+Both themes use a matching custom window titlebar on Windows, macOS, and Linux, and the app can also follow your OS appearance setting.
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/today-light.png" alt="Today Dashboard — Light Theme" />
-      <br /><sub><strong>Light Theme</strong> — Warm paper canvas with clear visual hierarchy</sub>
+      <img src="docs/screenshots/today-light.png" alt="Today dashboard in light theme" />
+      <br /><sub>Light theme</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/today-dark.png" alt="Today Dashboard — Dark Theme" />
-      <br /><sub><strong>Dark Theme</strong> — Low-glare night palette with synced system theme</sub>
+      <img src="docs/screenshots/today-dark.png" alt="Today dashboard in dark theme" />
+      <br /><sub>Dark theme</sub>
     </td>
   </tr>
 </table>
 
----
+## Daily planning and grades
 
-<h2 id="screenshots">Module Screenshots</h2>
+The Today dashboard puts current classes, overdue and due-today tasks, and upcoming exams on one screen. Timetable lets you configure your bell schedule (periods, homeroom, breaks, lunch), mark days off, and toggle Week A/B rotation. Calendar syncs those days off alongside tasks, exams, tracker milestones, and bundled public holidays for Vietnam, China, and international dates.
+
+Tasks supports subtasks, priority and subject filters, overdue tracking, and full descriptions shown in-place and in the detail modal. Exams tracks countdowns and revision checklists with completion percentages. Grades stores raw scores, categories, and terms separately from derived values, so averages, GPA, UCAS tariff points, and IB totals out of 45 update cleanly when you change entries or switch programs.
 
 <table>
   <tr>
     <td align="center" width="50%">
       <img src="docs/screenshots/timetable.png" alt="Timetable with custom bell schedule and Week A/B" />
-      <br /><sub><strong>Timetable</strong> — Custom bell periods, breaks, homeroom &amp; optional Week A/B</sub>
+      <br /><sub>Timetable</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/calendar.png" alt="Calendar view with deadlines, days off, and public holidays" />
-      <br /><sub><strong>Calendar</strong> — Deadlines, exams, Days Off sync &amp; VN / CN / Intl holidays</sub>
+      <img src="docs/screenshots/calendar.png" alt="Calendar showing deadlines, exams, and public holidays" />
+      <br /><sub>Calendar</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/grades.png" alt="Multi-curriculum Grades engine" />
-      <br /><sub><strong>Multi-Curriculum Grades</strong> — Raw scores, averages, GPA, UCAS &amp; IB totals</sub>
+      <img src="docs/screenshots/tasks.png" alt="Tasks view showing descriptions and subtasks" />
+      <br /><sub>Tasks</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/focus-dark.png" alt="Focus Pomodoro Timer in Dark theme" />
-      <br /><sub><strong>Focus Timer</strong> — Configurable Pomodoro rings linked to subjects &amp; tasks</sub>
+      <img src="docs/screenshots/grades.png" alt="Grades view showing subject averages and IB predicted total" />
+      <br /><sub>Grades</sub>
     </td>
   </tr>
 </table>
 
+## Library and built-in document editors
+
+Library organizes study files on disk into folders per subject. You can create nested subfolders, drag and drop files from your file manager, rename or move items, and change the root storage folder in Settings.
+
+PDF files open inline, and Office files open in built-in offline editors with auto-save and an unsaved-changes confirmation prompt before closing:
+
+- `.docx` documents open in a rich-text editor with headings, formatting, tables, checklists, an outline sidebar, and word count.
+- `.xlsx` spreadsheets support multiple sheets, formatting, sorting, frozen rows and columns, and formulas (`AVERAGE`, `SUM`, `MIN`, `MAX`, and more).
+- `.pptx` presentations open in a three-pane slide studio with thumbnails, text boxes, shapes, tables, images, speaker notes, and presenter mode.
+
+Legacy `.doc`, `.xls` (read-only preview), and `.ppt` files can also be opened directly in your system default app from the toolbar.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/library.png" alt="Library showing subject folders, subfolders, and Office files" />
+      <br /><sub>Library</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/office-docs.png" alt="Built-in Docs editor editing a .docx file" />
+      <br /><sub>Docs (.docx)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/office-sheets.png" alt="Built-in Sheets editor with live formulas" />
+      <br /><sub>Sheets (.xlsx)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/office-slides.png" alt="Built-in Slides three-pane editor" />
+      <br /><sub>Slides (.pptx)</sub>
+    </td>
+  </tr>
+</table>
+
+## Focus timer and distraction blocker
+
+The Focus screen runs a Pomodoro timer (Focus, Short Break, Long Break) that links sessions to tasks and subjects, logs history to SQLite, and sends an offline notification when a session ends.
+
+Focus Shield connects to the work timer. When you click Start, it monitors the foreground window and deflects disallowed apps or websites by minimizing them and bringing Study Planner back to the front. Blocked apps stay running in the background and are never closed. Rules are configured independently as Allowlist, Blocklist, or Off for desktop apps (chosen from currently running processes or added manually) and for websites (matched by domain, subdomain, or URL path prefix). Blocking stays active while paused by default (configurable in Settings) and unlocks when you click Stop, complete the session, start a break, or exit the app.
+
+On Windows, Focus Shield works offline without administrator rights or a browser extension, using Win32 window checks and `.NET UIAutomationClient` to read active browser URLs (Chrome, Edge, Brave, Firefox, Opera, Vivaldi, and Arc), while exempting Study Planner, Task Manager, Explorer shell windows (including Windows 10 and 11 Alt+Tab), and Vietnamese/CJK IMEs. Support on macOS (`osascript`) and Linux (`xdotool`) is best-effort and has not been verified on those operating systems.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/focus-dark.png" alt="Focus Pomodoro timer in dark theme" />
+      <br /><sub>Focus timer</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/focus-shield.png" alt="Focus Shield modal configuring allowed apps and blocked websites" />
+      <br /><sub>Focus Shield rules</sub>
+    </td>
+  </tr>
+</table>
+
+## Curricula and languages
+
+Each education program is stored as a validated JSON preset. Study Planner ships 27 built-in presets spanning primary school through pre-university, plus an editable Custom Program. A 4-step setup wizard walks through language, program, grade level, visible modules, timetable mode, and custom subjects. Formulas, grade bands, and points tables are planning estimates; check your school or exam board for official rules. Preset details live in [docs/41-PROGRAM-PRESETS.md](docs/41-PROGRAM-PRESETS.md).
+
+| Region or system | Primary (Grades 1-5/6) | Middle (Grades 6-9) | High school / Upper (Grades 10-12+) |
+| :--- | :--- | :--- | :--- |
+| Vietnam | Tiểu học (Grades 1-5, TT27) | THCS (Grades 6-9, TT22) | THPT (Grades 10-12, 1/2/3 weights, 3-subject combo) |
+| China | Primary (Grades 1-6) | Junior High (Zhongkao) | Senior High (Gaokao 750 estimator) |
+| International | IB PYP (Grades 1-5) | IB MYP (Grades 6-10) | IB DP (1-7, EE/TOK /45), Cambridge IGCSE & IAL, Edexcel IGCSE & IAL |
+| United Kingdom | KS1-KS2 (Years 1-6) | KS3 (Years 7-9) | GCSE (9-1), A-Level (A*-E and UCAS tariff), AQA / OCR |
+| United States | Elementary (Grades 1-5) | Middle School (Grades 6-8) | High School (A-F, unweighted/weighted 4.0 GPA, AP, SAT/ACT) |
+| Europe and APAC | - | - | French Baccalaureate (/20), German Abitur (0-15 / 1.0-6.0), Singapore-Cambridge A-Level, HKDSE (5**-1), Australia Senior, Canada High School |
+| Custom | All grades | Custom scales and terms | Editable percentage, 4.0 GPA, 10-pt, 20-pt, 5-pt, A-F, and custom bands |
+
+Seven languages are bundled with instant runtime switching: English (`en`), Vietnamese (`vi`), Simplified Chinese (`zh-CN`), Traditional Chinese (`zh-TW`), French (`fr`), German (`de`), and Spanish (`es`). Dates, numbers, and weekdays follow `Intl` formatting.
+
+## Desktop integration
+
+Study Planner includes a localized system tray (with a safe exit fallback when no tray host exists on Linux), optional close-to-tray, launch at login with start-minimized, single-instance locking, and persisted offline reminders with quiet hours, snooze, and grouped catch-up summaries after sleep/wake.
+
+Built-in keyboard shortcuts: `Ctrl/Cmd+K` for quick search, `Ctrl/Cmd+N` for adding a task, `Ctrl/Cmd+1..9` for switching modules, and `Ctrl/Cmd+,` for Settings.
+
+## Local storage and encrypted backups
+
+Live data stays in a local SQLite database (`study-planner.db`). Exports use a custom binary container (`.splanner`, header `SPLNR001`) compressed with `gzip` and encrypted with `AES-256-GCM` plus authenticated header data (`AAD`). Leave the password blank to export with the built-in app key for one-click re-import, or enter a password to derive a 256-bit key with `scrypt` (`N=16384, r=8, p=1`). Older `.json` exports still import cleanly.
+
+The app keeps rolling daily SQLite backups, quarantines corrupted databases with a recovery screen instead of crashing silently, and offers a confirmation-guarded reset action to clear workspace records back to empty while leaving existing backups intact.
+
 <p align="center">
-  <img src="docs/screenshots/settings-data.png" width="88%" alt="Settings — Data, Encrypted .splanner Export/Import, SQLite Backups, and Workspace Reset" />
-  <br /><sub><strong>Data &amp; Backup</strong> — Encrypted <code>.splanner</code> export/import, rolling SQLite backups, and confirmation-guarded workspace reset</sub>
+  <img src="docs/screenshots/settings-data.png" width="88%" alt="Settings Data and Backup tab with .splanner export/import, SQLite backups, and workspace reset" />
+  <br /><sub>Settings: Data and Backup</sub>
 </p>
 
----
+## Downloads
 
-<h2 id="highlights">Highlights</h2>
+Prebuilt installers are published on [GitHub Releases](https://github.com/Andydo1991/Study-Planner-App/releases):
 
-- **100% Offline & Zero Telemetry**: No runtime network requests, no cloud accounts, no remote fonts, no CDNs, and no auto-updaters. Strictly enforced via `default-src 'self'` CSP and verified post-build (`pnpm check:offline`).
-- **K–12+ Multi-Curriculum (Programs as Data)**: Ships **27 built-in education presets** from Primary (Grade 1) through High School / Pre-University, plus an editable **Custom Program**. Switch curricula anytime or run parallel programs without mixing grades.
-- **Context-Aware Adaptive UI**: Modules, subject fields (e.g. IB SL/HL, GPA credits), bell schedules, Week A/B rotation, and grade calculators adapt dynamically to your chosen education stage.
-- **7 Bundled Languages**: English (`en`), Vietnamese (`vi`), Simplified Chinese (`zh-CN`), Traditional Chinese (`zh-TW`), French (`fr`), German (`de`), and Spanish (`es`) with instant runtime switching, OS locale detection, `Intl` formatting, and 100% key parity.
-- **Custom 4-Step Setup Wizard**: Pick language, filter programs by grade level (`Primary`, `Middle`, `High`, `All`) and region, toggle visible modules, configure timetable structure, add your own subjects freely, and optionally load removable sample data.
-- **Background Scheduler, Tray & Autostart**: Persistent SQLite reminders and `notification_log` (no duplicates), grouped sleep/wake catch-up summary notifications, quiet hours, snooze, Linux no-tray safe fallback, and launch-at-login support.
-- **Keyboard-First Workflow**: Quick search (`Ctrl/Cmd + K`), quick-add task (`Ctrl/Cmd + N` or global shortcut), instant module switching (`Ctrl/Cmd + 1..8`), and customizable animation levels (`Full`, `Reduced`, `Off`).
-
----
-
-<h2 id="supported-education-programs">Supported Education Programs (27 Built-in Presets)</h2>
-
-> **Estimate Notice**: Curriculum formulas, grade bands, and points tables are **planning estimates**. Always verify official promotion, exam, and grading rules with your school or exam board. See [docs/41-PROGRAM-PRESETS.md](docs/41-PROGRAM-PRESETS.md) for rule details and review status.
-
-| Region / System | Primary (Grades 1–5/6) | Middle (Grades 6–9) | High School / Upper (Grades 10–12+) |
-| :--- | :--- | :--- | :--- |
-| **Vietnam** | Tiểu học (Grades 1–5, TT27) | THCS (Grades 6–9, TT22) | THPT (Grades 10–12, 1/2/3 weights, 3-subject combo) |
-| **China** | 小学 Primary (Grades 1–6) | 初中 Junior High (Zhongkao) | 高中 Senior High (Gaokao 750 estimator) |
-| **International** | IB PYP (Grades 1–5) | IB MYP (Grades 6–10) | IB DP (1–7, EE/TOK /45), Cambridge IGCSE &amp; IAL, Edexcel IGCSE &amp; IAL |
-| **United Kingdom** | UK Primary KS1–KS2 (Years 1–6) | UK KS3 (Years 7–9) | UK GCSE (9–1), A-Level (A*–E &amp; UCAS Tariff), AQA / OCR |
-| **United States** | US Elementary (Grades 1–5) | US Middle School (Grades 6–8) | US High School (A–F, unweighted/weighted 4.0 GPA, AP &amp; SAT/ACT) |
-| **Europe &amp; APAC** | — | — | French Baccalauréat (/20), German Abitur (0–15 / 1.0–6.0), Singapore-Cambridge A-Level, HKDSE (5**–1), Australia Senior, Canada High School |
-| **Custom** | Custom Program (Grades 1–12+) | Custom Program | Flexible %, 4.0 GPA, 10-pt, 20-pt, 5-pt, Letter A–F &amp; custom band/term JSON editor |
-
----
-
-<h2 id="encrypted-splanner-archives--data-safety">Encrypted <code>.splanner</code> Archives &amp; Data Safety</h2>
-
-All live app data is stored locally in SQLite (`study-planner.db`) for fast relational queries and integrity. When exporting or moving your data across machines, Study Planner uses a custom compressed &amp; encrypted **`.splanner`** binary archive (`src/core/backup/splannerCodec.ts`):
-
-- **Custom Binary Container (`SPLNR001`)**: `8-byte Magic` + `Version` + `Flags` + `16-byte random Salt` + `12-byte random IV` + `16-byte GCM Auth Tag` + `gzip` + **`AES-256-GCM`** ciphertext (with AAD header authentication to reject tampering).
-- **Two Encryption Modes**:
-  - **Automatic App Encryption** *(leave password blank)*: Binary encrypted archive—unreadable as plain text, yet imports with one click on any Study Planner installation.
-  - **Password-Protected Encryption** *(optional password)*: Derives a 256-bit key with **`scrypt`** (`N=16384, r=8, p=1`); importing prompts for the decryption password.
-- **Backward Compatible**: Still imports legacy `.json` Study Planner exports seamlessly.
-- **Built-in Data Safeguards**: Rolling automatic daily SQLite backups, corrupted-DB quarantine &amp; recovery screen, and a confirmation-guarded **Delete All Data** action to wipe everything back to a clean empty workspace (with optional Setup Wizard reset) without deleting existing backups.
-
----
-
-<h2 id="downloads--platforms">Downloads &amp; Platforms</h2>
-
-Installers are published under [GitHub Releases](https://github.com/Andydo1991/Study-Planner-App/releases):
-
-| OS | Architecture | Installers &amp; Packages |
+| OS | Architecture | Packages |
 | :--- | :--- | :--- |
-| **Windows 10 / 11** | `x64`, `arm64` | NSIS Installer/Uninstaller `.exe` + Portable `.zip` |
-| **macOS** | `x64` (Intel), `arm64` (Apple Silicon), `universal` | `.dmg` Disk Image + `.pkg` Installer |
-| **Linux** | `x64`, `arm64` | `.deb` (Debian / Ubuntu) + `.rpm` (Fedora / RHEL) |
+| Windows 10 / 11 | `x64`, `arm64` | NSIS installer/uninstaller (`.exe`) and portable (`.zip`) |
+| macOS | `x64` (Intel), `arm64` (Apple Silicon), `universal` | `.dmg` disk image and `.pkg` installer |
+| Linux | `x64`, `arm64` | `.deb` (Debian / Ubuntu) and `.rpm` (Fedora / RHEL) |
 
-> Apps are currently distributed **unsigned**. See the [User Manual](docs/25-USER-MANUAL.md) for OS-specific first-launch instructions (Windows SmartScreen / macOS Gatekeeper).
+Builds are currently unsigned. First-launch steps for Windows SmartScreen and macOS Gatekeeper are in [docs/25-USER-MANUAL.md](docs/25-USER-MANUAL.md).
 
----
-
-<h2 id="architecture--tech-stack">Architecture &amp; Tech Stack</h2>
+## Architecture
 
 ```mermaid
 flowchart LR
-  UI["Renderer UI\nReact 18 + CSS Tokens\nGSAP / Anime.js / Lenis"] -->|Typed API calls| Preload["Preload Bridge\ncontextBridge + Zod IPC"]
-  Preload -->|Validated IPC| Main["Electron Main\nTray, Scheduler, Dialogs"]
-  Main --> Core["Pure src/core/\nCalculators, Scale Engine,\n.splanner Codec, Services"]
+  UI["Renderer UI\nReact 18 + CSS Tokens\nTiptap / pdfjs / Motion"] -->|Typed API| Preload["Preload Bridge\ncontextBridge + Zod IPC"]
+  Preload -->|Validated IPC| Main["Electron Main\nScheduler, Tray, Focus Guard,\nDialogs, Library Storage"]
+  Main --> Core["Pure src/core/\nCalculators, Scale Engine,\nBlocker Rules, .splanner Codec"]
   Main --> DB["Local SQLite\nbetter-sqlite3 + Migrations"]
 ```
 
-- **Strict Layer Boundaries**: `src/core/` never imports `electron`, `react`, or `better-sqlite3` (`pnpm check:boundaries`).
-- **UI Replaceability**: `src/renderer/ui/` and `src/renderer/theme/` communicate exclusively through CSS custom properties and `window.studyPlanner`.
+UI components stay in `src/renderer/ui/` and `src/renderer/theme/` using CSS custom properties so the visual layer can be swapped without modifying core or main-process code.
 
-| Layer | Technologies |
+| Layer | Libraries and tools |
 | :--- | :--- |
-| **Runtime &amp; Bundling** | Electron 33, `electron-vite`, `electron-builder`, Node.js 20+ LTS, `pnpm` |
-| **Renderer** | React 18, TypeScript (`strict`), Zustand, CSS Design Tokens, GSAP, Anime.js, Lenis, bundled `@fontsource-variable` (Inter, Fraunces, JetBrains Mono) |
-| **Main &amp; Storage** | Node.js, `better-sqlite3` with SQL migrations (`migrations/`), AES-256-GCM `.splanner` codec, rotating local logger |
-| **Security** | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `zod` IPC validation, strict offline CSP |
-| **i18n &amp; QA** | `i18next` + `react-i18next` (7 locales × 5 namespaces), Vitest, ESLint, Prettier |
+| Runtime and packaging | Electron 33, `electron-vite`, `electron-builder`, Node.js 20+ LTS, `pnpm` |
+| Renderer | React 18, TypeScript (strict), Zustand, CSS tokens, GSAP, Anime.js, Lenis, bundled `@fontsource-variable` (Inter, Fraunces, JetBrains Mono) |
+| Documents and Library | `pdfjs-dist`, Tiptap, `mammoth`, `docx`, `exceljs`, `pptxgenjs`, `jszip` |
+| Main process and data | Node.js, `better-sqlite3`, versioned SQL migrations, `AES-256-GCM` `.splanner` codec, rotating local logger, Win32 / UI Automation Focus Guard |
+| Security | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `zod` IPC validation, strict offline CSP |
+| Localization and checks | `i18next`, `react-i18next` (7 locales x 5 namespaces), Vitest, ESLint, Prettier |
 
----
+## Building from source
 
-<h2 id="development">Development &amp; Packaging</h2>
-
-Requires **Node.js 20+ LTS**, **pnpm**, and C++ build tools for compiling `better-sqlite3` (see [docs/20-DEV-ENVIRONMENT-SETUP.md](docs/20-DEV-ENVIRONMENT-SETUP.md)).
-
-### Setup &amp; Local Dev
+Install Node.js 20+ LTS, `pnpm`, and the native C++ build toolchain required by `better-sqlite3` (see [docs/20-DEV-ENVIRONMENT-SETUP.md](docs/20-DEV-ENVIRONMENT-SETUP.md)).
 
 ```bash
 pnpm install             # Install dependencies and rebuild better-sqlite3 for Electron
-pnpm dev                 # Launch Electron + Vite in dev mode
+pnpm dev                 # Start Electron + Vite in development mode
 ```
 
-### Verification &amp; Tests
+Verification and test commands:
 
 ```bash
-pnpm lint                # ESLint across repository
-pnpm format:check        # Prettier formatting check
-pnpm typecheck           # Strict TypeScript check (node & web configs)
-pnpm check:boundaries    # Ensure src/core/ has zero Electron/React/OS imports
-pnpm check:i18n          # Ensure 100% key and {{param}} parity across 7 locales
-pnpm test                # Run Vitest unit & SQLite integration suite
-pnpm build               # Build production main/preload/renderer bundles to out/
-pnpm check:offline       # Audit out/ for zero runtime network URLs or auto-updaters
+pnpm lint                # ESLint across the repository
+pnpm format:check        # Prettier check
+pnpm typecheck           # Strict TypeScript check (node and web configs)
+pnpm check:boundaries    # Verify src/core/ stays isolated from Electron/React/OS modules
+pnpm check:i18n          # Verify key and parameter parity across all 7 locales
+pnpm test                # Run Vitest unit and SQLite integration tests
+pnpm build               # Build production bundles into out/
+pnpm check:offline       # Confirm zero runtime external URLs or auto-updaters in out/
 ```
 
-### Packaging Installers
+Packaging commands:
 
 ```bash
-pnpm pack:win            # Windows x64 NSIS (.exe) & portable (.zip)
-pnpm pack:win:all        # Windows x64 + arm64 (.exe & .zip)
-pnpm pack:mac            # macOS x64 / arm64 / universal (.dmg & .pkg) [macOS host]
-pnpm pack:linux          # Linux x64 (.deb & .rpm) [Linux host]
-pnpm pack:linux:arm64    # Linux arm64 (.deb & .rpm) [Linux arm64 host]
-pnpm verify:arch         # Verify native binary & better_sqlite3.node architectures
+pnpm pack:win            # Windows x64 NSIS (.exe) and portable (.zip)
+pnpm pack:win:all        # Windows x64 and arm64 (.exe and .zip)
+pnpm pack:mac            # macOS x64, arm64, and universal (.dmg and .pkg) [macOS host]
+pnpm pack:linux          # Linux x64 (.deb and .rpm) [Linux host]
+pnpm pack:linux:arm64    # Linux arm64 (.deb and .rpm) [Linux arm64 host]
+pnpm verify:arch         # Verify native binary and better_sqlite3.node architectures
 ```
 
-### Repository Structure
+Directory layout: `src/core/` (pure domain logic), `src/main/` (Electron process and SQLite), `src/preload/` (`contextBridge` API), `src/shared/` (DTOs, schemas, i18n helpers, holidays), `src/renderer/` (React views and tokens), `src/locales/` (7 JSON locales), `migrations/` (SQL DDL), `tests/` (Vitest suites), `scripts/` (audit and packaging scripts), and `docs/` (specs, presets, screenshots, manual).
 
-- `src/core/` — Pure domain logic, scale engine, multi-curriculum calculators, scheduler, and `.splanner` codec
-- `src/main/` — Electron main process, SQLite repositories, migrations, backups, tray, autostart, notifications, IPC
-- `src/preload/` — Sandboxed `contextBridge` API (`window.studyPlanner`)
-- `src/shared/` — Shared TypeScript DTOs, Zod schemas, i18n setup &amp; formatters, public holidays
-- `src/renderer/` — React app shell, custom titlebar, design tokens, UI primitives, and feature views
-- `src/locales/` — Bundled translations (`en`, `vi`, `zh-CN`, `zh-TW`, `fr`, `de`, `es`)
-- `migrations/` — Versioned SQLite DDL migrations
-- `tests/` — Vitest unit and integration tests
-- `scripts/` — Architecture, i18n parity, offline audit, Windows PE resource hook, and arch verification scripts
-- `docs/` — Architecture, specs, implementation guides, presets reference, screenshots, and user manual
+## Documentation and license
 
----
-
-## Documentation &amp; License
-
-- [Documentation Index](docs/00-README-INDEX.md) — Architecture, data model, IPC contract, and execution docs
-- [Program Presets Reference](docs/41-PROGRAM-PRESETS.md) — Curriculum rules, formulas, and verification status
-- [User Manual](docs/25-USER-MANUAL.md) — Setup, modules, backups, and OS install guide
-- [Agent Rules](AGENTS.md) — Mandatory coding, offline, IPC, and architecture rules
-- [Changelog](CHANGELOG.md) · [License (MIT)](LICENSE)
+- [Documentation Index](docs/00-README-INDEX.md)
+- [Program Presets Reference](docs/41-PROGRAM-PRESETS.md)
+- [User Manual](docs/25-USER-MANUAL.md)
+- [Agent and Contributor Rules](AGENTS.md)
+- [Changelog](CHANGELOG.md)
+- [MIT License](LICENSE)
