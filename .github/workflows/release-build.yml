@@ -118,12 +118,23 @@ jobs:
         with:
           node-version: 20
           cache: pnpm
-      - name: Install rpmbuild tools
-        run: sudo apt-get update && sudo apt-get install -y rpm
+      - name: Install deb/rpm and native fpm tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm binutils ruby ruby-dev rubygems build-essential
+          sudo gem install --no-document fpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check:offline
-      - run: pnpm exec electron-builder --linux deb rpm --${{ matrix.arch }} --publish never
+      - name: Package Linux deb & rpm
+        env:
+          USE_SYSTEM_FPM: 'true'
+        run: |
+          set -o pipefail
+          pnpm exec electron-builder --linux deb rpm --${{ matrix.arch }} --publish never 2>&1 | tee /tmp/eb-linux.log || {
+            echo "::error::$(tail -n 25 /tmp/eb-linux.log | tr '\n' ' ')"
+            exit 1
+          }
       - run: node scripts/verify-arch.mjs --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v7
         with:

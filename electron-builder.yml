@@ -90,10 +90,9 @@ linux:
   maintainer: Study Planner Contributors <study-planner@users.noreply.github.com>
   artifactName: study-planner-${version}-linux-${arch}.${ext}
   desktop:
-    entry:
-      Name: Study Planner
-      Comment: Offline K-12+ multi-curriculum personal study planner
-      Categories: Education;
+    Name: Study Planner
+    Comment: Offline K-12+ multi-curriculum personal study planner
+    Categories: Education;
 
 deb:
   depends:
@@ -104,6 +103,8 @@ deb:
     - libasound2t64 | libasound2
 
 rpm:
+  fpm:
+    - --rpm-rpmbuild-define=_build_id_links none
   depends:
     - libnotify
     - libXtst

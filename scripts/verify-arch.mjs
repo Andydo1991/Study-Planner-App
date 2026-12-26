@@ -42,6 +42,20 @@ function findFileRecursive(dir, fileName) {
   return null;
 }
 
+function findAllFilesRecursive(dir, fileName, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    const st = statSync(full);
+    if (st.isDirectory()) {
+      findAllFilesRecursive(full, fileName, out);
+    } else if (entry === fileName) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
 function readPeMachine(filePath) {
   const buf = readFileSync(filePath);
   if (buf.readUInt16LE(0) !== 0x5a4d) throw new Error(`${filePath} is not a valid PE binary`);
@@ -121,23 +135,41 @@ if (target === 'win-x64' || target === 'win-arm64') {
   const folder =
     target === 'mac-universal' ? 'mac-universal' : target === 'mac-arm64' ? 'mac-arm64' : 'mac';
   const appDir = join(DIST_DIR, folder, 'Study Planner.app');
-  const nodePath = findFileRecursive(appDir, 'better_sqlite3.node');
-  if (!nodePath) {
+  const mainExe = join(appDir, 'Contents', 'MacOS', 'Study Planner');
+  if (!existsSync(mainExe)) {
+    console.error(`Missing macOS executable at ${mainExe}`);
+    process.exit(1);
+  }
+  const exeArchs = readMachoArchs(mainExe);
+  const nodePaths = findAllFilesRecursive(appDir, 'better_sqlite3.node');
+  if (nodePaths.length === 0) {
     console.error(`Missing better_sqlite3.node in ${appDir}`);
     process.exit(1);
   }
-  const archs = readMachoArchs(nodePath);
-  if (target === 'mac-universal' && !(archs.includes('x86_64') && archs.includes('arm64'))) {
-    console.error(`Universal binary missing slice: ${archs.join(', ')}`);
+  const nodeArchSet = new Set();
+  for (const p of nodePaths) {
+    const a = readMachoArchs(p);
+    console.log(`Found ${p}: [${a.join(', ')}]`);
+    for (const item of a) nodeArchSet.add(item);
+  }
+  const nodeArchs = [...nodeArchSet];
+  if (target === 'mac-universal') {
+    if (!(exeArchs.includes('x86_64') && exeArchs.includes('arm64'))) {
+      console.error(`Universal main executable missing slice: [${exeArchs.join(', ')}]`);
+      process.exit(1);
+    }
+    if (!(nodeArchSet.has('x86_64') && nodeArchSet.has('arm64'))) {
+      console.error(`Universal better_sqlite3.node missing slice across ${nodePaths.length} file(s): [${nodeArchs.join(', ')}]`);
+      process.exit(1);
+    }
+  }
+  if (target === 'mac-x64' && (!exeArchs.includes('x86_64') || !nodeArchSet.has('x86_64'))) {
+    console.error(`mac-x64 arch mismatch: exe=[${exeArchs.join(', ')}], node=[${nodeArchs.join(', ')}]`);
     process.exit(1);
   }
-  if (target === 'mac-x64' && !archs.includes('x86_64')) {
-    console.error(`mac-x64 arch mismatch: ${archs.join(', ')}`);
+  if (target === 'mac-arm64' && (!exeArchs.includes('arm64') || !nodeArchSet.has('arm64'))) {
+    console.error(`mac-arm64 arch mismatch: exe=[${exeArchs.join(', ')}], node=[${nodeArchs.join(', ')}]`);
     process.exit(1);
   }
-  if (target === 'mac-arm64' && !archs.includes('arm64')) {
-    console.error(`mac-arm64 arch mismatch: ${archs.join(', ')}`);
-    process.exit(1);
-  }
-  console.log(`verify-arch passed (${target}): better_sqlite3.node=[${archs.join(', ')}]`);
+  console.log(`verify-arch passed (${target}): exe=[${exeArchs.join(', ')}], better_sqlite3.node=[${nodeArchs.join(', ')}] (${nodePaths.length} file(s))`);
 }
