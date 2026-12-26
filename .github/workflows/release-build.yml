@@ -86,10 +86,32 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check:offline
+      - name: Build universal fat better_sqlite3.node with lipo
+        if: matrix.arch == 'universal'
+        run: |
+          NODE_BIN=$(node -p "require.resolve('better-sqlite3/build/Release/better_sqlite3.node')" 2>/dev/null || find node_modules -path "*better-sqlite3/build/Release/better_sqlite3.node" -print -quit)
+          test -n "$NODE_BIN" && test -f "$NODE_BIN"
+          pnpm exec electron-builder install-app-deps --arch=x64
+          cp "$NODE_BIN" /tmp/better_sqlite3_x64.node
+          pnpm exec electron-builder install-app-deps --arch=arm64
+          cp "$NODE_BIN" /tmp/better_sqlite3_arm64.node
+          lipo -create /tmp/better_sqlite3_x64.node /tmp/better_sqlite3_arm64.node -output "$NODE_BIN"
+          lipo -archs "$NODE_BIN"
       - name: Package macOS dmg & pkg
         # Signing/notarization placeholders: CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
-        run: pnpm exec electron-builder --mac dmg pkg --${{ matrix.arch }} --publish never
-      - run: node scripts/verify-arch.mjs --target ${{ matrix.target }}
+        run: |
+          if [ "${{ matrix.arch }}" = "universal" ]; then
+            pnpm exec electron-builder --mac dmg pkg --universal --c.npmRebuild=false --publish never
+          else
+            pnpm exec electron-builder --mac dmg pkg --${{ matrix.arch }} --publish never
+          fi
+      - name: Verify macOS architecture
+        run: |
+          set -o pipefail
+          node scripts/verify-arch.mjs --target ${{ matrix.target }} 2>&1 | tee /tmp/verify-mac.log || {
+            echo "::error::$(tail -n 20 /tmp/verify-mac.log | tr '\n' ' ')"
+            exit 1
+          }
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}
