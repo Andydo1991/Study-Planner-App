@@ -61,6 +61,7 @@ function VietnamComboHelper({ prog }: { prog: ProgramGradesSummaryDto }): JSX.El
             <button
               key={s.subjectId}
               type="button"
+              title={s.subjectName}
               className={`sp-cal-region-btn ${active ? 'is-active' : ''}`}
               onClick={() => toggle(s.subjectId)}
             >

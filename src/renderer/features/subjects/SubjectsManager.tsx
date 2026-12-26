@@ -228,10 +228,22 @@ export function SubjectsManager(): JSX.Element {
           ) : (
             activeSubjects.map((s, idx) => {
               const counts = countsMap[s.id];
+              const subMeta = [
+                [s.teacher, s.room].filter(Boolean).join(' \u00b7 '),
+                counts && counts.total > 0
+                  ? t('modules:subjects.linkedSummary', {
+                      tasks: counts.tasks,
+                      exams: counts.exams,
+                      classes: counts.timetableSlots,
+                    })
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' \u00b7 ');
               return (
-                <div key={s.id} className="sp-list-item">
-                  <div className="sp-stack" style={{ gap: '2px', flex: 1 }}>
-                    <div className="sp-row" style={{ flexWrap: 'wrap' }}>
+                <div key={s.id} className="sp-list-item" style={{ flexWrap: 'nowrap' }}>
+                  <div className="sp-stack" style={{ gap: '2px', flex: 1, minWidth: 0, overflow: 'hidden' }}>
+                    <div className="sp-row-nowrap" style={{ minWidth: 0 }}>
                       <SubjectBadge
                         name={s.name}
                         shortName={s.shortName}
@@ -254,23 +266,53 @@ export function SubjectsManager(): JSX.Element {
                         </Badge>
                       ) : null}
                       {s.countsTowardTotal ? (
-                        <span className="sp-muted" style={{ fontSize: 'var(--text-xs)' }}>
+                        <span className="sp-muted sp-truncate" style={{ fontSize: 'var(--text-xs)' }}>
                           {t('modules:subjects.countedLabel')}
                         </span>
                       ) : null}
                     </div>
-                    <div className="sp-muted" style={{ fontSize: 'var(--text-xs)' }}>
-                      {[s.teacher, s.room].filter(Boolean).join(' \u00b7 ')}
-                      {counts && counts.total > 0
-                        ? `${s.teacher || s.room ? ' \u00b7 ' : ''}${t('modules:subjects.linkedSummary', {
-                            tasks: counts.tasks,
-                            exams: counts.exams,
-                            classes: counts.timetableSlots,
-                          })}`
-                        : ''}
-                    </div>
+                    {s.teacher || s.room || (counts && counts.total > 0) ? (
+                      <div
+                        className="sp-meta-row"
+                        style={{ fontSize: 'var(--text-xs)' }}
+                        title={subMeta}
+                      >
+                        {s.teacher ? (
+                          <span className="sp-muted sp-meta-flex" dir="auto" style={{ fontSize: 'inherit' }}>
+                            {s.teacher}
+                          </span>
+                        ) : null}
+                        {s.teacher && s.room ? (
+                          <span className="sp-meta-sep" aria-hidden="true">
+                            ·
+                          </span>
+                        ) : null}
+                        {s.room ? (
+                          <span className="sp-muted sp-meta-keep num" dir="auto" style={{ fontSize: 'inherit' }}>
+                            {s.room}
+                          </span>
+                        ) : null}
+                        {(s.teacher || s.room) && counts && counts.total > 0 ? (
+                          <span className="sp-meta-sep" aria-hidden="true">
+                            ·
+                          </span>
+                        ) : null}
+                        {counts && counts.total > 0 ? (
+                          <span
+                            className="sp-muted"
+                            style={{ fontSize: 'inherit', flexShrink: 0, whiteSpace: 'nowrap' }}
+                          >
+                            {t('modules:subjects.linkedSummary', {
+                              tasks: counts.tasks,
+                              exams: counts.exams,
+                              classes: counts.timetableSlots,
+                            })}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
-                  <div className="sp-row">
+                  <div className="sp-row-nowrap" style={{ flexShrink: 0 }}>
                     <Button
                       variant="ghost"
                       iconOnly
@@ -328,9 +370,11 @@ export function SubjectsManager(): JSX.Element {
             <div className="sp-stack" style={{ marginTop: 'var(--space-2)' }}>
               <strong>{t('modules:subjects.archivedSection')}</strong>
               {archivedSubjects.map((s) => (
-                <div key={s.id} className="sp-list-item">
-                  <SubjectBadge name={s.name} color={s.color} level={s.level} showLevel />
-                  <div className="sp-row">
+                <div key={s.id} className="sp-list-item" style={{ flexWrap: 'nowrap' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <SubjectBadge name={s.name} color={s.color} level={s.level} showLevel />
+                  </div>
+                  <div className="sp-row-nowrap" style={{ flexShrink: 0 }}>
                     <Button
                       variant="secondary"
                       size="sm"

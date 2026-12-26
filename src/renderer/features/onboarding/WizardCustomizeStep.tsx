@@ -64,8 +64,9 @@ export function WizardCustomizeStep({
           {MODULE_OPTIONS.map((mod) => (
             <label
               key={mod.id}
-              className="sp-row"
+              className="sp-row-nowrap"
               style={{
+                minHeight: 42,
                 padding: 'var(--space-2) var(--space-3)',
                 borderRadius: 'var(--radius-md)',
                 border: '1px solid var(--border)',
@@ -78,7 +79,9 @@ export function WizardCustomizeStep({
                 checked={enabledModules.includes(mod.id)}
                 onChange={() => onToggleModule(mod.id)}
               />
-              <span>{t(mod.labelKey)}</span>
+              <span className="sp-truncate" title={t(mod.labelKey)}>
+                {t(mod.labelKey)}
+              </span>
             </label>
           ))}
         </div>

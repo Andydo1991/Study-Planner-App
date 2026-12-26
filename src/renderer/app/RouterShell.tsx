@@ -240,11 +240,15 @@ export function RouterShell({
       <div className="sp-main-col">
         <header className="sp-topbar">
           <div className="sp-title-group">
-            <h1 className="sp-page-title">{pageTitle}</h1>
+            <h1 className="sp-page-title" title={pageTitle}>
+              {pageTitle}
+            </h1>
             <div ref={stripeRef} key={activeRoute} className="sp-title-stripe" aria-hidden="true" />
           </div>
-          <div className="sp-row" style={{ gap: 'var(--space-3)' }}>
-            <span className="sp-caption num">{formattedDate}</span>
+          <div className="sp-row" style={{ gap: 'var(--space-3)', flexWrap: 'nowrap', flexShrink: 0 }}>
+            <span className="sp-caption num" style={{ whiteSpace: 'nowrap' }}>
+              {formattedDate}
+            </span>
             {showWeekBadge ? <Badge tone="accent">{weekBadgeLabel}</Badge> : null}
             <button
               type="button"
@@ -252,9 +256,9 @@ export function RouterShell({
               onClick={onOpenSearch}
               aria-label={searchPlaceholder}
             >
-              <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+              <span className="sp-row-nowrap">
                 <Icon name="search" size={16} />
-                <span className="sp-muted" style={{ fontSize: 'var(--text-sm)' }}>
+                <span className="sp-muted sp-truncate" style={{ fontSize: 'var(--text-sm)' }}>
                   {searchPlaceholder}
                 </span>
               </span>

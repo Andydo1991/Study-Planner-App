@@ -13,11 +13,13 @@ export function Card({ title, actions, children, className = '' }: CardProps): J
       {(title || actions) && (
         <header className="sp-card-header">
           {title ? (
-            <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 600 }}>{title}</h3>
+            <h3 className="sp-card-title" title={title} dir="auto">
+              {title}
+            </h3>
           ) : (
             <span />
           )}
-          {actions ? <div className="sp-row">{actions}</div> : null}
+          {actions ? <div className="sp-card-actions">{actions}</div> : null}
         </header>
       )}
       {children}

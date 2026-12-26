@@ -170,8 +170,14 @@ export function HomeworkView(): JSX.Element {
             return (
               <Card key={task.id}>
                 <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
-                  <div className="sp-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div className="sp-row" style={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
+                  <div
+                    className="sp-row"
+                    style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}
+                  >
+                    <div
+                      className="sp-row"
+                      style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'nowrap' }}
+                    >
                       <input
                         type="checkbox"
                         style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
@@ -186,10 +192,12 @@ export function HomeworkView(): JSX.Element {
                       >
                         <strong
                           dir="auto"
+                          className="sp-truncate"
+                          title={task.title}
                           style={{
+                            width: '100%',
                             textDecoration: task.status === 'completed' ? 'line-through' : 'none',
                             color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
-                            wordBreak: 'break-word',
                           }}
                         >
                           {task.title}
@@ -201,7 +209,7 @@ export function HomeworkView(): JSX.Element {
                         ) : null}
                       </button>
                     </div>
-                    <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <div className="sp-row-nowrap" style={{ flexShrink: 0 }}>
                       {subj ? (
                         <SubjectBadge
                           name={subj.name}
@@ -284,11 +292,14 @@ export function HomeworkView(): JSX.Element {
 
                   <div className="sp-stack" style={{ paddingLeft: 'var(--space-8)', gap: 'var(--space-2)' }}>
                     {task.subtasks.map((st) => (
-                      <div key={st.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                        <label className="sp-row" style={{ cursor: 'pointer', gap: 'var(--space-2)' }}>
+                      <div key={st.id} className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
+                        <label
+                          className="sp-row-nowrap"
+                          style={{ cursor: 'pointer', flex: 1, minWidth: 0 }}
+                        >
                           <input
                             type="checkbox"
-                            style={{ width: 16, height: 16 }}
+                            style={{ width: 16, height: 16, flexShrink: 0 }}
                             checked={st.isCompleted}
                             onChange={async () => {
                               await window.studyPlanner.tasks.upsertSubtask({
@@ -301,6 +312,9 @@ export function HomeworkView(): JSX.Element {
                             }}
                           />
                           <span
+                            className="sp-truncate"
+                            dir="auto"
+                            title={st.title}
                             style={{
                               textDecoration: st.isCompleted ? 'line-through' : 'none',
                               color: st.isCompleted ? 'var(--text-muted)' : 'var(--text)',

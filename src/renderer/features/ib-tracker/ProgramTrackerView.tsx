@@ -137,7 +137,7 @@ export function ProgramTrackerView({ program }: ProgramTrackerViewProps): JSX.El
                 key={item.id}
                 title={item.title}
                 actions={
-                  <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                  <div className="sp-row-nowrap">
                     {item.targetDate ? <Badge>{item.targetDate}</Badge> : null}
                     {subj ? (
                       <SubjectBadge
@@ -147,26 +147,28 @@ export function ProgramTrackerView({ program }: ProgramTrackerViewProps): JSX.El
                         compact
                       />
                     ) : null}
-                    <Select
-                      value={item.status}
-                      onChange={async (e) => {
-                        await window.studyPlanner.programs.upsertTrackerItem({
-                          id: item.id,
-                          programId: item.programId,
-                          templateKey: item.templateKey,
-                          subjectId: item.subjectId,
-                          title: item.title,
-                          targetDate: item.targetDate,
-                          status: e.target.value as IbItemStatus,
-                          notes: item.notes,
-                          milestones: item.milestones,
-                        });
-                        bumpDataRevision();
-                      }}
-                      options={(
-                        ['not_started', 'in_progress', 'submitted', 'completed'] as IbItemStatus[]
-                      ).map((st) => ({ value: st, label: t(`modules:ibTracker.statuses.${st}`) }))}
-                    />
+                    <div style={{ width: 148, flexShrink: 0 }}>
+                      <Select
+                        value={item.status}
+                        onChange={async (e) => {
+                          await window.studyPlanner.programs.upsertTrackerItem({
+                            id: item.id,
+                            programId: item.programId,
+                            templateKey: item.templateKey,
+                            subjectId: item.subjectId,
+                            title: item.title,
+                            targetDate: item.targetDate,
+                            status: e.target.value as IbItemStatus,
+                            notes: item.notes,
+                            milestones: item.milestones,
+                          });
+                          bumpDataRevision();
+                        }}
+                        options={(
+                          ['not_started', 'in_progress', 'submitted', 'completed'] as IbItemStatus[]
+                        ).map((st) => ({ value: st, label: t(`modules:ibTracker.statuses.${st}`) }))}
+                      />
+                    </div>
                     <Button
                       variant="ghost"
                       iconOnly
@@ -187,11 +189,15 @@ export function ProgramTrackerView({ program }: ProgramTrackerViewProps): JSX.El
                   ) : null}
 
                   {item.milestones.map((ms) => (
-                    <label key={ms.id} className="sp-list-item" style={{ cursor: 'pointer' }}>
-                      <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <label
+                      key={ms.id}
+                      className="sp-list-item"
+                      style={{ cursor: 'pointer', flexWrap: 'nowrap' }}
+                    >
+                      <span className="sp-row-nowrap" style={{ flex: 1, minWidth: 0 }}>
                         <input
                           type="checkbox"
-                          style={{ width: 16, height: 16 }}
+                          style={{ width: 16, height: 16, flexShrink: 0 }}
                           checked={ms.isCompleted}
                           onChange={async (e) => {
                             const nextMs = item.milestones.map((x) =>
@@ -212,6 +218,9 @@ export function ProgramTrackerView({ program }: ProgramTrackerViewProps): JSX.El
                           }}
                         />
                         <span
+                          className="sp-truncate"
+                          dir="auto"
+                          title={ms.title}
                           style={{
                             textDecoration: ms.isCompleted ? 'line-through' : 'none',
                             color: ms.isCompleted ? 'var(--text-muted)' : 'var(--text)',

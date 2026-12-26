@@ -512,6 +512,7 @@ export function CalendarView(): JSX.Element {
                       key={ev.id}
                       className={`sp-cal-chip ${ev.done ? 'is-done' : ''} ${ev.kind === 'holiday' ? 'is-holiday' : ''}`.trim()}
                       style={{ '--chip-color': ev.color } as CSSProperties}
+                      title={ev.title}
                       dir="auto"
                     >
                       {ev.title}
@@ -538,11 +539,16 @@ export function CalendarView(): JSX.Element {
               {selectedEvents.map((ev) => {
                 if (ev.kind === 'holiday') {
                   return (
-                    <div key={ev.id} className="sp-divider-row">
+                    <div key={ev.id} className="sp-divider-row" style={{ flexWrap: 'nowrap' }}>
                       <div className="sp-stack" style={{ gap: 4, minWidth: 0, flex: 1 }}>
-                        <span className="sp-row" style={{ gap: 'var(--space-2)', minWidth: 0 }}>
+                        <span className="sp-row-nowrap">
                           <span className="sp-cal-dot" style={{ background: ev.color }} />
-                          <span dir="auto" style={{ color: 'var(--text)', fontWeight: 500 }}>
+                          <span
+                            className="sp-truncate"
+                            dir="auto"
+                            title={ev.title}
+                            style={{ color: 'var(--text)', fontWeight: 500 }}
+                          >
                             {ev.title}
                           </span>
                         </span>
@@ -572,11 +578,17 @@ export function CalendarView(): JSX.Element {
                       key={ev.id}
                       type="button"
                       className="sp-divider-row sp-cal-event"
+                      style={{ flexWrap: 'nowrap' }}
                       onClick={() => setHolidaysModalOpen(true)}
                     >
-                      <span className="sp-row" style={{ gap: 'var(--space-2)', minWidth: 0 }}>
+                      <span className="sp-row-nowrap" style={{ flex: 1, minWidth: 0 }}>
                         <span className="sp-cal-dot" style={{ background: ev.color }} />
-                        <span dir="auto" style={{ textAlign: 'left', color: 'var(--text)' }}>
+                        <span
+                          className="sp-truncate"
+                          dir="auto"
+                          title={ev.title}
+                          style={{ textAlign: 'left', color: 'var(--text)' }}
+                        >
                           {ev.title}
                         </span>
                       </span>
@@ -590,7 +602,7 @@ export function CalendarView(): JSX.Element {
                     key={ev.id}
                     type="button"
                     className="sp-divider-row sp-cal-event"
-                    style={{ alignItems: 'flex-start' }}
+                    style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}
                     onClick={() => {
                       if (ev.kind === 'task' && ev.taskId) {
                         setViewingTaskId(ev.taskId);
@@ -600,8 +612,8 @@ export function CalendarView(): JSX.Element {
                     }}
                   >
                     <span
-                      className="sp-row"
-                      style={{ gap: 'var(--space-2)', minWidth: 0, flex: 1, alignItems: 'flex-start' }}
+                      className="sp-row-nowrap"
+                      style={{ minWidth: 0, flex: 1, alignItems: 'flex-start' }}
                     >
                       <span
                         className="sp-cal-dot"
@@ -610,11 +622,12 @@ export function CalendarView(): JSX.Element {
                       <span className="sp-stack" style={{ gap: 2, minWidth: 0, flex: 1 }}>
                         <span
                           dir="auto"
+                          className="sp-truncate"
+                          title={ev.title}
                           style={{
                             textAlign: 'left',
                             textDecoration: ev.done ? 'line-through' : 'none',
                             color: ev.done ? 'var(--text-muted)' : 'var(--text)',
-                            wordBreak: 'break-word',
                           }}
                         >
                           {ev.title}
@@ -626,7 +639,7 @@ export function CalendarView(): JSX.Element {
                         ) : null}
                       </span>
                     </span>
-                    <span className="sp-row" style={{ gap: 'var(--space-2)', flexShrink: 0 }}>
+                    <span className="sp-row-nowrap" style={{ flexShrink: 0 }}>
                       {ev.done ? (
                         <Badge tone="success">{t('modules:calendar.done')}</Badge>
                       ) : ev.dateKey < todayKey ? (

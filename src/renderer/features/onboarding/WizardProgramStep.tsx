@@ -129,11 +129,15 @@ export function WizardProgramStep({
                 gap: 4,
               }}
             >
-              <div className="sp-row" style={{ justifyContent: 'space-between', width: '100%' }}>
-                <strong style={{ fontSize: 'var(--text-sm)', color: 'var(--text)' }}>
+              <div className="sp-row-nowrap" style={{ justifyContent: 'space-between', width: '100%' }}>
+                <strong
+                  className="sp-truncate"
+                  style={{ fontSize: 'var(--text-sm)', color: 'var(--text)', flex: 1 }}
+                  title={t(preset.nameKey)}
+                >
                   {t(preset.nameKey)}
                 </strong>
-                <div className="sp-row" style={{ gap: 4 }}>
+                <div className="sp-row-nowrap" style={{ gap: 4, flexShrink: 0 }}>
                   <Badge tone="neutral">
                     {t(`modules:programs.educationLevels.${preset.educationLevel}`)}
                   </Badge>
@@ -142,7 +146,11 @@ export function WizardProgramStep({
                   </Badge>
                 </div>
               </div>
-              <span className="sp-caption" style={{ textAlign: 'left' }}>
+              <span
+                className="sp-caption sp-clamp-2"
+                style={{ textAlign: 'left' }}
+                title={t(preset.descriptionKey)}
+              >
                 {t(preset.descriptionKey)}
               </span>
             </button>

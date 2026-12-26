@@ -226,6 +226,13 @@ export function IbTrackerView(): JSX.Element {
               <EmptyState icon="ib-tracker" title={t('modules:ibTracker.cas.empty')} />
             ) : (
               <table className="sp-table">
+                <colgroup>
+                  <col style={{ width: '116px' }} />
+                  <col style={{ width: '132px' }} />
+                  <col />
+                  <col style={{ width: '76px' }} />
+                  <col style={{ width: '56px' }} />
+                </colgroup>
                 <thead>
                   <tr>
                     <th>{t('common:labels.date')}</th>
@@ -242,9 +249,15 @@ export function IbTrackerView(): JSX.Element {
                       <td>
                         <Badge tone="accent">{t(`modules:ibTracker.cas.${log.strand}`)}</Badge>
                       </td>
-                      <td>
-                        <strong>{log.title}</strong>
-                        {log.reflection ? <div className="sp-caption">{log.reflection}</div> : null}
+                      <td title={log.reflection ? `${log.title} — ${log.reflection}` : log.title}>
+                        <strong className="sp-truncate" dir="auto">
+                          {log.title}
+                        </strong>
+                        {log.reflection ? (
+                          <div className="sp-caption sp-truncate" dir="auto">
+                            {log.reflection}
+                          </div>
+                        ) : null}
                       </td>
                       <td className="num" style={{ textAlign: 'right', fontWeight: 600 }}>
                         {log.hours}h
@@ -293,7 +306,7 @@ export function IbTrackerView(): JSX.Element {
                 key={item.id}
                 title={item.title}
                 actions={
-                  <div className="sp-row">
+                  <div className="sp-row-nowrap">
                     {subj ? (
                       <SubjectBadge
                         name={subj.name}
@@ -302,23 +315,25 @@ export function IbTrackerView(): JSX.Element {
                         compact
                       />
                     ) : null}
-                    <Select
-                      value={item.status}
-                      onChange={async (e) => {
-                        await window.studyPlanner.ib.upsertCoreItem({
-                          id: item.id,
-                          category: item.category,
-                          subjectId: item.subjectId,
-                          title: item.title,
-                          targetDate: item.targetDate,
-                          status: e.target.value as IbItemStatus,
-                        });
-                        bumpDataRevision();
-                      }}
-                      options={(
-                        ['not_started', 'in_progress', 'submitted', 'completed'] as IbItemStatus[]
-                      ).map((st) => ({ value: st, label: t(`modules:ibTracker.statuses.${st}`) }))}
-                    />
+                    <div style={{ width: 148, flexShrink: 0 }}>
+                      <Select
+                        value={item.status}
+                        onChange={async (e) => {
+                          await window.studyPlanner.ib.upsertCoreItem({
+                            id: item.id,
+                            category: item.category,
+                            subjectId: item.subjectId,
+                            title: item.title,
+                            targetDate: item.targetDate,
+                            status: e.target.value as IbItemStatus,
+                          });
+                          bumpDataRevision();
+                        }}
+                        options={(
+                          ['not_started', 'in_progress', 'submitted', 'completed'] as IbItemStatus[]
+                        ).map((st) => ({ value: st, label: t(`modules:ibTracker.statuses.${st}`) }))}
+                      />
+                    </div>
                   </div>
                 }
               >
@@ -327,11 +342,15 @@ export function IbTrackerView(): JSX.Element {
                     <ProgressBar percent={msPct} label={`${doneMs}/${item.milestones.length}`} />
                   ) : null}
                   {item.milestones.map((ms) => (
-                    <label key={ms.id} className="sp-list-item" style={{ cursor: 'pointer' }}>
-                      <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <label
+                      key={ms.id}
+                      className="sp-list-item"
+                      style={{ cursor: 'pointer', flexWrap: 'nowrap' }}
+                    >
+                      <span className="sp-row-nowrap" style={{ flex: 1, minWidth: 0 }}>
                         <input
                           type="checkbox"
-                          style={{ width: 16, height: 16 }}
+                          style={{ width: 16, height: 16, flexShrink: 0 }}
                           checked={ms.isCompleted}
                           onChange={async () => {
                             await window.studyPlanner.ib.upsertMilestone({
@@ -345,6 +364,9 @@ export function IbTrackerView(): JSX.Element {
                           }}
                         />
                         <span
+                          className="sp-truncate"
+                          dir="auto"
+                          title={ms.title}
                           style={{
                             textDecoration: ms.isCompleted ? 'line-through' : 'none',
                             color: ms.isCompleted ? 'var(--text-muted)' : 'var(--text)',
@@ -354,7 +376,9 @@ export function IbTrackerView(): JSX.Element {
                         </span>
                       </span>
                       {ms.dueAt ? (
-                        <span className="sp-caption num">{ms.dueAt.slice(0, 10)}</span>
+                        <span className="sp-caption num" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+                          {ms.dueAt.slice(0, 10)}
+                        </span>
                       ) : null}
                     </label>
                   ))}

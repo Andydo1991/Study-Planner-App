@@ -20,7 +20,6 @@ import {
   ProgressRing,
   SkeletonList,
   Stagger,
-  SubjectBadge,
 } from '../../ui';
 import { TaskDetailModal } from '../homework/TaskDetailModal';
 import { TaskFormModal } from '../homework/TaskFormModal';
@@ -215,7 +214,7 @@ export function TodayDashboard(): JSX.Element {
               <h3 className="sp-display" style={{ color: 'var(--wine-title)' }}>
                 {t('modules:today.examChapterTitle')}
               </h3>
-              <p className="sp-muted" style={{ margin: 0 }}>
+              <p className="sp-muted sp-truncate" style={{ margin: 0 }} title={urgentExam.title}>
                 {urgentExam.title} ·{' '}
                 {formatRelativeDaysLocal(urgentExam.examAt, bootstrap.todayIso, locale)}
               </p>
@@ -260,27 +259,40 @@ export function TodayDashboard(): JSX.Element {
             <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
               {data.todayClasses.map(({ slot, subject }) => {
                 const isNow = slot.startTime <= nowHm && nowHm < slot.endTime;
+                const room = slot.roomOverride ?? subject.room;
+                const timeText = `${slot.startTime}–${slot.endTime}`;
                 return (
                   <div
                     key={slot.id}
                     className="sp-list-item"
                     style={
                       {
+                        flexWrap: 'nowrap',
                         '--subject-color': subject.color,
                         ...(isNow ? { background: 'var(--primary-tint)', borderColor: 'var(--primary)' } : {}),
                       } as CSSProperties
                     }
                   >
-                    <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                    <div className="sp-row-nowrap" style={{ flex: 1, minWidth: 0 }}>
                       {isNow ? <span className="sp-spark-dot" aria-hidden="true" /> : <span className="subject-dot" />}
-                      <strong dir="auto">{subject.name}</strong>
+                      <strong dir="auto" className="sp-truncate" title={subject.name}>
+                        {subject.name}
+                      </strong>
                       {isNow ? <Badge tone="warning">{t('modules:today.nowLabel')}</Badge> : null}
-                      {subject.shortName ? (
-                        <SubjectBadge name={subject.name} shortName={subject.shortName} color={subject.color} compact />
-                      ) : null}
                     </div>
-                    <span className="sp-caption num">
-                      {slot.startTime}–{slot.endTime} ({slot.roomOverride ?? subject.room ?? '—'})
+                    <span
+                      className="sp-row-nowrap"
+                      style={{ gap: 4, flexShrink: 0, maxWidth: '52%' }}
+                      title={room ? `${timeText} (${room})` : timeText}
+                    >
+                      <span className="sp-caption num" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+                        {timeText}
+                      </span>
+                      {room ? (
+                        <span className="sp-caption num sp-truncate" style={{ maxWidth: 96 }} dir="auto">
+                          ({room})
+                        </span>
+                      ) : null}
                     </span>
                   </div>
                 );
@@ -301,8 +313,15 @@ export function TodayDashboard(): JSX.Element {
             <div className="sp-stack" style={{ gap: 'var(--space-2)', marginBottom: 'var(--space-3)' }}>
               <Badge tone="danger">{t('modules:today.overdueTasks')}</Badge>
               {data.overdueTasks.map((task) => (
-                <div key={task.id} className="sp-list-item" style={{ alignItems: 'flex-start' }}>
-                  <div className="sp-row" style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
+                <div
+                  key={task.id}
+                  className="sp-list-item"
+                  style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}
+                >
+                  <div
+                    className="sp-row"
+                    style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'nowrap' }}
+                  >
                     <input
                       type="checkbox"
                       style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
@@ -315,7 +334,7 @@ export function TodayDashboard(): JSX.Element {
                       className="sp-task-trigger"
                       onClick={() => setViewingTaskId(task.id)}
                     >
-                      <span dir="auto" style={{ wordBreak: 'break-word' }}>
+                      <span dir="auto" className="sp-truncate" style={{ width: '100%' }} title={task.title}>
                         {task.title}
                       </span>
                       {task.description && task.description.trim() ? (
@@ -335,8 +354,15 @@ export function TodayDashboard(): JSX.Element {
           ) : (
             <div className="sp-divider-list">
               {data.dueTodayTasks.map((task) => (
-                <div key={task.id} className="sp-divider-row" style={{ alignItems: 'flex-start' }}>
-                  <div className="sp-row" style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
+                <div
+                  key={task.id}
+                  className="sp-divider-row"
+                  style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}
+                >
+                  <div
+                    className="sp-row"
+                    style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'nowrap' }}
+                  >
                     <input
                       type="checkbox"
                       style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
@@ -351,10 +377,12 @@ export function TodayDashboard(): JSX.Element {
                     >
                       <span
                         dir="auto"
+                        className="sp-truncate"
+                        title={task.title}
                         style={{
+                          width: '100%',
                           textDecoration: task.status === 'completed' ? 'line-through' : 'none',
                           color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
-                          wordBreak: 'break-word',
                         }}
                       >
                         {task.title}
@@ -391,8 +419,10 @@ export function TodayDashboard(): JSX.Element {
                   const tone = days <= 0 ? 'danger' : days <= 3 ? 'warning' : 'neutral';
                   return (
                     <div key={exam.id} className="sp-list-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-                      <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-                        <strong>{exam.title}</strong>
+                      <div className="sp-row-nowrap" style={{ justifyContent: 'space-between', width: '100%' }}>
+                        <strong className="sp-truncate" dir="auto" title={exam.title}>
+                          {exam.title}
+                        </strong>
                         <Badge tone={tone}>
                           <span className="num">
                             {formatRelativeDaysLocal(exam.examAt, bootstrap.todayIso, locale)}
@@ -440,12 +470,16 @@ export function TodayDashboard(): JSX.Element {
             return (
               <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
                 {rows.map((row) => (
-                  <div key={row.id} className="sp-list-item">
-                    <span className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                  <div key={row.id} className="sp-list-item" style={{ flexWrap: 'nowrap' }}>
+                    <span className="sp-row-nowrap" style={{ flex: 1, minWidth: 0 }}>
                       <Badge tone="accent">{row.badge}</Badge>
-                      <strong>{row.title}</strong>
+                      <strong className="sp-truncate" dir="auto" title={row.title}>
+                        {row.title}
+                      </strong>
                     </span>
-                    <span className="sp-caption num">{row.date ?? '—'}</span>
+                    <span className="sp-caption num" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+                      {row.date ?? '—'}
+                    </span>
                   </div>
                 ))}
               </div>

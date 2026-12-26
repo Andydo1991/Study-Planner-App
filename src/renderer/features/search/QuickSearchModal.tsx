@@ -94,15 +94,20 @@ export function QuickSearchModal({
                 key={`${r.type}-${r.id}`}
                 variant="ghost"
                 style={{
+                  width: '100%',
                   justifyContent: 'space-between',
                   background: idx === activeIndex ? 'var(--primary-tint)' : undefined,
                   color: idx === activeIndex ? 'var(--primary-text)' : undefined,
                 }}
                 onClick={() => selectResult(idx)}
               >
-                <span>{r.title}</span>
+                <span className="sp-truncate" style={{ flex: 1, textAlign: 'left' }} title={r.title}>
+                  {r.title}
+                </span>
                 <Badge tone={idx === activeIndex ? 'accent' : 'neutral'}>
-                  {r.subtitle || r.type}
+                  <span style={{ maxWidth: 140 }} className="sp-truncate">
+                    {r.subtitle || r.type}
+                  </span>
                 </Badge>
               </Button>
             ))}

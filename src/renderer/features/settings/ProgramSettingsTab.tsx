@@ -213,8 +213,8 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
               </button>
             ))}
           </div>
-          <div className="sp-row" style={{ alignItems: 'flex-end', gap: 'var(--space-2)' }}>
-            <div style={{ flex: 1 }}>
+          <div className="sp-row-nowrap" style={{ alignItems: 'flex-end' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <Select
                 label={t('settings:programs.primaryProgram')}
                 value={effectiveSwitchId}
@@ -272,8 +272,8 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
             />
           ) : null}
 
-          <div className="sp-row" style={{ alignItems: 'flex-end', gap: 'var(--space-2)' }}>
-            <div style={{ flex: 1 }}>
+          <div className="sp-row-nowrap" style={{ alignItems: 'flex-end' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <Select
                 label={t('settings:programs.addProgram')}
                 value={addPresetId}
@@ -311,7 +311,7 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
               key={prog.id}
               title={displayName}
               actions={
-                <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                <div className="sp-row-nowrap">
                   {isPrimary ? (
                     <Badge tone="accent">{t('settings:programs.primaryBadge')}</Badge>
                   ) : null}
@@ -320,7 +320,7 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
                       ? t('settings:programs.verifiedBadge')
                       : t('settings:programs.unverifiedBadge')}
                   </Badge>
-                  <span className="sp-caption num">
+                  <span className="sp-caption num" style={{ whiteSpace: 'nowrap' }}>
                     {t('settings:programs.lastReviewed', { date: prog.definition.lastReviewed })}
                   </span>
                 </div>
@@ -468,8 +468,8 @@ export function ProgramSettingsTab({ settings, onPatch }: ProgramSettingsTabProp
               </Button>
             </div>
           ))}
-          <div className="sp-row" style={{ alignItems: 'flex-end', gap: 'var(--space-2)' }}>
-            <div style={{ flex: 1 }}>
+          <div className="sp-row-nowrap" style={{ alignItems: 'flex-end' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <Input
                 label={t('settings:programs.termLabel')}
                 value={newTermLabel}

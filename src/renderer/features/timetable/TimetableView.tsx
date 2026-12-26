@@ -236,16 +236,21 @@ export function TimetableView(): JSX.Element {
                   <th
                     key={col.day}
                     className={`sp-tt-day-head ${col.isToday ? 'is-today' : ''} ${col.holiday ? 'is-holiday' : ''}`.trim()}
+                    title={col.holiday ? `${t(`common:weekdays.${col.day}`)} · ${col.holiday.title}` : undefined}
                   >
-                    <div className="sp-row" style={{ justifyContent: 'space-between', gap: 6 }}>
-                      <span>{t(`common:weekdays.${col.day}`)}</span>
-                      <span className="sp-caption num">{col.shortDate}</span>
+                    <div className="sp-tt-day-row">
+                      <span className="sp-tt-day-name">{t(`common:weekdays.${col.day}`)}</span>
+                      <span className="sp-row-nowrap" style={{ gap: 4, flexShrink: 0 }}>
+                        {col.holiday ? (
+                          <Badge tone="warning">
+                            <span>{t('modules:timetable.dayOffBadge')}</span>
+                          </Badge>
+                        ) : null}
+                        <span className="sp-caption num" style={{ flexShrink: 0 }}>
+                          {col.shortDate}
+                        </span>
+                      </span>
                     </div>
-                    {col.holiday ? (
-                      <div style={{ marginTop: 4 }}>
-                        <Badge tone="warning">{col.holiday.title}</Badge>
-                      </div>
-                    ) : null}
                   </th>
                 ))}
               </tr>
@@ -253,14 +258,17 @@ export function TimetableView(): JSX.Element {
             <tbody>
               {effectivePeriods.map((row) => {
                 const isBand = row.kind !== 'class';
+                const periodLabel = isBand
+                  ? row.label
+                  : `${t('modules:timetable.periodCol')} ${row.label}`;
                 return (
                   <tr key={row.id}>
-                    <th className="sp-tt-period-cell">
-                      <div className="sp-stack" style={{ gap: 2 }}>
-                        <span className="sp-tt-period-name">
-                          {isBand ? row.label : `${t('modules:timetable.periodCol')} ${row.label}`}
+                    <th className={`sp-tt-period-cell ${isBand ? 'is-band' : ''}`.trim()}>
+                      <div className="sp-stack" style={{ gap: 2, minWidth: 0 }}>
+                        <span className="sp-tt-period-name" title={periodLabel}>
+                          {periodLabel}
                         </span>
-                        <span className="sp-caption num">
+                        <span className="sp-caption num sp-truncate">
                           {row.startTime}–{row.endTime}
                         </span>
                       </div>
@@ -268,9 +276,13 @@ export function TimetableView(): JSX.Element {
                     {dayColumns.map((col) => {
                       if (col.holiday) {
                         return (
-                          <td key={col.day} className="sp-tt-cell sp-tt-holiday-cell">
+                          <td
+                            key={col.day}
+                            className={`sp-tt-cell sp-tt-holiday-cell ${isBand ? 'is-band' : ''}`.trim()}
+                            title={col.holiday.title}
+                          >
                             {row.id === firstClassRowId ? (
-                              <span className="sp-caption">{col.holiday.title}</span>
+                              <span className="sp-caption sp-truncate">{col.holiday.title}</span>
                             ) : null}
                           </td>
                         );
@@ -280,9 +292,10 @@ export function TimetableView(): JSX.Element {
                           <td
                             key={col.day}
                             className={`sp-tt-cell sp-tt-band-cell sp-tt-band-${row.kind}`}
+                            title={`${row.label} (${row.startTime}–${row.endTime})`}
                           >
                             <span className="sp-tt-band-label">{row.label}</span>
-                            <span className="sp-caption num">
+                            <span className="sp-caption num sp-truncate">
                               {row.startTime}–{row.endTime}
                             </span>
                           </td>
@@ -302,18 +315,30 @@ export function TimetableView(): JSX.Element {
                               }
                             >
                               <Icon name="plus" size={14} />
-                              <span>{t('modules:timetable.clickToAdd')}</span>
+                              <span className="sp-truncate">{t('modules:timetable.clickToAdd')}</span>
                             </button>
                           ) : (
-                            <div className="sp-stack" style={{ gap: 'var(--space-1)' }}>
+                            <div
+                              className={`sp-tt-slot-list ${cellSlots.length > 1 ? 'is-split' : ''}`.trim()}
+                            >
                               {cellSlots.map((slot) => {
                                 const subj = subjectMap.get(slot.subjectId);
                                 const room = slot.roomOverride ?? subj?.room;
+                                const subjName = subj ? subj.name : slot.subjectId;
+                                const tooltip = [
+                                  subjName,
+                                  `${slot.startTime}–${slot.endTime}`,
+                                  subj?.teacher,
+                                  room,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ');
                                 return (
                                   <button
                                     key={slot.id}
                                     type="button"
                                     className="subject-block sp-tt-slot-btn"
+                                    title={tooltip}
                                     style={
                                       {
                                         '--subject-color': subj?.color ?? 'var(--primary)',
@@ -321,11 +346,8 @@ export function TimetableView(): JSX.Element {
                                     }
                                     onClick={() => openEditSlot(slot)}
                                   >
-                                    <div
-                                      className="sp-row"
-                                      style={{ justifyContent: 'space-between', gap: 4 }}
-                                    >
-                                      <span className="sp-caption num">
+                                    <div className="sp-tt-slot-top">
+                                      <span className="sp-caption num sp-truncate">
                                         {slot.startTime}–{slot.endTime}
                                       </span>
                                       {slot.weekType !== 'BOTH' ? (
@@ -333,14 +355,22 @@ export function TimetableView(): JSX.Element {
                                       ) : null}
                                     </div>
                                     <strong dir="auto" className="sp-tt-subj">
-                                      {subj ? subj.name : slot.subjectId}
+                                      {subjName}
                                     </strong>
-                                    {subj?.teacher ? (
-                                      <span className="sp-caption" dir="auto">
-                                        {subj.teacher}
-                                      </span>
+                                    {subj?.teacher || room ? (
+                                      <div className="sp-tt-meta-row">
+                                        {subj?.teacher ? (
+                                          <span className="sp-caption sp-tt-teacher" dir="auto">
+                                            {subj.teacher}
+                                          </span>
+                                        ) : null}
+                                        {room ? (
+                                          <span className="sp-caption sp-tt-room num" dir="auto">
+                                            {room}
+                                          </span>
+                                        ) : null}
+                                      </div>
                                     ) : null}
-                                    {room ? <span className="sp-caption">{room}</span> : null}
                                   </button>
                                 );
                               })}

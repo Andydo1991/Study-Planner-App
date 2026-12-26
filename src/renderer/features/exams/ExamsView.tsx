@@ -140,12 +140,46 @@ export function ExamsView(): JSX.Element {
                 const subj = subjectMap.get(exam.subjectId);
                 const days = daysBetween(exam.examAt, todayIso);
                 const cdTone = days <= 0 ? 'danger' : days <= 3 ? 'warning' : 'accent';
+                const examMeta = [
+                  formatDateTimeLocal(
+                    exam.examAt,
+                    locale,
+                    settings?.general.dateFormat ?? 'auto',
+                    settings?.general.timeFormat ?? '24h',
+                  ),
+                  `${exam.durationMinutes}m`,
+                  exam.paperName,
+                  exam.location,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
                 return (
                   <Card
                     key={exam.id}
                     title={exam.title}
                     actions={
-                      <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                      <div className="sp-row-nowrap">
+                        <Badge tone={cdTone}>
+                          <span className="num">
+                            {formatRelativeDaysLocal(exam.examAt, todayIso, locale)}
+                          </span>
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          iconOnly
+                          aria-label={t('common:actions.delete')}
+                          onClick={async () => {
+                            await window.studyPlanner.exams.delete({ id: exam.id });
+                            bumpDataRevision();
+                          }}
+                        >
+                          <Icon name="trash" size={16} />
+                        </Button>
+                      </div>
+                    }
+                  >
+                    <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+                      <div className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
                         {subj ? (
                           <SubjectBadge
                             name={subj.name}
@@ -153,12 +187,9 @@ export function ExamsView(): JSX.Element {
                             color={subj.color}
                             compact
                           />
-                        ) : null}
-                        <Badge tone={cdTone}>
-                          <span className="num">
-                            {formatRelativeDaysLocal(exam.examAt, todayIso, locale)}
-                          </span>
-                        </Badge>
+                        ) : (
+                          <span />
+                        )}
                         <Button
                           size="sm"
                           onClick={async () => {
@@ -175,42 +206,49 @@ export function ExamsView(): JSX.Element {
                           <Icon name="check" size={14} />
                           <span>{t('modules:exams.markCompleted')}</span>
                         </Button>
-                        <Button
-                          variant="ghost"
-                          iconOnly
-                          aria-label={t('common:actions.delete')}
-                          onClick={async () => {
-                            await window.studyPlanner.exams.delete({ id: exam.id });
-                            bumpDataRevision();
-                          }}
-                        >
-                          <Icon name="trash" size={16} />
-                        </Button>
                       </div>
-                    }
-                  >
-                    <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
-                      <span className="sp-caption num">
-                        {formatDateTimeLocal(
-                          exam.examAt,
-                          locale,
-                          settings?.general.dateFormat ?? 'auto',
-                          settings?.general.timeFormat ?? '24h',
-                        )}{' '}
-                        · {exam.durationMinutes}m{exam.paperName ? ` · ${exam.paperName}` : ''}
-                        {exam.location ? ` · ${exam.location}` : ''}
-                      </span>
+                      <div className="sp-meta-row" title={examMeta}>
+                        <span className="sp-caption num" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+                          {formatDateTimeLocal(
+                            exam.examAt,
+                            locale,
+                            settings?.general.dateFormat ?? 'auto',
+                            settings?.general.timeFormat ?? '24h',
+                          )}{' '}
+                          · {exam.durationMinutes}m
+                        </span>
+                        {exam.paperName ? (
+                          <>
+                            <span className="sp-meta-sep" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="sp-caption sp-meta-flex" dir="auto">
+                              {exam.paperName}
+                            </span>
+                          </>
+                        ) : null}
+                        {exam.location ? (
+                          <>
+                            <span className="sp-meta-sep" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="sp-caption sp-meta-keep num" dir="auto">
+                              {exam.location}
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
                       <ProgressBar
                         percent={exam.readinessPercent}
                         label={t('modules:exams.readiness', { percent: exam.readinessPercent })}
                       />
                       <strong>{t('modules:exams.revisionChecklist')}</strong>
                       {exam.revisionItems.map((item) => (
-                        <div key={item.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                          <label className="sp-row" style={{ cursor: 'pointer', gap: 'var(--space-2)' }}>
+                        <div key={item.id} className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
+                          <label className="sp-row-nowrap" style={{ cursor: 'pointer', flex: 1, minWidth: 0 }}>
                             <input
                               type="checkbox"
-                              style={{ width: 16, height: 16 }}
+                              style={{ width: 16, height: 16, flexShrink: 0 }}
                               checked={item.isCompleted}
                               onChange={async () => {
                                 await window.studyPlanner.exams.upsertRevisionItem({
@@ -223,6 +261,9 @@ export function ExamsView(): JSX.Element {
                               }}
                             />
                             <span
+                              className="sp-truncate"
+                              dir="auto"
+                              title={item.title}
                               style={{
                                 textDecoration: item.isCompleted ? 'line-through' : 'none',
                                 color: item.isCompleted ? 'var(--text-muted)' : 'var(--text)',
@@ -267,6 +308,12 @@ export function ExamsView(): JSX.Element {
           {completed.length > 0 ? (
             <Card title={t('modules:homework.filterCompleted')}>
               <table className="sp-table">
+                <colgroup>
+                  <col style={{ width: '42%' }} />
+                  <col style={{ width: '24%' }} />
+                  <col style={{ width: '24%' }} />
+                  <col style={{ width: '56px' }} />
+                </colgroup>
                 <thead>
                   <tr>
                     <th>{t('modules:exams.examTitle')}</th>
@@ -280,7 +327,7 @@ export function ExamsView(): JSX.Element {
                     const subj = subjectMap.get(exam.subjectId);
                     return (
                       <tr key={exam.id}>
-                        <td>{exam.title}</td>
+                        <td title={exam.title}>{exam.title}</td>
                         <td>
                           {subj ? (
                             <SubjectBadge

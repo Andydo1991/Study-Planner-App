@@ -267,15 +267,7 @@ export function GradesView(): JSX.Element {
                       key={subSum.subjectId}
                       title={subSum.subjectName}
                       actions={
-                        <div className="sp-row" style={{ gap: 'var(--space-1)', flexWrap: 'wrap' }}>
-                          <SubjectBadge
-                            name={subSum.subjectName}
-                            shortName={subSum.shortName}
-                            color={subSum.color}
-                            level={subSum.level}
-                            compact
-                            showLevel={prog.presetId === 'ib-dp' || prog.presetId === 'us-highschool'}
-                          />
+                        <div className="sp-row-nowrap">
                           <Badge tone="accent">
                             <span className="num">{subSum.yearFormatted}</span>
                           </Badge>
@@ -286,6 +278,19 @@ export function GradesView(): JSX.Element {
                               </span>
                             </Badge>
                           ) : null}
+                        </div>
+                      }
+                    >
+                      <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
+                        <div className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
+                          <SubjectBadge
+                            name={subSum.subjectName}
+                            shortName={subSum.shortName}
+                            color={subSum.color}
+                            level={subSum.level}
+                            compact
+                            showLevel={prog.presetId === 'ib-dp' || prog.presetId === 'us-highschool'}
+                          />
                           <Button
                             size="sm"
                             variant="ghost"
@@ -304,9 +309,6 @@ export function GradesView(): JSX.Element {
                               : t('modules:programs.gradesMulti.targetLabel')}
                           </Button>
                         </div>
-                      }
-                    >
-                      <div className="sp-stack" style={{ gap: 'var(--space-2)' }}>
                         {subSum.termAverages.length > 0 ? (
                           <div className="sp-row" style={{ gap: 'var(--space-2)', flexWrap: 'wrap' }}>
                             {subSum.termAverages.map((ta) => (
@@ -328,18 +330,22 @@ export function GradesView(): JSX.Element {
                               (c) => c.id === entry.category,
                             );
                             const termObj = terms.find((tm) => tm.id === entry.termId);
+                            const entrySubtitle = `${
+                              catDef
+                                ? t(catDef.nameKey)
+                                : t(`modules:grades.types.${entry.assessmentType}`)
+                            }${termObj ? ` · ${termObj.label}` : ''}`;
                             return (
-                              <div key={entry.id} className="sp-list-item">
-                                <div className="sp-stack" style={{ gap: 2, minWidth: 0 }}>
-                                  <strong>{entry.title}</strong>
-                                  <span className="sp-caption">
-                                    {catDef
-                                      ? t(catDef.nameKey)
-                                      : t(`modules:grades.types.${entry.assessmentType}`)}
-                                    {termObj ? ` · ${termObj.label}` : ''}
+                              <div key={entry.id} className="sp-list-item" style={{ flexWrap: 'nowrap' }}>
+                                <div className="sp-stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                                  <strong className="sp-truncate" dir="auto" title={entry.title}>
+                                    {entry.title}
+                                  </strong>
+                                  <span className="sp-caption sp-truncate" title={entrySubtitle}>
+                                    {entrySubtitle}
                                   </span>
                                 </div>
-                                <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
+                                <div className="sp-row-nowrap" style={{ flexShrink: 0 }}>
                                   <strong className="num">
                                     {entry.ibGrade !== null ? `IB ${entry.ibGrade}` : ''}
                                     {entry.score !== null && entry.maxScore !== null

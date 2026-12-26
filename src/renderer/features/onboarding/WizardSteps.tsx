@@ -275,14 +275,16 @@ export function WizardBlankAddStep({
       {drafts.length > 0 ? (
         <div className="sp-stack">
           {drafts.map((d) => (
-            <div key={d.tempId} className="sp-list-item">
-              <SubjectBadge
-                name={d.name}
-                shortName={d.shortName}
-                color={d.color}
-                level={d.level}
-                showLevel
-              />
+            <div key={d.tempId} className="sp-list-item" style={{ flexWrap: 'nowrap' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <SubjectBadge
+                  name={d.name}
+                  shortName={d.shortName}
+                  color={d.color}
+                  level={d.level}
+                  showLevel
+                />
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
@@ -333,15 +335,17 @@ export function WizardReviewStep({ drafts, onChange }: ReviewStepProps): JSX.Ele
             className="sp-card sp-stack"
             style={{ padding: 'var(--space-3)', gap: 'var(--space-2)' }}
           >
-            <div className="sp-row" style={{ justifyContent: 'space-between' }}>
-              <SubjectBadge
-                name={d.name}
-                shortName={d.shortName}
-                color={d.color}
-                level={d.level}
-                showLevel
-              />
-              <div className="sp-row">
+            <div className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <SubjectBadge
+                  name={d.name}
+                  shortName={d.shortName}
+                  color={d.color}
+                  level={d.level}
+                  showLevel
+                />
+              </div>
+              <div className="sp-row-nowrap" style={{ flexShrink: 0 }}>
                 <Button
                   variant="ghost"
                   size="sm"
