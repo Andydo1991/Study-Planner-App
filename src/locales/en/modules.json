@@ -218,7 +218,8 @@
       "modeAllow": "Allowlist ({{count}})",
       "modeBlock": "Blocklist ({{count}})",
       "modeOff": "Off",
-      "lastBlocked": "Last blocked: {{target}}"
+      "lastBlocked": "Last blocked: {{target}}",
+      "macosAutomationWarning": "macOS Automation permission is needed to read browser URLs for website blocking. Open System Settings -> Privacy & Security -> Automation and allow Study Planner. App blocking still works without it."
     }
   },
   "ibTracker": {

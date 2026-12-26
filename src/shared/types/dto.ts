@@ -82,6 +82,7 @@ export interface FocusGuardStatusDto {
   platform: string;
   blockedCount: number;
   lastBlocked: FocusBlockedEventDto | null;
+  permissionWarning?: 'macos_automation' | null | undefined;
 }
 export type ReminderEntityType =
   'task' | 'exam' | 'timetable_slot' | 'ib_milestone' | 'daily_summary' | 'focus_session';

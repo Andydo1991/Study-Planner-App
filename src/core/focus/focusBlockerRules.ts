@@ -47,6 +47,22 @@ export const KNOWN_BROWSER_PROCESSES = [
   'waterfox',
   'zen',
   'chromium',
+  'google chrome',
+  'google chrome canary',
+  'safari',
+  'safari technology preview',
+  'brave browser',
+  'microsoft edge',
+  'zen browser',
+  'firefox developer edition',
+  'firefox nightly',
+  'orion',
+  'coccoc',
+  'cốc cốc',
+  'thorium',
+  'dia',
+  'comet',
+  'sigmaos',
 ] as const;
 
 export const ALWAYS_ALLOWED_SYSTEM_PROCESSES = [
@@ -75,7 +91,71 @@ export const ALWAYS_ALLOWED_SYSTEM_PROCESSES = [
   'study planner',
   'study-planner',
   'electron',
+  'loginwindow',
+  'spotlight',
+  'control center',
+  'notification center',
+  'dock',
+  'systemuiserver',
+  'screensaverengine',
+  'universalcontrol',
+  'userauthenticationagent',
+  'securityagent',
+  'coreautha',
+  'openkey',
+  'evkey',
+  'unikey',
 ] as const;
+
+const APP_ALIAS_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
+  ['chrome', 'google chrome'],
+  ['chrome canary', 'google chrome canary'],
+  ['msedge', 'edge', 'microsoft edge'],
+  ['brave', 'brave browser'],
+  ['code', 'visual studio code', 'vscode'],
+  ['zen', 'zen browser'],
+  ['firefox', 'firefox developer edition', 'firefox nightly'],
+  ['coccoc', 'cốc cốc'],
+  ['safari', 'safari technology preview'],
+];
+
+export interface MacFrontAppInfo {
+  name: string;
+  pid: number;
+  bundleId: string;
+}
+
+export interface MacRunningAppInfo {
+  processName: string;
+  pid: number;
+  bundleId: string;
+  windowTitle: string;
+}
+
+export function parseMacFrontAppInfo(stdout: string): MacFrontAppInfo | null {
+  const name = /"LSDisplayName"\s*=\s*"([^"]*)"/.exec(stdout)?.[1]?.trim() ?? '';
+  if (!name) return null;
+  const pidStr = /"pid"\s*=\s*(\d+)/.exec(stdout)?.[1] ?? '';
+  const pid = Number(pidStr) || 0;
+  const bundleId = /"CFBundleIdentifier"\s*=\s*"([^"]*)"/.exec(stdout)?.[1]?.trim() ?? '';
+  return { name, pid, bundleId };
+}
+
+export function parseMacRunningApps(stdout: string): MacRunningAppInfo[] {
+  if (!stdout.trim()) return [];
+  const blocks = stdout.split(/\r?\n(?=\s*\d+\)\s)/);
+  const out: MacRunningAppInfo[] = [];
+  for (const block of blocks) {
+    if (!/\btype="Foreground"/.test(block)) continue;
+    const name = /^\s*\d+\)\s+"([^"]+)"/.exec(block)?.[1]?.trim() ?? '';
+    if (!name) continue;
+    const pidStr = /\bpid\s*=\s*(\d+)/.exec(block)?.[1] ?? '';
+    const pid = Number(pidStr) || 0;
+    const bundleId = /\bbundleID="([^"]*)"/.exec(block)?.[1]?.trim() ?? '';
+    out.push({ processName: name, pid, bundleId, windowTitle: name });
+  }
+  return out;
+}
 
 export const SHELL_WINDOW_CLASSES = [
   'shell_traywnd',
@@ -171,10 +251,24 @@ export function isSystemProcess(processName: string): boolean {
   return (ALWAYS_ALLOWED_SYSTEM_PROCESSES as readonly string[]).includes(normalized);
 }
 
+function expandAppAliases(normalized: string): Set<string> {
+  const out = new Set<string>([normalized]);
+  for (const group of APP_ALIAS_GROUPS) {
+    if (group.includes(normalized)) {
+      for (const alias of group) out.add(alias);
+    }
+  }
+  return out;
+}
+
 function matchesAppList(processName: string, list: string[]): boolean {
   const normalized = normalizeAppIdentifier(processName);
   if (!normalized) return false;
-  return list.some((entry) => normalizeAppIdentifier(entry) === normalized);
+  const candidates = expandAppAliases(normalized);
+  return list.some((entry) => {
+    const normEntry = normalizeAppIdentifier(entry);
+    return normEntry !== '' && candidates.has(normEntry);
+  });
 }
 
 function evaluateWebsiteAgainstRules(

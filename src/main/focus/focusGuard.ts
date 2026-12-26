@@ -1,7 +1,7 @@
 import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import type { BrowserWindow } from 'electron';
+import { app, type BrowserWindow } from 'electron';
 import {
   ALWAYS_ALLOWED_SYSTEM_PROCESSES,
   KNOWN_BROWSER_PROCESSES,
@@ -9,6 +9,8 @@ import {
   isBrowserProcess,
   isSystemProcess,
   normalizeAppIdentifier,
+  parseMacFrontAppInfo,
+  parseMacRunningApps,
 } from '../../core/focus/focusBlockerRules';
 import type {
   FocusBlockedEventDto,
@@ -249,6 +251,8 @@ export class FocusGuardManager {
   private active = false;
   private blockedCount = 0;
   private lastBlocked: FocusBlockedEventDto | null = null;
+  private permissionWarning: 'macos_automation' | null = null;
+  private macAutomationBackoffUntil = new Map<string, number>();
   private child: ChildProcessWithoutNullStreams | null = null;
   private pollTimer: NodeJS.Timeout | null = null;
   private alwaysOnTopTimer: NodeJS.Timeout | null = null;
@@ -266,6 +270,7 @@ export class FocusGuardManager {
       platform: process.platform,
       blockedCount: this.blockedCount,
       lastBlocked: this.lastBlocked,
+      permissionWarning: this.permissionWarning,
     };
   }
 
@@ -284,6 +289,8 @@ export class FocusGuardManager {
     this.active = true;
     this.blockedCount = 0;
     this.lastBlocked = null;
+    this.permissionWarning = null;
+    this.macAutomationBackoffUntil.clear();
     this.lastDeflectKey = '';
     this.lastDeflectMs = 0;
     this.lastNotifyMs = 0;
@@ -303,6 +310,8 @@ export class FocusGuardManager {
   stop(forceKill = false): FocusGuardStatusDto {
     const wasActive = this.active;
     this.active = false;
+    this.permissionWarning = null;
+    this.macAutomationBackoffUntil.clear();
 
     if (this.alwaysOnTopTimer) {
       clearTimeout(this.alwaysOnTopTimer);
@@ -416,62 +425,180 @@ export class FocusGuardManager {
   }
 
   private startUnixPolling(pollFn: () => Promise<void>): void {
-    this.pollTimer = setInterval(() => {
+    const tick = (): void => {
       if (!this.active || this.pollInFlight) return;
       this.pollInFlight = true;
       void pollFn().finally(() => {
         this.pollInFlight = false;
       });
-    }, 500);
+    };
+    tick();
+    this.pollTimer = setInterval(tick, 500);
+  }
+
+  private setPermissionWarning(next: 'macos_automation' | null): void {
+    if (this.permissionWarning === next) return;
+    this.permissionWarning = next;
+    this.deps.onStatusChanged(this.getStatus());
+  }
+
+  private async getMacFrontApp(): Promise<{ name: string; pid: number; bundleId: string } | null> {
+    try {
+      const asn = (await execFileText('lsappinfo', ['front'], 800)).trim();
+      if (asn) {
+        const info = await execFileText(
+          'lsappinfo',
+          ['info', '-only', 'name', '-only', 'pid', '-only', 'bundleid', asn],
+          800,
+        );
+        const parsed = parseMacFrontAppInfo(info);
+        if (parsed) return parsed;
+      }
+    } catch {
+      // Fallback to System Events below
+    }
+
+    try {
+      const script =
+        'tell application "System Events" to get {name, unix id} of first application process whose frontmost is true';
+      const stdout = await execFileText('osascript', ['-e', script], 1200);
+      const parts = stdout.trim().split(',');
+      const name = (parts[0] ?? '').trim();
+      const pid = Number((parts[1] ?? '').trim()) || 0;
+      if (!name) return null;
+      return { name, pid, bundleId: '' };
+    } catch {
+      return null;
+    }
+  }
+
+  private async readMacBrowserUrlAndTitle(
+    appName: string,
+    bundleId: string,
+    pid: number,
+  ): Promise<{ url: string; title: string }> {
+    const now = Date.now();
+    const backoffKey = bundleId || normalizeAppIdentifier(appName);
+    const blockedUntil = this.macAutomationBackoffUntil.get(backoffKey) ?? 0;
+    if (now < blockedUntil) {
+      return { url: '', title: appName };
+    }
+
+    const lowerBundle = bundleId.toLowerCase();
+    const lowerName = normalizeAppIdentifier(appName);
+    const escapedApp = escapeAppleScriptString(appName);
+
+    let browserScript: string | null = null;
+    if (
+      MAC_CHROMIUM_BUNDLE_IDS.has(lowerBundle) ||
+      MAC_CHROMIUM_NAMES.has(lowerName)
+    ) {
+      browserScript = [
+        `tell application "${escapedApp}"`,
+        '  if (count of windows) > 0 then',
+        '    set t to active tab of front window',
+        '    return (URL of t) & linefeed & (title of t)',
+        '  end if',
+        'end tell',
+      ].join('\n');
+    } else if (
+      MAC_WEBKIT_BUNDLE_IDS.has(lowerBundle) ||
+      MAC_WEBKIT_NAMES.has(lowerName)
+    ) {
+      browserScript = [
+        `tell application "${escapedApp}"`,
+        '  if (count of windows) > 0 then',
+        '    set t to current tab of front window',
+        '    return (URL of t) & linefeed & (name of t)',
+        '  end if',
+        'end tell',
+      ].join('\n');
+    }
+
+    if (browserScript) {
+      try {
+        const stdout = await execFileText('osascript', ['-e', browserScript], 1000);
+        this.macAutomationBackoffUntil.delete(backoffKey);
+        this.setPermissionWarning(null);
+        const lines = stdout.split(/\r?\n/);
+        const url = (lines[0] ?? '').trim();
+        const title = (lines[1] ?? '').trim() || appName;
+        return { url, title };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        if (MAC_AUTOMATION_DENIED_RE.test(msg)) {
+          this.macAutomationBackoffUntil.set(backoffKey, now + 15_000);
+          if (this.permissionWarning !== 'macos_automation') {
+            this.deps.logger.warn(
+              'focus-guard',
+              `macOS Automation permission denied for ${appName}: ${msg.slice(0, 200)}`,
+            );
+          }
+          this.setPermissionWarning('macos_automation');
+          return { url: '', title: appName };
+        }
+      }
+    }
+
+    // Fallback for Firefox/Zen/Waterfox or failed browser AppleScript: read front window title via System Events
+    if (pid > 0) {
+      const seKey = 'system-events-title';
+      if (now >= (this.macAutomationBackoffUntil.get(seKey) ?? 0)) {
+        try {
+          const titleScript = [
+            'tell application "System Events"',
+            `  tell (first application process whose unix id is ${pid})`,
+            '    if (count of windows) > 0 then return name of front window',
+            '  end tell',
+            'end tell',
+          ].join('\n');
+          const titleOut = (await execFileText('osascript', ['-e', titleScript], 900)).trim();
+          if (titleOut) return { url: '', title: titleOut };
+        } catch (error) {
+          const msg = error instanceof Error ? error.message : String(error);
+          if (MAC_AUTOMATION_DENIED_RE.test(msg)) {
+            this.macAutomationBackoffUntil.set(seKey, now + 15_000);
+          }
+        }
+      }
+    }
+
+    return { url: '', title: appName };
   }
 
   private async pollMacOs(): Promise<void> {
-    const script =
-      'tell application "System Events" to get {name, unix id} of first application process whose frontmost is true';
     try {
-      const stdout = await execFileText('osascript', ['-e', script], 1200);
-      const parts = stdout.trim().split(',');
-      const appName = (parts[0] ?? '').trim();
-      const pid = Number((parts[1] ?? '').trim()) || 0;
-      if (!appName) return;
+      const front = await this.getMacFrontApp();
+      if (!front || !front.name) return;
+      if (front.pid === process.pid || isSystemProcess(front.name)) return;
 
       let url = '';
-      let title = appName;
-      const lower = appName.toLowerCase();
-      if (lower.includes('chrome')) {
-        url = (
-          await execFileText(
-            'osascript',
-            ['-e', 'tell application "Google Chrome" to get URL of active tab of front window'],
-            800,
-          ).catch(() => '')
-        ).trim();
-        title = (
-          await execFileText(
-            'osascript',
-            ['-e', 'tell application "Google Chrome" to get title of active tab of front window'],
-            800,
-          ).catch(() => appName)
-        ).trim();
-      } else if (lower.includes('safari')) {
-        url = (
-          await execFileText(
-            'osascript',
-            ['-e', 'tell application "Safari" to get URL of current tab of front window'],
-            800,
-          ).catch(() => '')
-        ).trim();
+      let title = front.name;
+      const cfg = this.deps.getConfig();
+      if (isBrowserProcess(front.name) && cfg.webMode !== 'off') {
+        const webInfo = await this.readMacBrowserUrlAndTitle(
+          front.name,
+          front.bundleId,
+          front.pid,
+        );
+        url = webInfo.url;
+        title = webInfo.title;
       }
 
-      this.handleSnapshot({ pid, process: appName, title, url }, () => {
-        void execFileText(
-          'osascript',
-          ['-e', `tell application "System Events" to set visible of process "${appName.replace(/"/g, '\\"')}" to false`],
-          800,
-        ).catch(() => undefined);
+      this.handleSnapshot({ pid: front.pid, process: front.name, title, url }, () => {
+        if (front.pid > 0) {
+          void execFileText(
+            'osascript',
+            [
+              '-e',
+              `tell application "System Events" to set visible of first application process whose unix id is ${front.pid} to false`,
+            ],
+            800,
+          ).catch(() => undefined);
+        }
       });
     } catch {
-      // Best-effort macOS polling (requires Accessibility permissions)
+      // Best-effort macOS polling
     }
   }
 
@@ -520,7 +647,7 @@ export class FocusGuardManager {
         url,
       },
       config,
-      { selfPid: process.pid },
+      { selfPid: process.pid, selfProcessNames: [app.getName()] },
     );
 
     if (decision.action !== 'block') return;
@@ -558,7 +685,13 @@ export class FocusGuardManager {
     const win = this.deps.getMainWindow();
     if (!win || win.isDestroyed()) return;
     if (win.isMinimized()) win.restore();
+    if (process.platform === 'darwin') {
+      app.focus({ steal: true });
+    }
     win.show();
+    if (process.platform === 'darwin' && typeof win.moveTop === 'function') {
+      win.moveTop();
+    }
     win.setAlwaysOnTop(true);
     win.focus();
     if (this.alwaysOnTopTimer) {
@@ -569,7 +702,7 @@ export class FocusGuardManager {
       if (!win.isDestroyed()) {
         win.setAlwaysOnTop(false);
       }
-    }, 150);
+    }, 200);
   }
 
   async listRunningApps(): Promise<RunningAppDto[]> {
@@ -600,6 +733,15 @@ export class FocusGuardManager {
     }
 
     if (process.platform === 'darwin') {
+      try {
+        const stdout = await execFileText('lsappinfo', ['list'], 2000);
+        const rows = parseMacRunningApps(stdout);
+        if (rows.length > 0) {
+          return dedupeRunningApps(rows);
+        }
+      } catch {
+        // Fallback to System Events below
+      }
       try {
         const stdout = await execFileText(
           'osascript',
@@ -648,15 +790,55 @@ function dedupeRunningApps(
   return out.sort((a, b) => a.displayName.localeCompare(b.displayName));
 }
 
+const MAC_CHROMIUM_BUNDLE_IDS = new Set([
+  'com.google.chrome',
+  'com.google.chrome.canary',
+  'com.brave.browser',
+  'com.microsoft.edgemac',
+  'company.thebrowser.browser',
+  'com.operasoftware.opera',
+  'com.vivaldi.vivaldi',
+  'org.chromium.chromium',
+  'com.coccoc.coccoc',
+]);
+
+const MAC_CHROMIUM_NAMES = new Set([
+  'google chrome',
+  'google chrome canary',
+  'brave browser',
+  'microsoft edge',
+  'arc',
+  'opera',
+  'vivaldi',
+  'chromium',
+  'coccoc',
+  'cốc cốc',
+]);
+
+const MAC_WEBKIT_BUNDLE_IDS = new Set([
+  'com.apple.safari',
+  'com.apple.safaritechnologypreview',
+  'com.kagi.kagimacos',
+]);
+
+const MAC_WEBKIT_NAMES = new Set(['safari', 'safari technology preview', 'orion']);
+
+const MAC_AUTOMATION_DENIED_RE = /-1743|not authorized|not permitted|not allowed assistive/i;
+
+function escapeAppleScriptString(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
 function execFileText(file: string, args: string[], timeoutMs: number): Promise<string> {
   return new Promise((resolve, reject) => {
     execFile(
       file,
       args,
       { windowsHide: true, timeout: timeoutMs, maxBuffer: 1024 * 1024 },
-      (err, stdout) => {
+      (err, stdout, stderr) => {
         if (err) {
-          reject(err);
+          const detail = [err.message, String(stderr ?? '')].filter(Boolean).join(' ').trim();
+          reject(new Error(detail || String(err)));
           return;
         }
         resolve(String(stdout ?? ''));

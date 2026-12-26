@@ -218,7 +218,8 @@
       "modeAllow": "白名單 ({{count}})",
       "modeBlock": "黑名單 ({{count}})",
       "modeOff": "關閉",
-      "lastBlocked": "最近攔截：{{target}}"
+      "lastBlocked": "最近攔截：{{target}}",
+      "macosAutomationWarning": "需要 macOS 自動化權限才能讀取瀏覽器 URL 以攔截網站。請開啟系統設定 -> 隱私權與安全性 -> 自動化並允許 Study Planner。應用程式攔截在無此權限時仍可正常運作。"
     }
   },
   "ibTracker": {

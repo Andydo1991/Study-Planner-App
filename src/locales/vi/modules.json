@@ -218,7 +218,8 @@
       "modeAllow": "Chỉ cho phép ({{count}})",
       "modeBlock": "Chặn danh sách ({{count}})",
       "modeOff": "Tắt",
-      "lastBlocked": "Vừa chặn: {{target}}"
+      "lastBlocked": "Vừa chặn: {{target}}",
+      "macosAutomationWarning": "macOS cần quyền Tự động hóa (Automation) để đọc URL trình duyệt khi chặn website. Vào Cài đặt hệ thống -> Quyền riêng tư & Bảo mật -> Tự động hóa và bật cho Study Planner. Chặn ứng dụng vẫn hoạt động bình thường."
     }
   },
   "ibTracker": {

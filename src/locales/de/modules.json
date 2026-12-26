@@ -218,7 +218,8 @@
       "modeAllow": "Erlaubt ({{count}})",
       "modeBlock": "Blockiert ({{count}})",
       "modeOff": "Aus",
-      "lastBlocked": "Zuletzt blockiert: {{target}}"
+      "lastBlocked": "Zuletzt blockiert: {{target}}",
+      "macosAutomationWarning": "Für die Website-Blockierung benötigt macOS die Berechtigung „Automation“, um Browser-URLs zu lesen. Öffne Systemeinstellungen -> Datenschutz & Sicherheit -> Automation und erlaube Study Planner. Die App-Blockierung funktioniert auch ohne diese Berechtigung."
     }
   },
   "ibTracker": {

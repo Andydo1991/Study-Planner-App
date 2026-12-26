@@ -67,6 +67,8 @@ mac:
   gatekeeperAssess: false
   entitlements: build/entitlements/entitlements.mac.plist
   entitlementsInherit: build/entitlements/entitlements.mac.plist
+  extendInfo:
+    NSAppleEventsUsageDescription: Study Planner uses macOS Automation only to check the active browser tab URL and hide blocked apps during Focus Shield sessions. Everything runs 100% offline.
   artifactName: Study-Planner-${version}-mac-${arch}.${ext}
 
 pkg:

@@ -313,6 +313,21 @@ export function FocusView(): JSX.Element {
                 {t('modules:focus.shield.lastBlocked', { target: guardStatus.lastBlocked.target })}
               </span>
             ) : null}
+
+            {guardStatus?.permissionWarning === 'macos_automation' ? (
+              <div
+                className="sp-row"
+                style={{
+                  gap: 'var(--space-2)',
+                  alignItems: 'flex-start',
+                  color: 'var(--warning)',
+                  fontSize: 'var(--text-xs)',
+                }}
+              >
+                <Icon name="warning" size={14} />
+                <span>{t('modules:focus.shield.macosAutomationWarning')}</span>
+              </div>
+            ) : null}
           </div>
         </Card>
       ) : null}

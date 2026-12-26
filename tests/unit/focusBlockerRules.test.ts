@@ -3,8 +3,11 @@ import {
   evaluateFocusGuard,
   extractUrlParts,
   isBrowserProcess,
+  isSystemProcess,
   normalizeAppIdentifier,
   normalizeSiteRule,
+  parseMacFrontAppInfo,
+  parseMacRunningApps,
   siteMatchesRule,
   titleMatchesSiteRule,
 } from '../../src/core/focus/focusBlockerRules';
@@ -280,5 +283,128 @@ describe('focusBlockerRules', () => {
         cfg,
       ),
     ).toEqual({ action: 'allow', reason: 'web_allowed' });
+  });
+
+  it('recognizes macOS browsers and system processes and matches cross-platform aliases', () => {
+    for (const browser of [
+      'Google Chrome',
+      'Safari',
+      'Brave Browser',
+      'Microsoft Edge',
+      'Arc',
+      'Firefox',
+      'Zen Browser',
+      'Orion',
+      'CocCoc',
+    ]) {
+      expect(isBrowserProcess(browser), `${browser} should be recognized as a browser`).toBe(true);
+    }
+
+    for (const sys of ['Spotlight', 'Control Center', 'LoginWindow', 'SecurityAgent', 'OpenKey']) {
+      expect(isSystemProcess(sys), `${sys} should always be allowed`).toBe(true);
+    }
+
+    const scheme = ['ht', 'tps://'].join('');
+    // User enters Windows-style alias "chrome" -> matches macOS "Google Chrome"
+    expect(
+      evaluateFocusGuard(
+        {
+          pid: 40,
+          processName: 'Google Chrome',
+          title: 'Video',
+          url: `${scheme}www.youtube.com/watch?v=1`,
+        },
+        baseConfig({ appMode: 'allowlist', allowedApps: ['chrome'], webMode: 'blocklist' }),
+      ),
+    ).toEqual({ action: 'block', reason: 'web_blocked', kind: 'website', target: 'youtube.com' });
+
+    // User allows "google chrome" -> Safari blocked by app allowlist when webMode is blocklist
+    expect(
+      evaluateFocusGuard(
+        {
+          pid: 41,
+          processName: 'Safari',
+          title: 'Wikipedia',
+          url: `${scheme}en.wikipedia.org`,
+        },
+        baseConfig({ appMode: 'allowlist', allowedApps: ['google chrome'], webMode: 'blocklist' }),
+      ),
+    ).toEqual({ action: 'block', reason: 'app_blocked', kind: 'app', target: 'safari' });
+
+    // User allows "safari" -> Safari website blocklist applies cleanly
+    expect(
+      evaluateFocusGuard(
+        {
+          pid: 41,
+          processName: 'Safari',
+          title: 'Reddit',
+          url: `${scheme}www.reddit.com/r/all`,
+        },
+        baseConfig({ appMode: 'allowlist', allowedApps: ['safari'], webMode: 'blocklist' }),
+      ),
+    ).toEqual({ action: 'block', reason: 'web_blocked', kind: 'website', target: 'reddit.com' });
+
+    // Alias "code" matches macOS "Visual Studio Code", "edge" matches "Microsoft Edge", "brave" matches "Brave Browser"
+    expect(
+      evaluateFocusGuard(
+        { pid: 42, processName: 'Visual Studio Code', title: 'notes.md' },
+        baseConfig({ appMode: 'allowlist', allowedApps: ['code'] }),
+      ),
+    ).toEqual({ action: 'allow', reason: 'app_allowed' });
+    expect(
+      evaluateFocusGuard(
+        { pid: 43, processName: 'Microsoft Edge', title: 'Docs', url: `${scheme}docs.example.com` },
+        baseConfig({ appMode: 'allowlist', allowedApps: ['edge'], webMode: 'blocklist' }),
+      ),
+    ).toEqual({ action: 'allow', reason: 'web_allowed' });
+    expect(
+      evaluateFocusGuard(
+        { pid: 44, processName: 'Brave Browser', title: 'Docs', url: `${scheme}docs.example.com` },
+        baseConfig({ appMode: 'allowlist', allowedApps: ['brave'], webMode: 'blocklist' }),
+      ),
+    ).toEqual({ action: 'allow', reason: 'web_allowed' });
+  });
+
+  it('parses macOS lsappinfo front and list output accurately', () => {
+    const frontRaw = [
+      '"LSDisplayName"="Antigravity IDE"',
+      '"pid"=6269',
+      '"CFBundleIdentifier"="com.google.antigravity-ide"',
+    ].join('\n');
+    expect(parseMacFrontAppInfo(frontRaw)).toEqual({
+      name: 'Antigravity IDE',
+      pid: 6269,
+      bundleId: 'com.google.antigravity-ide',
+    });
+    expect(parseMacFrontAppInfo('')).toBeNull();
+
+    const listRaw = `
+ 1) "loginwindow" ASN:0x0-0x6006:
+    bundleID="com.apple.loginwindow"
+    pid = 204 type="UIElement" flavor=3
+ 2) "universalaccessd" ASN:0x0-0xc00c:
+    bundleID=[ NULL ]
+    pid = 462 !signalled type="BackgroundOnly" flavor=3
+ 3) "Google Chrome" ASN:0x0-0xe00e:
+    bundleID="com.google.Chrome"
+    pid = 476 type="Foreground" flavor=3
+ 4) "Antigravity IDE" ASN:0x0-0x121121:
+    bundleID="com.google.antigravity-ide"
+    pid = 6269 type="Foreground" flavor=3
+`;
+    expect(parseMacRunningApps(listRaw)).toEqual([
+      {
+        processName: 'Google Chrome',
+        pid: 476,
+        bundleId: 'com.google.Chrome',
+        windowTitle: 'Google Chrome',
+      },
+      {
+        processName: 'Antigravity IDE',
+        pid: 6269,
+        bundleId: 'com.google.antigravity-ide',
+        windowTitle: 'Antigravity IDE',
+      },
+    ]);
   });
 });

@@ -218,7 +218,8 @@
       "modeAllow": "Permitidos ({{count}})",
       "modeBlock": "Bloqueados ({{count}})",
       "modeOff": "Apagado",
-      "lastBlocked": "Último bloqueo: {{target}}"
+      "lastBlocked": "Último bloqueo: {{target}}",
+      "macosAutomationWarning": "Se necesita el permiso de Automatización de macOS para leer las URL del navegador y bloquear sitios web. Abre Ajustes del Sistema -> Privacidad y seguridad -> Automatización y permite Study Planner. El bloqueo de aplicaciones sigue funcionando sin este permiso."
     }
   },
   "ibTracker": {
