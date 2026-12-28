@@ -84,16 +84,6 @@ jobs:
 
   build-macos:
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x64
-            target: mac-x64
-          - arch: arm64
-            target: mac-arm64
-          - arch: universal
-            target: mac-universal
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -106,35 +96,46 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check:offline
-      - name: Build universal fat better_sqlite3.node with lipo
-        if: matrix.arch == 'universal'
+      - name: Package & verify macOS x64
+        # Signing/notarization placeholders: CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
         run: |
+          set -o pipefail
           NODE_BIN=$(node -p "require.resolve('better-sqlite3/build/Release/better_sqlite3.node')" 2>/dev/null || find node_modules -path "*better-sqlite3/build/Release/better_sqlite3.node" -print -quit)
           test -n "$NODE_BIN" && test -f "$NODE_BIN"
           pnpm exec electron-builder install-app-deps --arch=x64
           cp "$NODE_BIN" /tmp/better_sqlite3_x64.node
-          pnpm exec electron-builder install-app-deps --arch=arm64
-          cp "$NODE_BIN" /tmp/better_sqlite3_arm64.node
-          lipo -create /tmp/better_sqlite3_x64.node /tmp/better_sqlite3_arm64.node -output "$NODE_BIN"
-          lipo -archs "$NODE_BIN"
-      - name: Package macOS dmg & pkg
-        # Signing/notarization placeholders: CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
-        run: |
-          if [ "${{ matrix.arch }}" = "universal" ]; then
-            pnpm exec electron-builder --mac dmg pkg --universal --c.npmRebuild=false --publish never
-          else
-            pnpm exec electron-builder --mac dmg pkg --${{ matrix.arch }} --publish never
-          fi
-      - name: Verify macOS architecture
+          pnpm exec electron-builder --mac dmg pkg --x64 --c.npmRebuild=false --publish never
+          node scripts/verify-arch.mjs --target mac-x64 2>&1 | tee /tmp/verify-mac-x64.log || {
+            echo "::error::$(tail -n 20 /tmp/verify-mac-x64.log | tr '\n' ' ')"
+            exit 1
+          }
+      - name: Package & verify macOS arm64
         run: |
           set -o pipefail
-          node scripts/verify-arch.mjs --target ${{ matrix.target }} 2>&1 | tee /tmp/verify-mac.log || {
-            echo "::error::$(tail -n 20 /tmp/verify-mac.log | tr '\n' ' ')"
+          NODE_BIN=$(node -p "require.resolve('better-sqlite3/build/Release/better_sqlite3.node')" 2>/dev/null || find node_modules -path "*better-sqlite3/build/Release/better_sqlite3.node" -print -quit)
+          test -n "$NODE_BIN" && test -f "$NODE_BIN"
+          pnpm exec electron-builder install-app-deps --arch=arm64
+          cp "$NODE_BIN" /tmp/better_sqlite3_arm64.node
+          pnpm exec electron-builder --mac dmg pkg --arm64 --c.npmRebuild=false --publish never
+          node scripts/verify-arch.mjs --target mac-arm64 2>&1 | tee /tmp/verify-mac-arm64.log || {
+            echo "::error::$(tail -n 20 /tmp/verify-mac-arm64.log | tr '\n' ' ')"
+            exit 1
+          }
+      - name: Merge universal better_sqlite3.node & package macOS universal
+        run: |
+          set -o pipefail
+          NODE_BIN=$(node -p "require.resolve('better-sqlite3/build/Release/better_sqlite3.node')" 2>/dev/null || find node_modules -path "*better-sqlite3/build/Release/better_sqlite3.node" -print -quit)
+          test -n "$NODE_BIN" && test -f "$NODE_BIN"
+          lipo -create /tmp/better_sqlite3_x64.node /tmp/better_sqlite3_arm64.node -output "$NODE_BIN"
+          lipo -archs "$NODE_BIN"
+          pnpm exec electron-builder --mac dmg pkg --universal --c.npmRebuild=false --publish never
+          node scripts/verify-arch.mjs --target mac-universal 2>&1 | tee /tmp/verify-mac-universal.log || {
+            echo "::error::$(tail -n 20 /tmp/verify-mac-universal.log | tr '\n' ' ')"
             exit 1
           }
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.target }}
+          name: mac-all
           path: |
             dist/*.dmg
             dist/*.pkg
