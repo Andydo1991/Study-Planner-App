@@ -57,5 +57,22 @@ describe('IPC Zod Validation', () => {
       unknownSection: { foo: 1 },
     });
     expect(unknownSetting.ok).toBe(false);
+
+    const validUpdates = validateIpcPayload(PartialSettingsSchema, {
+      updates: {
+        autoCheckEnabled: false,
+        includePrereleases: true,
+        dismissedVersion: '1.4.0',
+        lastCheckedAt: '2026-12-28T13:00:00.000Z',
+      },
+    });
+    expect(validUpdates.ok).toBe(true);
+
+    const invalidUpdates = validateIpcPayload(PartialSettingsSchema, {
+      updates: {
+        autoCheckEnabled: 'yes',
+      },
+    });
+    expect(invalidUpdates.ok).toBe(false);
   });
 });

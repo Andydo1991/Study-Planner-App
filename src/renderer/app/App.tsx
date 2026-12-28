@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal } from '../../shared/i18n/formatters';
@@ -8,6 +9,7 @@ import { useAppStore } from '../store/useAppStore';
 import { useTimerStore } from '../store/useTimerStore';
 import {
   Card,
+  MotionSystemProvider,
   Toast,
   WindowTitleBar,
   finishSplash,
@@ -31,6 +33,7 @@ import { QuickSearchModal } from '../features/search/QuickSearchModal';
 import { SettingsView } from '../features/settings/SettingsView';
 import { TimetableView } from '../features/timetable/TimetableView';
 import { TodayDashboard } from '../features/today/TodayDashboard';
+import { UpdateBanner } from '../features/updates/UpdateBanner';
 
 function applyTheme(theme: 'light' | 'dark' | 'system'): void {
   const resolved =
@@ -57,6 +60,7 @@ export function App(): JSX.Element {
     dataRevision,
     toast,
     setBootstrap,
+    setUpdateStatus,
     setActiveRoute,
     setWizardOpen,
     setSearchOpen,
@@ -89,10 +93,13 @@ export function App(): JSX.Element {
       if (subRes.ok) setSubjects(subRes.data);
     }
     if (res.data.programs) setPrograms(res.data.programs);
+    void window.studyPlanner.updates.getStatus().then((updRes) => {
+      if (updRes.ok) setUpdateStatus(updRes.data);
+    });
     stopSlow();
     updateSplashStatus(i18n.t('common:splash.status.ready'));
     finishSplash(res.data.dbHealth === 'corrupted');
-  }, [i18n, setBootstrap]);
+  }, [i18n, setBootstrap, setUpdateStatus]);
 
   useEffect(() => {
     void loadBootstrap();
@@ -202,14 +209,18 @@ export function App(): JSX.Element {
     const unsubGuard = window.studyPlanner.events.onFocusGuardStatus((status) => {
       setGuardStatus(status);
     });
+    const unsubUpdate = window.studyPlanner.events.onUpdateStatus((status) => {
+      setUpdateStatus(status);
+    });
     return () => {
       unsubNav();
       unsubQuick();
       unsubData();
       unsubLoc();
       unsubGuard();
+      unsubUpdate();
     };
-  }, [i18n, setActiveRoute, setQuickAddOpen, bumpDataRevision, setGuardStatus]);
+  }, [i18n, setActiveRoute, setQuickAddOpen, bumpDataRevision, setGuardStatus, setUpdateStatus]);
 
   useKeyboardShortcuts({
     onNavigate: setActiveRoute,
@@ -427,7 +438,7 @@ export function App(): JSX.Element {
   );
 
   return (
-    <>
+    <MotionSystemProvider>
       {titleBarEl}
       <div className="sp-app-body">
         <RouterShell
@@ -446,6 +457,7 @@ export function App(): JSX.Element {
           onOpenSearch={() => setSearchOpen(true)}
           onOpenQuickAdd={() => setQuickAddOpen(true)}
         >
+          <UpdateBanner />
           {renderView()}
         </RouterShell>
       </div>
@@ -461,14 +473,17 @@ export function App(): JSX.Element {
         onClose={() => setQuickAddOpen(false)}
         onSaved={bumpDataRevision}
       />
-      {toast ? (
-        <Toast
-          message={toast.message}
-          tone={toast.tone}
-          dismissLabel={t('common:actions.close')}
-          onDismiss={dismissToast}
-        />
-      ) : null}
-    </>
+      <AnimatePresence>
+        {toast ? (
+          <Toast
+            key={`${toast.tone}-${toast.message}`}
+            message={toast.message}
+            tone={toast.tone}
+            dismissLabel={t('common:actions.close')}
+            onDismiss={dismissToast}
+          />
+        ) : null}
+      </AnimatePresence>
+    </MotionSystemProvider>
   );
 }

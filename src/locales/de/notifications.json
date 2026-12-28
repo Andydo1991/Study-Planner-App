@@ -48,5 +48,9 @@
     "markDone": "Als erledigt markieren",
     "snooze": "Schlummern ({{minutes}} Min.)"
   },
-  "linuxNoTrayNotice": "Kein System-Tray erkannt; beim Schließen wird Study Planner sauber beendet."
+  "linuxNoTrayNotice": "Kein System-Tray erkannt; beim Schließen wird Study Planner sauber beendet.",
+  "update": {
+    "availableTitle": "Study Planner Update verfügbar",
+    "availableBody": "Version {{version}} steht zum Download bereit."
+  }
 }

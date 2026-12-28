@@ -48,5 +48,9 @@
     "markDone": "Đánh dấu xong",
     "snooze": "Báo lại {{minutes}}p"
   },
-  "linuxNoTrayNotice": "Khay hệ thống không khả dụng trên môi trường này. Đóng cửa sổ sẽ thoát ứng dụng."
+  "linuxNoTrayNotice": "Khay hệ thống không khả dụng trên môi trường này. Đóng cửa sổ sẽ thoát ứng dụng.",
+  "update": {
+    "availableTitle": "Có bản cập nhật Study Planner mới",
+    "availableBody": "Phiên bản {{version}} đã sẵn sàng để tải về."
+  }
 }

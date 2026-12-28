@@ -1,6 +1,7 @@
 export * from './Button';
 export * from './Card';
 export * from './ColorPicker';
+export * from './Controls';
 export * from './Feedback';
 export * from './Icon';
 export * from './Input';

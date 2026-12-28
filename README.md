@@ -4,7 +4,7 @@
   <p>Offline desktop study planner for K-12+ students.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-1.3.1--rc.2-4f46e5?style=flat-square" alt="Version 1.3.1-rc.2" />
+    <img src="https://img.shields.io/badge/version-1.4.0-4f46e5?style=flat-square" alt="Version 1.4.0" />
     <img src="https://img.shields.io/badge/offline-100%25%20local-059669?style=flat-square" alt="100% offline" />
     <img src="https://img.shields.io/badge/curricula-27%20presets-0284c7?style=flat-square" alt="27 curriculum presets" />
     <img src="https://img.shields.io/badge/languages-7%20bundled-d97706?style=flat-square" alt="7 bundled languages" />
@@ -19,13 +19,14 @@
     <a href="#focus-timer-and-distraction-blocker">Focus Shield</a> ·
     <a href="#curricula-and-languages">Curricula</a> ·
     <a href="#desktop-integration">Desktop</a> ·
+    <a href="#updates">Updates</a> ·
     <a href="#local-storage-and-encrypted-backups">Backups</a> ·
     <a href="#downloads">Downloads</a> ·
     <a href="#building-from-source">Build</a>
   </p>
 </div>
 
-Study Planner runs locally for a single user, with no accounts, no cloud sync, no telemetry, and no runtime network calls. All fonts, translations, and assets ship inside the installer, and the renderer enforces a `default-src 'self'` Content Security Policy.
+Study Planner keeps all study data 100% locally for a single user, with no accounts, no cloud sync, and no telemetry. All fonts, translations, and assets ship inside the installer, and the renderer enforces a strict `default-src 'self'; connect-src 'none'` Content Security Policy. The sole optional network feature is the toggleable GitHub Releases update checker and downloader running in the main process ([ADR-016](docs/33-RISKS-AND-DECISIONS.md)).
 
 ## Light and dark themes
 
@@ -79,9 +80,9 @@ Library organizes study files on disk into folders per subject. You can create n
 
 PDF files open inline, and Office files open in built-in offline editors with auto-save and an unsaved-changes confirmation prompt before closing:
 
-- `.docx` documents open in a rich-text editor with headings, formatting, tables, checklists, an outline sidebar, and word count.
-- `.xlsx` spreadsheets support multiple sheets, formatting, sorting, frozen rows and columns, and formulas (`AVERAGE`, `SUM`, `MIN`, `MAX`, and more).
-- `.pptx` presentations open in a three-pane slide studio with thumbnails, text boxes, shapes, tables, images, speaker notes, and presenter mode.
+- `.docx` documents open in a rich-text editor with headings, formatting, custom color picker, preserved image dimensions, tables, checklists, an outline sidebar, and word count.
+- `.xlsx` spreadsheets support multiple sheets, theme/indexed color resolution, formatting, merged cells, custom row heights, cached results, sorting, frozen rows and columns, and an expanded formula engine (`AVERAGE`, `SUM`, `MIN`, `MAX`, and more).
+- `.pptx` presentations open in a three-pane slide studio with thumbnails, text boxes, shapes, gradient fills, padding/line-height/flip transforms, tables with per-cell backgrounds, images, speaker notes, and presenter mode.
 
 Legacy `.doc`, `.xls` (read-only preview), and `.ppt` files can also be opened directly in your system default app from the toolbar.
 
@@ -110,11 +111,11 @@ Legacy `.doc`, `.xls` (read-only preview), and `.ppt` files can also be opened d
 
 ## Focus timer and distraction blocker
 
-The Focus screen runs a Pomodoro timer (Focus, Short Break, Long Break) that links sessions to tasks and subjects, logs history to SQLite, and sends an offline notification when a session ends.
+The Focus screen runs a Pomodoro timer (Focus, Short Break, Long Break) with rolling odometer digits, links sessions to tasks and subjects, logs history to SQLite, and sends an offline notification when a session ends.
 
 Focus Shield connects to the work timer. When you click Start, it monitors the foreground window and deflects disallowed apps or websites by minimizing them and bringing Study Planner back to the front. Blocked apps stay running in the background and are never closed. Rules are configured independently as Allowlist, Blocklist, or Off for desktop apps (chosen from currently running processes or added manually) and for websites (matched by domain, subdomain, or URL path prefix). Blocking stays active while paused by default (configurable in Settings) and unlocks when you click Stop, complete the session, start a break, or exit the app.
 
-On Windows, Focus Shield works offline without administrator rights or a browser extension, using Win32 window checks and `.NET UIAutomationClient` to read active browser URLs (Chrome, Edge, Brave, Firefox, Opera, Vivaldi, and Arc), while exempting Study Planner, Task Manager, Explorer shell windows (including Windows 10 and 11 Alt+Tab), and Vietnamese/CJK IMEs. Support on macOS (`osascript`) and Linux (`xdotool`) is best-effort and has not been verified on those operating systems.
+On Windows, Focus Shield works offline without administrator rights or a browser extension, using Win32 window checks and `.NET UIAutomationClient` to read active browser URLs (Chrome, Edge, Brave, Firefox, Opera, Vivaldi, and Arc), while exempting Study Planner, Task Manager, Explorer shell windows (including Windows 10 and 11 Alt+Tab), and Vietnamese/CJK IMEs. On macOS, Focus Shield supports app detection, active browser URL blocking, and window deflection via AppleScript / System Events (requires macOS Automation permission). Linux (`xdotool`) support is best-effort and has not been verified on Linux.
 
 <table>
   <tr>
@@ -147,9 +148,20 @@ Seven languages are bundled with instant runtime switching: English (`en`), Viet
 
 ## Desktop integration
 
-Study Planner includes a localized system tray (with a safe exit fallback when no tray host exists on Linux), optional close-to-tray, launch at login with start-minimized, single-instance locking, and persisted offline reminders with quiet hours, snooze, and grouped catch-up summaries after sleep/wake.
+Study Planner includes a localized system tray with Retina template menu bar icons on macOS (and a safe exit fallback when no tray host exists on Linux), optional close-to-tray, launch at login with start-minimized, single-instance locking, and persisted offline reminders with quiet hours, snooze, and grouped catch-up summaries after sleep/wake.
+
+Interface motion is powered by `motion` (`motion/react`) with spring physics and shared-element `layoutId` transitions: rolling odometer digits, animated SVG checkboxes with sweeping strikethroughs, tactile toggle switches, gliding navigation/calendar/command-palette highlights, and directional view slides. Animation intensity can be switched between **Full**, **Reduced**, and **Off** in Settings (following the OS reduced-motion preference by default).
 
 Built-in keyboard shortcuts: `Ctrl/Cmd+K` for quick search, `Ctrl/Cmd+N` for adding a task, `Ctrl/Cmd+1..9` for switching modules, and `Ctrl/Cmd+,` for Settings.
+
+## Updates
+
+Study Planner includes a toggleable, main-process-only update checker and installer downloader backed by [GitHub Releases](https://github.com/Andydo1991/Study-Planner-App/releases) ([ADR-016](docs/33-RISKS-AND-DECISIONS.md)):
+
+- **Controls**: Toggle background update checks on or off (defaults to on: 15s after launch and every 6 hours) and opt into pre-release (Beta / RC) builds from **Settings → About**. Stable releases are tracked by default.
+- **Notifications**: When a newer SemVer release is found, you receive a native OS notification and a dismissible in-app banner with release notes.
+- **Verified in-app download**: Downloads the matching installer for your OS and architecture (`win-x64`/`arm64` `.exe`, `mac-x64`/`arm64`/`universal` `.dmg`/`.pkg`, `linux-x64`/`arm64` `.deb`/`.rpm`) with a live progress bar, cancel support, and automatic `SHA256SUMS.txt` verification before launch.
+- **Clean launch**: Opens the downloaded installer and exits cleanly so locked files and SQLite WAL handles are released safely (no Apple Developer ID required on macOS).
 
 ## Local storage and encrypted backups
 
@@ -172,15 +184,15 @@ Prebuilt installers are published on [GitHub Releases](https://github.com/Andydo
 | macOS | `x64` (Intel), `arm64` (Apple Silicon), `universal` | `.dmg` disk image and `.pkg` installer |
 | Linux | `x64`, `arm64` | `.deb` (Debian / Ubuntu) and `.rpm` (Fedora / RHEL) |
 
-Builds are currently unsigned. First-launch steps for Windows SmartScreen and macOS Gatekeeper are in [docs/25-USER-MANUAL.md](docs/25-USER-MANUAL.md).
+Each release also includes a `SHA256SUMS.txt` checksum file verified automatically by the built-in updater. Windows CI supports conditional Authenticode code signing when `CSC_LINK` and `CSC_KEY_PASSWORD` secrets are configured (building cleanly unsigned otherwise). macOS builds remain unsigned; first-launch steps for Windows SmartScreen and macOS Gatekeeper are in [docs/25-USER-MANUAL.md](docs/25-USER-MANUAL.md).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UI["Renderer UI\nReact 18 + CSS Tokens\nTiptap / pdfjs / Motion"] -->|Typed API| Preload["Preload Bridge\ncontextBridge + Zod IPC"]
-  Preload -->|Validated IPC| Main["Electron Main\nScheduler, Tray, Focus Guard,\nDialogs, Library Storage"]
-  Main --> Core["Pure src/core/\nCalculators, Scale Engine,\nBlocker Rules, .splanner Codec"]
+  UI["Renderer UI\nReact 18 + CSS Tokens\nMotion / Tiptap / pdfjs"] -->|Typed API| Preload["Preload Bridge\ncontextBridge + Zod IPC"]
+  Preload -->|Validated IPC| Main["Electron Main\nScheduler, Tray, Focus Guard,\nUpdater (ADR-016), Library Storage"]
+  Main --> Core["Pure src/core/\nCalculators, Office Codecs,\nRelease Selector, .splanner Codec"]
   Main --> DB["Local SQLite\nbetter-sqlite3 + Migrations"]
 ```
 
@@ -189,10 +201,10 @@ UI components stay in `src/renderer/ui/` and `src/renderer/theme/` using CSS cus
 | Layer | Libraries and tools |
 | :--- | :--- |
 | Runtime and packaging | Electron 33, `electron-vite`, `electron-builder`, Node.js 20+ LTS, `pnpm` |
-| Renderer | React 18, TypeScript (strict), Zustand, CSS tokens, GSAP, Anime.js, Lenis, bundled `@fontsource-variable` (Inter, Fraunces, JetBrains Mono) |
+| Renderer | React 18, TypeScript (strict), Zustand, CSS tokens, Motion (`motion/react`), GSAP, Anime.js, Lenis, bundled `@fontsource-variable` (Inter, Fraunces, JetBrains Mono) |
 | Documents and Library | `pdfjs-dist`, Tiptap, `mammoth`, `docx`, `exceljs`, `pptxgenjs`, `jszip` |
-| Main process and data | Node.js, `better-sqlite3`, versioned SQL migrations, `AES-256-GCM` `.splanner` codec, rotating local logger, Win32 / UI Automation Focus Guard |
-| Security | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `zod` IPC validation, strict offline CSP |
+| Main process and data | Node.js, `better-sqlite3`, versioned SQL migrations, `AES-256-GCM` `.splanner` codec, rotating local logger, Windows/macOS Focus Guard, allowlisted GitHub Releases updater (ADR-016) |
+| Security | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `zod` IPC validation, strict Renderer `connect-src 'none'` CSP, `SHA256SUMS.txt` update verification |
 | Localization and checks | `i18next`, `react-i18next` (7 locales x 5 namespaces), Vitest, ESLint, Prettier |
 
 ## Building from source
@@ -214,7 +226,7 @@ pnpm check:boundaries    # Verify src/core/ stays isolated from Electron/React/O
 pnpm check:i18n          # Verify key and parameter parity across all 7 locales
 pnpm test                # Run Vitest unit and SQLite integration tests
 pnpm build               # Build production bundles into out/
-pnpm check:offline       # Confirm zero runtime external URLs or auto-updaters in out/
+pnpm check:offline       # Enforce zero disallowed external URLs or autoUpdater in out/ (ADR-016)
 ```
 
 Packaging commands:

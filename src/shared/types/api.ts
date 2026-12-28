@@ -44,6 +44,7 @@ import type {
   LibraryListingDto,
   LibrarySavePayload,
 } from './library';
+import type { UpdateStatusDto } from './updates';
 import type {
   LogFocusSessionData,
   TaskFilter,
@@ -314,11 +315,21 @@ export interface StudyPlannerAPI {
     changeRootFolder(): Promise<Result<{ canceled: boolean; libraryRootPath?: string }>>;
     getPathForFile(file: File): string;
   };
+  updates: {
+    getStatus(): Promise<Result<UpdateStatusDto>>;
+    check(input?: { manual?: boolean }): Promise<Result<UpdateStatusDto>>;
+    download(): Promise<Result<UpdateStatusDto>>;
+    cancelDownload(): Promise<Result<UpdateStatusDto>>;
+    install(): Promise<Result<void>>;
+    openReleasePage(input?: { url?: string }): Promise<Result<void>>;
+    revealDownloaded(): Promise<Result<void>>;
+  };
   events: {
     onNavigate(cb: (payload: { route: AppScreen; entityId?: string }) => void): () => void;
     onOpenQuickAdd(cb: () => void): () => void;
     onDataChanged(cb: (payload: { scopes: string[] }) => void): () => void;
     onLocaleChanged(cb: (payload: { locale: SupportedLocale }) => void): () => void;
     onFocusGuardStatus(cb: (payload: FocusGuardStatusDto) => void): () => void;
+    onUpdateStatus(cb: (payload: UpdateStatusDto) => void): () => void;
   };
 }

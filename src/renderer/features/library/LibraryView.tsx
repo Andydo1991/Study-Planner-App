@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SubjectDto, SupportedLocale } from '../../../shared/types/dto';
@@ -7,7 +8,17 @@ import type {
   LibraryListingDto,
 } from '../../../shared/types/library';
 import { useAppStore } from '../../store/useAppStore';
-import { Button, EmptyState, Icon, Input, SkeletonList, type IconName } from '../../ui';
+import {
+  Button,
+  EASE_OUT_EXPO,
+  EmptyState,
+  Icon,
+  Input,
+  SPRING_SMOOTH,
+  SkeletonList,
+  useMotion,
+  type IconName,
+} from '../../ui';
 import {
   DeleteLibraryItemModal,
   MoveItemModal,
@@ -60,6 +71,8 @@ export function LibraryView(): JSX.Element {
   const [listing, setListing] = useState<LibraryListingDto | null>(null);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [currentFolderId, setCurrentFolderId] = useState<string | null | undefined>(undefined);
+  const [navDir, setNavDir] = useState<1 | -1>(1);
+  const motionLevel = useMotion();
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
@@ -255,9 +268,10 @@ export function LibraryView(): JSX.Element {
               <button
                 key={rf.id}
                 type="button"
-                className={`sp-lib-tree-item ${isActive ? 'is-active' : ''} ${dropTargetFolderId === rf.id ? 'is-drop' : ''}`.trim()}
+                className={`sp-lib-tree-item sp-lib-tree-item-motion ${isActive ? 'is-active' : ''} ${dropTargetFolderId === rf.id ? 'is-drop' : ''}`.trim()}
                 onClick={() => {
                   setSearch('');
+                  setNavDir(1);
                   setCurrentFolderId(rf.id);
                 }}
                 onDragOver={(e) => {
@@ -268,11 +282,19 @@ export function LibraryView(): JSX.Element {
                 onDrop={(e) => void handleDropIntoFolder(rf.id, e)}
                 title={rf.name}
               >
+                {isActive ? (
+                  <motion.span
+                    {...(motionLevel === 'off' ? {} : { layoutId: 'sp-lib-tree-active' })}
+                    className="sp-lib-tree-pill"
+                    aria-hidden="true"
+                    transition={motionLevel === 'full' ? SPRING_SMOOTH : { duration: 0.01 }}
+                  />
+                ) : null}
                 <span
                   className="subject-dot"
-                  style={{ background: subj?.color ?? 'var(--text-muted)' }}
+                  style={{ position: 'relative', zIndex: 1, background: subj?.color ?? 'var(--text-muted)' }}
                 />
-                <span className="sp-truncate" dir="auto">
+                <span className="sp-truncate" dir="auto" style={{ position: 'relative', zIndex: 1 }}>
                   {rf.name}
                 </span>
               </button>
@@ -306,7 +328,10 @@ export function LibraryView(): JSX.Element {
                     <button
                       type="button"
                       className={`sp-lib-crumb ${idx === listing.breadcrumbs.length - 1 ? 'is-current' : ''}`}
-                      onClick={() => setCurrentFolderId(crumb.id)}
+                      onClick={() => {
+                        setNavDir(idx < listing.breadcrumbs.length - 1 ? -1 : 1);
+                        setCurrentFolderId(crumb.id);
+                      }}
                     >
                       {crumb.name}
                     </button>
@@ -335,7 +360,13 @@ export function LibraryView(): JSX.Element {
               }
             />
           ) : viewMode === 'grid' ? (
-            <div className="sp-lib-grid">
+            <motion.div
+              key={`grid-${activeFolderId ?? 'root'}-${search}`}
+              className="sp-lib-grid"
+              initial={motionLevel === 'full' ? { opacity: 0, x: navDir * 18 } : false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+            >
               {listing.folders.map((folder) => (
                 <div
                   key={folder.id}
@@ -353,6 +384,7 @@ export function LibraryView(): JSX.Element {
                     className="sp-lib-card-main"
                     onClick={() => {
                       setSearch('');
+                      setNavDir(1);
                       setCurrentFolderId(folder.id);
                     }}
                   >
@@ -478,7 +510,7 @@ export function LibraryView(): JSX.Element {
                   </div>
                 </div>
               ))}
-            </div>
+            </motion.div>
           ) : (
             <div className="sp-divider-list">
               {listing.folders.map((folder) => (
@@ -498,6 +530,7 @@ export function LibraryView(): JSX.Element {
                     className="sp-task-trigger"
                     onClick={() => {
                       setSearch('');
+                      setNavDir(1);
                       setCurrentFolderId(folder.id);
                     }}
                   >

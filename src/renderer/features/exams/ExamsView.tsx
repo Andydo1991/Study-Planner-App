@@ -4,6 +4,7 @@ import { formatDateTimeLocal, formatRelativeDaysLocal } from '../../../shared/i1
 import type { ExamWithChecklistDto, SubjectDto, SupportedLocale } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import {
+  AnimatedCheckbox,
   Badge,
   Button,
   Card,
@@ -15,6 +16,7 @@ import {
   Select,
   SkeletonList,
   Stagger,
+  StrikeText,
   SubjectBadge,
 } from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
@@ -245,11 +247,11 @@ export function ExamsView(): JSX.Element {
                       <strong>{t('modules:exams.revisionChecklist')}</strong>
                       {exam.revisionItems.map((item) => (
                         <div key={item.id} className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
-                          <label className="sp-row-nowrap" style={{ cursor: 'pointer', flex: 1, minWidth: 0 }}>
-                            <input
-                              type="checkbox"
-                              style={{ width: 16, height: 16, flexShrink: 0 }}
+                          <div className="sp-row-nowrap" style={{ flex: 1, minWidth: 0, gap: 'var(--space-2)' }}>
+                            <AnimatedCheckbox
+                              size="sm"
                               checked={item.isCompleted}
+                              ariaLabel={item.title}
                               onChange={async () => {
                                 await window.studyPlanner.exams.upsertRevisionItem({
                                   id: item.id,
@@ -260,18 +262,14 @@ export function ExamsView(): JSX.Element {
                                 bumpDataRevision();
                               }}
                             />
-                            <span
+                            <StrikeText
+                              checked={item.isCompleted}
                               className="sp-truncate"
-                              dir="auto"
                               title={item.title}
-                              style={{
-                                textDecoration: item.isCompleted ? 'line-through' : 'none',
-                                color: item.isCompleted ? 'var(--text-muted)' : 'var(--text)',
-                              }}
                             >
                               {item.title}
-                            </span>
-                          </label>
+                            </StrikeText>
+                          </div>
                           <Button
                             variant="ghost"
                             iconOnly

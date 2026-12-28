@@ -40,5 +40,14 @@
     "fileTooLarge": "Datei größer als 50 MB. Bitte mit System-App öffnen.",
     "readFailed": "Datei konnte nicht gelesen oder geparst werden.",
     "openExternalFailed": "Datei konnte nicht mit der System-App geöffnet werden."
+  },
+  "updates": {
+    "networkError": "GitHub Releases ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+    "checkFailed": "Suche nach Updates fehlgeschlagen.",
+    "noAsset": "Für diese Plattform und Architektur ist kein Installer verfügbar.",
+    "downloadFailed": "Download des Update-Installers fehlgeschlagen.",
+    "checksumMismatch": "Prüfsummenprüfung fehlgeschlagen. Die heruntergeladene Datei wurde zu deiner Sicherheit verworfen.",
+    "installFailed": "Der heruntergeladene Installer konnte nicht gestartet werden.",
+    "invalidUrl": "Ein nicht vertrauenswürdiger Update-Link wurde blockiert."
   }
 }

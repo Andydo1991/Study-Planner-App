@@ -48,5 +48,9 @@
     "markDone": "Marquer comme fait",
     "snooze": "Rappeler dans {{minutes}} min"
   },
-  "linuxNoTrayNotice": "Aucune zone de notification détectée ; fermer la fenêtre quittera Study Planner proprement."
+  "linuxNoTrayNotice": "Aucune zone de notification détectée ; fermer la fenêtre quittera Study Planner proprement.",
+  "update": {
+    "availableTitle": "Mise à jour Study Planner disponible",
+    "availableBody": "La version {{version}} est prête à être téléchargée."
+  }
 }

@@ -185,7 +185,7 @@
   "about": {
     "version": "版本 {{version}}",
     "runtime": "Electron {{electron}} · Node {{node}}",
-    "offlineStatus": "100% 离线模式 — 无遥测与网络请求",
+    "offlineStatus": "学习数据本地优先 — 零遥测（仅在启用时通过 GitHub Releases 检查更新）",
     "license": "许可证：MIT",
     "openManual": "查看用户手册"
   },
@@ -247,5 +247,34 @@
     "switchedToast": "已切换当前课程体系。",
     "dualProgramTitle": "双轨 / 附加课程（可选）",
     "dualProgramHint": "仅在您同时修读两套课程体系（例如国内高中 + IGCSE）时才需添加第二课程。"
+  },
+  "updates": {
+    "title": "软件更新",
+    "autoCheck": "在后台自动检查更新",
+    "includePrereleases": "包含预发布版本（Beta / RC）",
+    "checkNow": "检查更新",
+    "checking": "正在检查...",
+    "upToDate": "当前已是最新版本（{{version}}）",
+    "availableTitle": "发现新版本 {{version}}",
+    "prereleaseBadge": "预发布版",
+    "download": "下载更新",
+    "downloading": "正在下载更新… {{percent}}%",
+    "cancel": "取消",
+    "downloaded": "版本 {{version}} 已准备好安装",
+    "checksumVerified": "已校验 SHA-256",
+    "installAndRestart": "安装并重启",
+    "openInstaller": "打开安装程序",
+    "showInFolder": "在文件夹中显示",
+    "openReleasePage": "在 GitHub 上查看",
+    "viewNotes": "更新说明",
+    "releaseNotesTitle": "发布说明 — v{{version}}",
+    "lastChecked": "上次检查：{{time}}",
+    "neverChecked": "尚未检查",
+    "platformAsset": "安装包：{{file}}（{{size}}）",
+    "noAssetFallback": "未找到适用于当前系统的安装包，请前往 GitHub Releases 手动下载。",
+    "platformHintWin": "在 Windows 上，启动已下载的安装程序会自动关闭 Study Planner，以便安全更新文件。",
+    "platformHintMac": "在 macOS（未签名构建）上，打开 .dmg 后将 Study Planner 拖入 Applications 即可。如遇 Gatekeeper 提示，请右键 → 打开。",
+    "platformHintLinux": "在 Linux 上，打开 .deb/.rpm 文件将启动系统软件安装器，也可在文件夹中手动安装。",
+    "offlineNote": "学习数据 100% 存储在本地且零遥测。启用后仅连接 GitHub Releases 检查或下载更新。"
   }
 }

@@ -185,7 +185,7 @@
   "about": {
     "version": "Versión {{version}}",
     "runtime": "Electron {{electron}} · Node {{node}}",
-    "offlineStatus": "Modo 100 % sin conexión — Sin telemetría ni red",
+    "offlineStatus": "Datos de estudio locales — sin telemetría (comprobación opcional en GitHub Releases)",
     "license": "Licencia: MIT",
     "openManual": "Manual de usuario"
   },
@@ -247,5 +247,34 @@
     "switchedToast": "Programa activo cambiado.",
     "dualProgramTitle": "Doble programa / Adicional (Opcional)",
     "dualProgramHint": "Añade un segundo programa solo si cursas dos sistemas a la vez."
+  },
+  "updates": {
+    "title": "Actualizaciones del programa",
+    "autoCheck": "Buscar actualizaciones automáticamente en segundo plano",
+    "includePrereleases": "Incluir versiones preliminares (Beta / RC)",
+    "checkNow": "Buscar actualizaciones",
+    "checking": "Buscando...",
+    "upToDate": "Tienes la última versión ({{version}})",
+    "availableTitle": "La versión {{version}} está disponible",
+    "prereleaseBadge": "Preliminar",
+    "download": "Descargar actualización",
+    "downloading": "Descargando actualización… {{percent}}%",
+    "cancel": "Cancelar",
+    "downloaded": "La versión {{version}} está lista para instalar",
+    "checksumVerified": "SHA-256 verificado",
+    "installAndRestart": "Instalar y reiniciar",
+    "openInstaller": "Abrir instalador",
+    "showInFolder": "Mostrar en la carpeta",
+    "openReleasePage": "Ver en GitHub",
+    "viewNotes": "Notas de la versión",
+    "releaseNotesTitle": "Notas de la versión — v{{version}}",
+    "lastChecked": "Última comprobación: {{time}}",
+    "neverChecked": "Aún no comprobado",
+    "platformAsset": "Instalador: {{file}} ({{size}})",
+    "noAssetFallback": "No se encontró un instalador para esta plataforma. Abre GitHub Releases para descargar manualmente.",
+    "platformHintWin": "En Windows, al abrir el instalador se cierra Study Planner automáticamente para actualizar con seguridad.",
+    "platformHintMac": "En macOS (compilación sin firmar), abre el .dmg y arrastra Study Planner a Aplicaciones. Clic derecho → Abrir si Gatekeeper lo solicita.",
+    "platformHintLinux": "En Linux, abrir el archivo .deb/.rpm inicia el instalador de paquetes o puedes instalarlo desde la carpeta.",
+    "offlineNote": "Tus datos de estudio permanecen 100 % locales sin telemetría. Cuando está activado, solo se contacta a GitHub Releases para buscar o descargar actualizaciones."
   }
 }

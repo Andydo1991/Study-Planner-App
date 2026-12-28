@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal } from '../../../shared/i18n/formatters';
@@ -9,6 +10,7 @@ import type {
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
 import {
+  AnimatedCheckbox,
   Badge,
   Button,
   Card,
@@ -18,8 +20,11 @@ import {
   SegmentedControl,
   Select,
   SkeletonList,
-  Stagger,
+  StrikeText,
   SubjectBadge,
+  EASE_OUT_EXPO,
+  SPRING_SMOOTH,
+  useMotion,
 } from '../../ui';
 import { TaskDetailModal } from './TaskDetailModal';
 import { TaskFormModal } from './TaskFormModal';
@@ -41,6 +46,7 @@ export function HomeworkView(): JSX.Element {
   const [editingTask, setEditingTask] = useState<TaskWithSubtasksDto | null>(null);
   const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
   const [subtaskDrafts, setSubtaskDrafts] = useState<Record<string, string>>({});
+  const motionLevel = useMotion();
 
   const load = useCallback(async () => {
     const [tasksRes, subjRes] = await Promise.all([
@@ -162,13 +168,22 @@ export function HomeworkView(): JSX.Element {
           />
         </Card>
       ) : (
-        <Stagger className="sp-stack">
+        <div className="sp-stack">
+          <AnimatePresence initial={false}>
           {tasks.map((task) => {
             const subj = task.subjectId ? subjectMap.get(task.subjectId) : undefined;
             const doneCount = task.subtasks.filter((s) => s.isCompleted).length;
             const isOverdue = task.status === 'pending' && Boolean(task.dueAt && task.dueAt < nowIso);
             return (
-              <Card key={task.id}>
+              <motion.div
+                key={task.id}
+                layout={motionLevel === 'full' ? 'position' : false}
+                initial={motionLevel === 'full' ? { opacity: 0, y: 10 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                {...(motionLevel === 'full' ? { exit: { opacity: 0, scale: 0.98, y: -6 } } : {})}
+                transition={motionLevel === 'full' ? SPRING_SMOOTH : { duration: 0.14, ease: EASE_OUT_EXPO }}
+              >
+              <Card>
                 <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
                   <div
                     className="sp-row"
@@ -178,30 +193,25 @@ export function HomeworkView(): JSX.Element {
                       className="sp-row"
                       style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'nowrap' }}
                     >
-                      <input
-                        type="checkbox"
-                        style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
-                        aria-label={task.title}
-                        checked={task.status === 'completed'}
-                        onChange={() => void handleToggle(task)}
-                      />
+                      <span style={{ marginTop: 2, flexShrink: 0, display: 'inline-flex' }}>
+                        <AnimatedCheckbox
+                          checked={task.status === 'completed'}
+                          ariaLabel={task.title}
+                          onChange={() => void handleToggle(task)}
+                        />
+                      </span>
                       <button
                         type="button"
                         className="sp-task-trigger"
                         onClick={() => setViewingTaskId(task.id)}
                       >
-                        <strong
-                          dir="auto"
+                        <StrikeText
+                          checked={task.status === 'completed'}
                           className="sp-truncate"
                           title={task.title}
-                          style={{
-                            width: '100%',
-                            textDecoration: task.status === 'completed' ? 'line-through' : 'none',
-                            color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
-                          }}
                         >
-                          {task.title}
-                        </strong>
+                          <strong>{task.title}</strong>
+                        </StrikeText>
                         {task.description && task.description.trim() ? (
                           <span className="sp-task-desc-preview" dir="auto">
                             {task.description}
@@ -354,9 +364,11 @@ export function HomeworkView(): JSX.Element {
                   </div>
                 </div>
               </Card>
+              </motion.div>
             );
           })}
-        </Stagger>
+          </AnimatePresence>
+        </div>
       )}
 
       <TaskDetailModal

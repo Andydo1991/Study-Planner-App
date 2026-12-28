@@ -10,16 +10,21 @@ import type {
 import type { ProgramTrackerItemDto } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
 import {
+  AnimatedCheckbox,
   Badge,
   Button,
   Card,
   EmptyState,
   ErrorBanner,
   Icon,
+  NumberRoll,
   ProgressBar,
   ProgressRing,
   SkeletonList,
+  SparkBurst,
   Stagger,
+  StrikeText,
+  useSparkBurst,
 } from '../../ui';
 import { TaskDetailModal } from '../homework/TaskDetailModal';
 import { TaskFormModal } from '../homework/TaskFormModal';
@@ -50,6 +55,7 @@ export function TodayDashboard(): JSX.Element {
   const [viewingTaskId, setViewingTaskId] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<TaskWithSubtasksDto | null>(null);
   const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const { burstKey, triggerBurst } = useSparkBurst();
 
   const load = useCallback(async () => {
     if (!bootstrap) return;
@@ -106,7 +112,10 @@ export function TodayDashboard(): JSX.Element {
   const toggleTask = async (id: string, current: 'pending' | 'completed'): Promise<void> => {
     const next = current === 'pending' ? 'completed' : 'pending';
     const res = await window.studyPlanner.tasks.toggleStatus({ id, status: next });
-    if (res.ok) bumpDataRevision();
+    if (res.ok) {
+      if (next === 'completed') triggerBurst();
+      bumpDataRevision();
+    }
   };
 
   if (error) {
@@ -166,12 +175,15 @@ export function TodayDashboard(): JSX.Element {
       <section className="sp-aurora-band">
         <div className="sp-row" style={{ justifyContent: 'space-between' }}>
           <div className="sp-row" style={{ gap: 'var(--space-4)' }}>
-            <div className={totalToday > 0 && doneToday === totalToday ? 'anim-pulse-once' : undefined}>
-              <ProgressRing percent={ringPct} size={68} strokeWidth={7}>
-                <span className="sp-caption num" style={{ fontWeight: 700 }}>
-                  {doneToday}/{totalToday}
-                </span>
-              </ProgressRing>
+            <div style={{ position: 'relative' }}>
+              <SparkBurst burstKey={burstKey} size="lg" />
+              <div className={totalToday > 0 && doneToday === totalToday ? 'anim-pulse-once' : undefined}>
+                <ProgressRing percent={ringPct} size={68} strokeWidth={7}>
+                  <span className="sp-caption num" style={{ fontWeight: 700 }}>
+                    <NumberRoll value={doneToday} />/{totalToday}
+                  </span>
+                </ProgressRing>
+              </div>
             </div>
             <div className="sp-stack" style={{ gap: 'var(--space-1)', minWidth: 240 }}>
               <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
@@ -228,7 +240,7 @@ export function TodayDashboard(): JSX.Element {
             <div className="sp-row" style={{ gap: 'var(--space-4)' }}>
               <div style={{ textAlign: 'right' }}>
                 <div className="sp-stat-value num" style={{ color: 'var(--wine-title)' }}>
-                  {urgentExamDays}
+                  <NumberRoll value={urgentExamDays} />
                 </div>
                 <span className="sp-caption">
                   {formatRelativeDaysLocal(urgentExam.examAt, bootstrap.todayIso, locale)}
@@ -322,11 +334,9 @@ export function TodayDashboard(): JSX.Element {
                     className="sp-row"
                     style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'nowrap' }}
                   >
-                    <input
-                      type="checkbox"
-                      style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
-                      aria-label={task.title}
+                    <AnimatedCheckbox
                       checked={task.status === 'completed'}
+                      ariaLabel={task.title}
                       onChange={() => void toggleTask(task.id, task.status)}
                     />
                     <button
@@ -334,9 +344,13 @@ export function TodayDashboard(): JSX.Element {
                       className="sp-task-trigger"
                       onClick={() => setViewingTaskId(task.id)}
                     >
-                      <span dir="auto" className="sp-truncate" style={{ width: '100%' }} title={task.title}>
+                      <StrikeText
+                        checked={task.status === 'completed'}
+                        className="sp-truncate"
+                        title={task.title}
+                      >
                         {task.title}
-                      </span>
+                      </StrikeText>
                       {task.description && task.description.trim() ? (
                         <span className="sp-task-desc-preview sp-task-desc-preview-1" dir="auto">
                           {task.description}
@@ -363,11 +377,9 @@ export function TodayDashboard(): JSX.Element {
                     className="sp-row"
                     style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'nowrap' }}
                   >
-                    <input
-                      type="checkbox"
-                      style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, cursor: 'pointer' }}
-                      aria-label={task.title}
+                    <AnimatedCheckbox
                       checked={task.status === 'completed'}
+                      ariaLabel={task.title}
                       onChange={() => void toggleTask(task.id, task.status)}
                     />
                     <button
@@ -375,18 +387,13 @@ export function TodayDashboard(): JSX.Element {
                       className="sp-task-trigger"
                       onClick={() => setViewingTaskId(task.id)}
                     >
-                      <span
-                        dir="auto"
+                      <StrikeText
+                        checked={task.status === 'completed'}
                         className="sp-truncate"
                         title={task.title}
-                        style={{
-                          width: '100%',
-                          textDecoration: task.status === 'completed' ? 'line-through' : 'none',
-                          color: task.status === 'completed' ? 'var(--text-muted)' : 'var(--text)',
-                        }}
                       >
                         {task.title}
-                      </span>
+                      </StrikeText>
                       {task.description && task.description.trim() ? (
                         <span className="sp-task-desc-preview sp-task-desc-preview-1" dir="auto">
                           {task.description}

@@ -40,5 +40,14 @@
     "fileTooLarge": "Fichier supérieur à 50 Mo. Ouvrez-le avec l’application système.",
     "readFailed": "Impossible de lire ou d’analyser ce fichier.",
     "openExternalFailed": "Impossible d’ouvrir ce fichier avec l’application système."
+  },
+  "updates": {
+    "networkError": "Impossible de joindre GitHub Releases. Vérifiez votre connexion et réessayez.",
+    "checkFailed": "La recherche de mises à jour a échoué.",
+    "noAsset": "Aucun installateur disponible pour cette plateforme et cette architecture.",
+    "downloadFailed": "Échec du téléchargement de la mise à jour.",
+    "checksumMismatch": "La vérification de la somme de contrôle a échoué. Le fichier a été supprimé par sécurité.",
+    "installFailed": "Impossible de lancer l’installateur téléchargé.",
+    "invalidUrl": "Lien de mise à jour non fiable bloqué."
   }
 }

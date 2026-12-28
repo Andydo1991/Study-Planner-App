@@ -40,5 +40,14 @@
     "fileTooLarge": "This file is over 50 MB. Open it with the system application instead.",
     "readFailed": "Failed to read or parse this file.",
     "openExternalFailed": "Could not open this file with the system application."
+  },
+  "updates": {
+    "networkError": "Could not reach GitHub Releases. Check your internet connection and try again.",
+    "checkFailed": "Failed to check for updates.",
+    "noAsset": "No installer file is available for this platform and architecture.",
+    "downloadFailed": "Failed to download the update installer.",
+    "checksumMismatch": "Checksum verification failed. The downloaded file was discarded for your safety.",
+    "installFailed": "Could not launch the downloaded installer.",
+    "invalidUrl": "Blocked an untrusted update link."
   }
 }

@@ -7,8 +7,9 @@ import type {
   GradingScale,
   IbCoreGrade,
 } from '../../../shared/types/dto';
-import { Badge, Button, Card, Input, Modal, Select } from '../../ui';
+import { Badge, Button, Card, Input, Modal, Select, ToggleSwitch } from '../../ui';
 import { FocusBlockerPanel } from '../focus/FocusBlockerPanel';
+import { UpdateSettingsCard } from './UpdateSettingsCard';
 
 interface SecondaryTabProps {
   settings: AppSettings;
@@ -70,14 +71,11 @@ export function FocusSettingsTab({ settings, onPatch }: SecondaryTabProps): JSX.
               }
             />
           </div>
-          <label className="sp-row">
-            <input
-              type="checkbox"
-              checked={f.autoStartNext}
-              onChange={(e) => void onPatch({ focus: { ...f, autoStartNext: e.target.checked } })}
-            />
-            <span>{t('settings:focus.autoStartNext')}</span>
-          </label>
+          <ToggleSwitch
+            checked={f.autoStartNext}
+            label={t('settings:focus.autoStartNext')}
+            onChange={(checked) => void onPatch({ focus: { ...f, autoStartNext: checked } })}
+          />
         </div>
       </Card>
 
@@ -169,43 +167,31 @@ export function GradesSettingsTab({ settings, onPatch }: SecondaryTabProps): JSX
           />
         </div>
 
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={g.showIbTotal}
-            onChange={(e) =>
-              void onPatch({ grades: { ...g, showIbTotal: e.target.checked } })
-            }
-          />
-          <span>{t('settings:grades.showIbTotal')}</span>
-        </label>
+        <ToggleSwitch
+          checked={g.showIbTotal}
+          label={t('settings:grades.showIbTotal')}
+          onChange={(checked) =>
+            void onPatch({ grades: { ...g, showIbTotal: checked } })
+          }
+        />
 
         <strong>{t('settings:grades.ibCoreSection')}</strong>
-        <div className="sp-row" style={{ flexWrap: 'wrap' }}>
-          <label className="sp-row">
-            <input
-              type="checkbox"
-              checked={ib.eeEnabled}
-              onChange={(e) => void onPatch({ ibCore: { ...ib, eeEnabled: e.target.checked } })}
-            />
-            <span>{t('modules:ibTracker.tabs.ee')}</span>
-          </label>
-          <label className="sp-row">
-            <input
-              type="checkbox"
-              checked={ib.tokEnabled}
-              onChange={(e) => void onPatch({ ibCore: { ...ib, tokEnabled: e.target.checked } })}
-            />
-            <span>{t('modules:ibTracker.tabs.tok')}</span>
-          </label>
-          <label className="sp-row">
-            <input
-              type="checkbox"
-              checked={ib.casEnabled}
-              onChange={(e) => void onPatch({ ibCore: { ...ib, casEnabled: e.target.checked } })}
-            />
-            <span>{t('modules:ibTracker.tabs.cas')}</span>
-          </label>
+        <div className="sp-row" style={{ flexWrap: 'wrap', gap: 'var(--space-4)' }}>
+          <ToggleSwitch
+            checked={ib.eeEnabled}
+            label={t('modules:ibTracker.tabs.ee')}
+            onChange={(checked) => void onPatch({ ibCore: { ...ib, eeEnabled: checked } })}
+          />
+          <ToggleSwitch
+            checked={ib.tokEnabled}
+            label={t('modules:ibTracker.tabs.tok')}
+            onChange={(checked) => void onPatch({ ibCore: { ...ib, tokEnabled: checked } })}
+          />
+          <ToggleSwitch
+            checked={ib.casEnabled}
+            label={t('modules:ibTracker.tabs.cas')}
+            onChange={(checked) => void onPatch({ ibCore: { ...ib, casEnabled: checked } })}
+          />
         </div>
       </div>
     </Card>
@@ -248,45 +234,59 @@ export function ShortcutsSettingsTab({ settings, onPatch }: SecondaryTabProps): 
   );
 }
 
-export function AboutSettingsTab({ bootstrap }: SecondaryTabProps): JSX.Element {
+export function AboutSettingsTab({
+  settings,
+  bootstrap,
+  onPatch,
+  onToast,
+}: SecondaryTabProps): JSX.Element {
   const { t } = useTranslation(['settings', 'common', 'modules']);
   const [manualOpen, setManualOpen] = useState(false);
 
   return (
-    <Card title={t('settings:groups.about')}>
-      <div className="sp-stack">
-        <div className="sp-row">
-          <strong>{t('common:app.name')}</strong>
-          <Badge tone="success">{t('common:app.offlineBadge')}</Badge>
-        </div>
-        <span>{t('settings:about.version', { version: bootstrap.appVersion })}</span>
-        <span className="sp-muted">
-          {t('settings:about.runtime', {
-            electron: bootstrap.electronVersion,
-            node: bootstrap.nodeVersion,
-          })}
-        </span>
-        <span>{t('settings:about.offlineStatus')}</span>
-        <span className="sp-muted">{t('settings:about.license')}</span>
-        <div>
-          <Button onClick={() => setManualOpen(true)}>{t('settings:about.openManual')}</Button>
-        </div>
-      </div>
+    <div className="sp-stack">
+      <UpdateSettingsCard
+        settings={settings}
+        bootstrap={bootstrap}
+        onPatch={onPatch}
+        onToast={onToast}
+      />
 
-      <Modal
-        open={manualOpen}
-        onClose={() => setManualOpen(false)}
-        title={t('settings:about.openManual')}
-        closeLabel={t('common:actions.close')}
-      >
+      <Card title={t('settings:groups.about')}>
         <div className="sp-stack">
-          <p>{t('modules:onboarding.subtitle')}</p>
-          <p>{t('settings:shortcuts.searchShortcut')}</p>
-          <p>{t('settings:shortcuts.newTaskShortcut')}</p>
-          <p>{t('settings:shortcuts.navShortcut')}</p>
-          <p>{t('settings:about.offlineStatus')}</p>
+          <div className="sp-row">
+            <strong>{t('common:app.name')}</strong>
+            <Badge tone="success">{t('common:app.offlineBadge')}</Badge>
+          </div>
+          <span>{t('settings:about.version', { version: bootstrap.appVersion })}</span>
+          <span className="sp-muted">
+            {t('settings:about.runtime', {
+              electron: bootstrap.electronVersion,
+              node: bootstrap.nodeVersion,
+            })}
+          </span>
+          <span>{t('settings:about.offlineStatus')}</span>
+          <span className="sp-muted">{t('settings:about.license')}</span>
+          <div>
+            <Button onClick={() => setManualOpen(true)}>{t('settings:about.openManual')}</Button>
+          </div>
         </div>
-      </Modal>
-    </Card>
+
+        <Modal
+          open={manualOpen}
+          onClose={() => setManualOpen(false)}
+          title={t('settings:about.openManual')}
+          closeLabel={t('common:actions.close')}
+        >
+          <div className="sp-stack">
+            <p>{t('modules:onboarding.subtitle')}</p>
+            <p>{t('settings:shortcuts.searchShortcut')}</p>
+            <p>{t('settings:shortcuts.newTaskShortcut')}</p>
+            <p>{t('settings:shortcuts.navShortcut')}</p>
+            <p>{t('settings:about.offlineStatus')}</p>
+          </div>
+        </Modal>
+      </Card>
+    </div>
   );
 }

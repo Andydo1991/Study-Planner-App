@@ -369,6 +369,14 @@ export const PartialSettingsSchema = z
         enabledModules: z.array(AppScreenSchema).optional(),
       })
       .optional(),
+    updates: z
+      .object({
+        autoCheckEnabled: z.boolean().optional(),
+        includePrereleases: z.boolean().optional(),
+        dismissedVersion: z.string().max(64).nullable().optional(),
+        lastCheckedAt: z.string().max(64).nullable().optional(),
+      })
+      .optional(),
     onboardingCompleted: z.boolean().optional(),
   })
   .strict();
@@ -388,6 +396,18 @@ export const LogErrorSchema = z.object({
   scope: z.string().min(1).max(64),
   message: z.string().min(1).max(2000),
 });
+
+export const CheckUpdatesSchema = z
+  .object({
+    manual: z.boolean().optional(),
+  })
+  .optional();
+
+export const OpenReleasePageSchema = z
+  .object({
+    url: z.string().url().max(500).optional(),
+  })
+  .optional();
 
 export const ProgramsListInstalledSchema = z
   .object({ enabledOnly: z.boolean().optional() })

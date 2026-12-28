@@ -238,3 +238,373 @@
 @keyframes sp-stripe-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes sp-slide-next { from { opacity: 0; transform: translateX(var(--move-lg)); } to { opacity: 1; transform: none; } }
 @keyframes sp-slide-back { from { opacity: 0; transform: translateX(calc(var(--move-lg) * -1)); } to { opacity: 1; transform: none; } }
+
+/* ---------- Motion/React shared-element indicators & explosive micro-effects ---------- */
+.sp-nav-indicator-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-tint);
+}
+.sp-nav-indicator-motion::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+.sp-nav-btn .sp-nav-icon,
+.sp-nav-btn .sp-nav-label,
+.sp-nav-btn .sp-kbd {
+  position: relative;
+  z-index: 1;
+}
+
+.sp-tab-btn {
+  position: relative;
+}
+.sp-tab-btn.is-active {
+  border-bottom-color: transparent;
+}
+.sp-tab-label {
+  position: relative;
+  z-index: 1;
+}
+.sp-tab-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+
+.sp-seg-thumb-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme='dark'] .sp-seg-thumb-motion {
+  background: var(--primary-tint);
+}
+.sp-chapter-night .sp-seg-thumb-motion {
+  background: var(--night-control);
+  box-shadow: none;
+}
+.sp-seg-label {
+  position: relative;
+  z-index: 1;
+}
+
+/* Refined architectural completion pulse ring (zero rainbow confetti) */
+.sp-completion-pulse {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 20;
+  overflow: visible;
+}
+.sp-completion-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--primary);
+}
+
+/* Mechanical Odometer NumberRoll */
+.sp-odometer {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.sp-odometer-slot {
+  display: inline-flex;
+  align-items: flex-start;
+  overflow: hidden;
+  height: 1.1em;
+  line-height: 1.1em;
+}
+.sp-odometer-col {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: max-content;
+  will-change: transform;
+}
+.sp-odometer-digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.1em;
+  line-height: 1.1em;
+  flex-shrink: 0;
+  text-align: center;
+}
+.sp-odometer-sep {
+  display: inline-block;
+  line-height: 1.1em;
+  white-space: pre;
+}
+
+/* Animated Checkbox & StrikeText */
+.sp-checkbox-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-top: 2px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sp-checkbox-wrap:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sp-checkbox-box {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.sp-checkbox-wrap:hover:not(:disabled) .sp-checkbox-box {
+  border-color: var(--primary);
+}
+.sp-checkbox-wrap.is-checked.is-success .sp-checkbox-box {
+  background: var(--success);
+  border-color: var(--success);
+}
+.sp-checkbox-wrap.is-checked.is-primary .sp-checkbox-box {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.sp-checkbox-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--success);
+  pointer-events: none;
+}
+
+.sp-strike-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  color: var(--text);
+  transition: color var(--dur-base) var(--ease-out);
+}
+.sp-strike-wrap.is-checked {
+  color: var(--text-muted);
+}
+.sp-strike-content {
+  display: inline;
+}
+.sp-strike-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.72;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Tactile ToggleSwitch */
+.sp-switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.sp-switch-row.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sp-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  cursor: pointer;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.sp-switch.is-on {
+  background: var(--primary);
+  border-color: var(--primary);
+  justify-content: flex-end;
+}
+.sp-switch:disabled {
+  cursor: not-allowed;
+}
+.sp-switch-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  transition: width 120ms var(--ease-out);
+}
+.sp-switch:active:not(:disabled) .sp-switch-thumb {
+  width: 18px;
+}
+.sp-switch-label {
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+/* Shared-element highlights: Command Palette, Select, Calendar, Library */
+.sp-cmd-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.sp-cmd-item.is-active {
+  color: var(--primary-text);
+}
+.sp-cmd-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-md);
+  background: var(--primary-tint);
+  pointer-events: none;
+}
+
+.sp-select-option-motion {
+  position: relative;
+}
+.sp-select-option-motion.is-highlighted {
+  background: transparent;
+}
+.sp-select-opt-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  pointer-events: none;
+}
+.sp-select-option-motion.is-selected .sp-select-opt-highlight {
+  background: var(--primary-tint);
+}
+
+.sp-cal-selected-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+.sp-cal-cell > :not(.sp-cal-selected-ring) {
+  position: relative;
+  z-index: 1;
+}
+
+.sp-lib-tree-item-motion {
+  position: relative;
+}
+.sp-lib-tree-item-motion.is-active {
+  background: transparent;
+}
+.sp-lib-tree-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-md);
+  background: var(--primary-tint);
+  pointer-events: none;
+}
+
+/* Subtle atmospheric focus halo behind Pomodoro ring */
+.sp-focus-aura {
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--primary) 30%, transparent) 0%,
+    color-mix(in srgb, var(--orchid) 14%, transparent) 48%,
+    transparent 74%
+  );
+  filter: blur(20px);
+  z-index: 0;
+}
+.sp-focus-aura + .sp-completion-pulse + * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle moving light sweep on active progress bars */
+.sp-progress-fill.is-animated {
+  position: relative;
+  overflow: hidden;
+}
+.sp-progress-fill.is-animated::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: sp-progress-sheen 2.4s ease-in-out infinite;
+}
+@keyframes sp-progress-sheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+:root[data-motion='reduced'] .sp-progress-fill.is-animated::after,
+:root[data-motion='off'] .sp-progress-fill.is-animated::after {
+  animation: none !important;
+  opacity: 0;
+}

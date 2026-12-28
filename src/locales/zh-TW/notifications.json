@@ -48,5 +48,9 @@
     "markDone": "標記完成",
     "snooze": "延後 {{minutes}} 分鐘"
   },
-  "linuxNoTrayNotice": "目前桌面環境不支援系統匣；關閉視窗將直接結束應用程式。"
+  "linuxNoTrayNotice": "目前桌面環境不支援系統匣；關閉視窗將直接結束應用程式。",
+  "update": {
+    "availableTitle": "Study Planner 有可用更新",
+    "availableBody": "新版本 {{version}} 已可下載。"
+  }
 }

@@ -40,5 +40,14 @@
     "fileTooLarge": "文件超过 50 MB，请使用系统应用打开。",
     "readFailed": "无法读取或解析该文件。",
     "openExternalFailed": "无法使用系统应用打开该文件。"
+  },
+  "updates": {
+    "networkError": "无法连接 GitHub Releases，请检查网络连接后重试。",
+    "checkFailed": "检查更新失败。",
+    "noAsset": "未找到适用于当前系统与架构的安装包。",
+    "downloadFailed": "下载更新安装包失败。",
+    "checksumMismatch": "校验和验证失败，已删除下载的文件以确保安全。",
+    "installFailed": "无法启动已下载的安装程序。",
+    "invalidUrl": "已阻止不受信任的更新链接。"
   }
 }

@@ -185,7 +185,7 @@
   "about": {
     "version": "Version {{version}}",
     "runtime": "Electron {{electron}} · Node {{node}}",
-    "offlineStatus": "Mode 100 % hors ligne — Zéro télémétrie ni appel réseau",
+    "offlineStatus": "Données d’étude locales — zéro télémétrie (vérification GitHub Releases optionnelle)",
     "license": "Licence : MIT",
     "openManual": "Manuel d'utilisation"
   },
@@ -247,5 +247,34 @@
     "switchedToast": "Programme actif mis à jour.",
     "dualProgramTitle": "Double cursus / Programme additionnel (Optionnel)",
     "dualProgramHint": "Ajoutez un second programme uniquement si vous suivez deux cursus en parallèle."
+  },
+  "updates": {
+    "title": "Mises à jour logicielles",
+    "autoCheck": "Rechercher automatiquement les mises à jour en arrière-plan",
+    "includePrereleases": "Inclure les préversions (Beta / RC)",
+    "checkNow": "Rechercher des mises à jour",
+    "checking": "Recherche...",
+    "upToDate": "Vous êtes à jour ({{version}})",
+    "availableTitle": "La version {{version}} est disponible",
+    "prereleaseBadge": "Préversion",
+    "download": "Télécharger la mise à jour",
+    "downloading": "Téléchargement de la mise à jour… {{percent}} %",
+    "cancel": "Annuler",
+    "downloaded": "La version {{version}} est prête à être installée",
+    "checksumVerified": "SHA-256 vérifié",
+    "installAndRestart": "Installer et redémarrer",
+    "openInstaller": "Ouvrir l’installateur",
+    "showInFolder": "Afficher dans le dossier",
+    "openReleasePage": "Voir sur GitHub",
+    "viewNotes": "Notes de version",
+    "releaseNotesTitle": "Notes de version — v{{version}}",
+    "lastChecked": "Dernière vérification : {{time}}",
+    "neverChecked": "Jamais vérifié",
+    "platformAsset": "Installateur : {{file}} ({{size}})",
+    "noAssetFallback": "Aucun installateur correspondant trouvé pour cette plateforme. Ouvrez GitHub Releases pour télécharger manuellement.",
+    "platformHintWin": "Sous Windows, le lancement de l’installateur ferme automatiquement Study Planner pour une mise à jour sûre.",
+    "platformHintMac": "Sous macOS (version non signée), ouvrez le .dmg et glissez Study Planner dans Applications. Clic droit → Ouvrir si Gatekeeper demande.",
+    "platformHintLinux": "Sous Linux, ouvrir le fichier .deb/.rpm lance votre gestionnaire de paquets, ou vous pouvez l’installer depuis le dossier.",
+    "offlineNote": "Vos données d’étude restent 100 % locales, sans télémétrie. Lorsqu’activé, seul GitHub Releases est contacté pour vérifier ou télécharger les mises à jour."
   }
 }

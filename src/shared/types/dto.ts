@@ -1,3 +1,13 @@
+import type { UpdateSettings } from './updates';
+
+export type {
+  ReleaseAssetInfo,
+  UpdatePhase,
+  UpdateReleaseInfo,
+  UpdateSettings,
+  UpdateStatusDto,
+} from './updates';
+
 export type SupportedLocale = 'en' | 'vi' | 'zh-CN' | 'zh-TW' | 'fr' | 'de' | 'es';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type TimeFormat = '12h' | '24h';
@@ -172,6 +182,7 @@ export interface AppSettings {
   features?: {
     enabledModules: AppScreen[];
   } | undefined;
+  updates: UpdateSettings;
   onboardingCompleted: boolean;
 }
 

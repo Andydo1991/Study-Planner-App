@@ -48,5 +48,9 @@
     "markDone": "Marcar como hecho",
     "snooze": "Posponer {{minutes}} min"
   },
-  "linuxNoTrayNotice": "No se detectó bandeja del sistema; cerrar la ventana saldrá de Study Planner."
+  "linuxNoTrayNotice": "No se detectó bandeja del sistema; cerrar la ventana saldrá de Study Planner.",
+  "update": {
+    "availableTitle": "Actualización de Study Planner disponible",
+    "availableBody": "La versión {{version}} está lista para descargar."
+  }
 }

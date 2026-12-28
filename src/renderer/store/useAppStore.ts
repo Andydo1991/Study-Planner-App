@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { BootstrapState } from '../../shared/types/api';
 import type { AppSettings } from '../../shared/types/dto';
+import type { UpdateStatusDto } from '../../shared/types/updates';
 import type { NavRoute } from '../app/RouterShell';
 
 export interface ToastMessage {
@@ -11,6 +12,7 @@ export interface ToastMessage {
 interface AppStoreState {
   bootstrap: BootstrapState | null;
   settings: AppSettings | null;
+  updateStatus: UpdateStatusDto | null;
   activeRoute: NavRoute;
   settingsTab: string;
   wizardOpen: boolean;
@@ -20,10 +22,12 @@ interface AppStoreState {
   toast: ToastMessage | null;
   setBootstrap: (b: BootstrapState) => void;
   setSettings: (s: AppSettings) => void;
+  setUpdateStatus: (status: UpdateStatusDto | null) => void;
   setActiveRoute: (r: NavRoute) => void;
   setSettingsTab: (tab: string) => void;
   setWizardOpen: (open: boolean) => void;
   openSubjectsSettings: () => void;
+  openUpdatesSettings: () => void;
   setSearchOpen: (open: boolean) => void;
   setQuickAddOpen: (open: boolean) => void;
   bumpDataRevision: () => void;
@@ -34,6 +38,7 @@ interface AppStoreState {
 export const useAppStore = create<AppStoreState>((set) => ({
   bootstrap: null,
   settings: null,
+  updateStatus: null,
   activeRoute: 'today',
   settingsTab: 'general',
   wizardOpen: false,
@@ -51,10 +56,12 @@ export const useAppStore = create<AppStoreState>((set) => ({
           : state.activeRoute,
     })),
   setSettings: (settings) => set({ settings }),
+  setUpdateStatus: (updateStatus) => set({ updateStatus }),
   setActiveRoute: (activeRoute) => set({ activeRoute }),
   setSettingsTab: (settingsTab) => set({ settingsTab }),
   setWizardOpen: (wizardOpen) => set({ wizardOpen }),
   openSubjectsSettings: () => set({ activeRoute: 'settings', settingsTab: 'subjects' }),
+  openUpdatesSettings: () => set({ activeRoute: 'settings', settingsTab: 'about' }),
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   setQuickAddOpen: (quickAddOpen) => set({ quickAddOpen }),
   bumpDataRevision: () => set((s) => ({ dataRevision: s.dataRevision + 1 })),

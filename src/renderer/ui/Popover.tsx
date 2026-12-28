@@ -1,16 +1,15 @@
+import { AnimatePresence, motion, type MotionStyle } from 'motion/react';
 import {
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import gsap from 'gsap';
-import { useMotion } from './motion';
+import { EASE_OUT_EXPO, INSTANT_TRANSITION, REDUCED_FADE, useMotion } from './motion';
 
 export interface PopoverProps {
   open: boolean;
@@ -118,25 +117,7 @@ export function Popover({
     };
   }, [open, anchorRef, onClose, reposition]);
 
-  useLayoutEffect(() => {
-    if (!open || !coords.ready || !popRef.current || motionLevel === 'off') return;
-    const el = popRef.current;
-    const tween =
-      motionLevel === 'reduced'
-        ? gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: 'power2.out', clearProps: 'opacity' })
-        : gsap.fromTo(
-            el,
-            { opacity: 0, y: -6, scale: 0.97 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: 'power3.out', clearProps: 'transform,opacity' },
-          );
-    return () => {
-      tween.kill();
-    };
-  }, [open, coords.ready, motionLevel]);
-
-  if (!open) return null;
-
-  const style: CSSProperties = {
+  const style: MotionStyle = {
     position: 'fixed',
     top: coords.top,
     left: coords.left,
@@ -146,14 +127,42 @@ export function Popover({
     visibility: coords.ready ? 'visible' : 'hidden',
   };
 
+  const enterInitial =
+    motionLevel === 'off'
+      ? false
+      : motionLevel === 'reduced'
+        ? { opacity: 0 }
+        : { opacity: 0, y: -4, scale: 0.96 };
+
+  const exitProp =
+    motionLevel === 'off'
+      ? {}
+      : { exit: motionLevel === 'reduced' ? { opacity: 0 } : { opacity: 0, y: -3, scale: 0.97 } };
+
+  const transition =
+    motionLevel === 'off'
+      ? INSTANT_TRANSITION
+      : motionLevel === 'reduced'
+        ? REDUCED_FADE
+        : { duration: 0.16, ease: EASE_OUT_EXPO };
+
   return createPortal(
-    <div
-      ref={popRef}
-      className={`sp-popover ${className}`.trim()}
-      style={style}
-    >
-      {children}
-    </div>,
+    <AnimatePresence>
+      {open ? (
+        <motion.div
+          key="sp-popover"
+          ref={popRef}
+          className={`sp-popover ${className}`.trim()}
+          style={style}
+          initial={enterInitial}
+          animate={coords.ready ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0 }}
+          {...exitProp}
+          transition={transition}
+        >
+          {children}
+        </motion.div>
+      ) : null}
+    </AnimatePresence>,
     document.body,
   );
 }

@@ -29,6 +29,13 @@ module.exports = async function afterPack(context) {
     return;
   }
 
+  // Skip custom resedit patching when Authenticode code signing is active so signatures stay valid.
+  const winOptions = context.packager.platformSpecificBuildOptions;
+  if (process.env.CSC_LINK || winOptions?.signAndEditExecutable === true) {
+    console.log('patch-win-exe: skipping resedit patching because Windows signing is enabled.');
+    return;
+  }
+
   const appInfo = context.packager.appInfo;
   const exeName = `${appInfo.productFilename}.exe`;
   const exePath = path.join(context.appOutDir, exeName);

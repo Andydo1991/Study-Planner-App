@@ -40,5 +40,14 @@
     "fileTooLarge": "檔案超過 50 MB，請使用系統應用程式開啟。",
     "readFailed": "無法讀取或解析此檔案。",
     "openExternalFailed": "無法使用系統應用程式開啟此檔案。"
+  },
+  "updates": {
+    "networkError": "無法連線至 GitHub Releases，請檢查網路連線後重試。",
+    "checkFailed": "檢查更新失敗。",
+    "noAsset": "找不到適用於此系統與架構的安裝檔。",
+    "downloadFailed": "下載更新安裝檔失敗。",
+    "checksumMismatch": "校驗和驗證失敗，已刪除下載的檔案以確保安全。",
+    "installFailed": "無法啟動已下載的安裝程式。",
+    "invalidUrl": "已封鎖不受信任的更新連結。"
   }
 }

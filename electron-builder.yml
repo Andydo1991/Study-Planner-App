@@ -33,8 +33,10 @@ win:
         - x64
         - arm64
   icon: build/icons/icon.ico
-  # afterPack embeds the Windows icon and version info via resedit without requiring winCodeSign symlinks on unsigned builds
+  # CI enables signAndEditExecutable automatically when CSC_LINK & CSC_KEY_PASSWORD secrets are set;
+  # unsigned builds use afterPack (resedit) to embed the icon and version metadata without winCodeSign symlinks.
   signAndEditExecutable: false
+  rfc3161TimeStampServer: http://timestamp.digicert.com
   artifactName: Study-Planner-${version}-win-${arch}.${ext}
 
 nsis:

@@ -185,7 +185,7 @@
   "about": {
     "version": "Version {{version}}",
     "runtime": "Electron {{electron}} · Node {{node}}",
-    "offlineStatus": "100% Offline Mode — Zero telemetry or network calls",
+    "offlineStatus": "Local-first study data — zero telemetry (optional GitHub Releases update check)",
     "license": "License: MIT",
     "openManual": "View User Manual"
   },
@@ -247,5 +247,34 @@
     "switchedToast": "Switched active program.",
     "dualProgramTitle": "Dual / Additional Programs (Optional)",
     "dualProgramHint": "Only add a second program if you study two curricula at the same time (e.g. national school + Cambridge IGCSE)."
+  },
+  "updates": {
+    "title": "Software Updates",
+    "autoCheck": "Automatically check for updates in the background",
+    "includePrereleases": "Include pre-release (Beta / RC) versions",
+    "checkNow": "Check for Updates",
+    "checking": "Checking...",
+    "upToDate": "You are up to date ({{version}})",
+    "availableTitle": "Version {{version}} is available",
+    "prereleaseBadge": "Pre-release",
+    "download": "Download Update",
+    "downloading": "Downloading update… {{percent}}%",
+    "cancel": "Cancel",
+    "downloaded": "Version {{version}} is ready to install",
+    "checksumVerified": "SHA-256 verified",
+    "installAndRestart": "Install & Restart",
+    "openInstaller": "Open Installer",
+    "showInFolder": "Show in Folder",
+    "openReleasePage": "View on GitHub",
+    "viewNotes": "Release Notes",
+    "releaseNotesTitle": "Release Notes — v{{version}}",
+    "lastChecked": "Last checked: {{time}}",
+    "neverChecked": "Not checked yet",
+    "platformAsset": "Installer: {{file}} ({{size}})",
+    "noAssetFallback": "No matching installer was found for this platform. Open GitHub Releases to download manually.",
+    "platformHintWin": "On Windows, launching the downloaded installer closes Study Planner automatically so files can be updated safely.",
+    "platformHintMac": "On macOS (unsigned build), opening the .dmg lets you drag Study Planner into Applications. Right-click → Open if Gatekeeper prompts.",
+    "platformHintLinux": "On Linux, opening the downloaded .deb/.rpm launches your software installer, or you can install it from the folder.",
+    "offlineNote": "Your study data stays 100% local with zero telemetry. When enabled, only GitHub Releases is contacted to check for or download updates."
   }
 }

@@ -115,4 +115,13 @@ export const IPC_CHANNELS = {
   EVENT_DATA_CHANGED: 'event:dataChanged',
   EVENT_LOCALE_CHANGED: 'event:localeChanged',
   EVENT_FOCUS_GUARD_STATUS: 'event:focusGuardStatus',
+  EVENT_UPDATE_STATUS: 'event:updateStatus',
+
+  UPDATES_GET_STATUS: 'updates:getStatus',
+  UPDATES_CHECK: 'updates:check',
+  UPDATES_DOWNLOAD: 'updates:download',
+  UPDATES_CANCEL_DOWNLOAD: 'updates:cancelDownload',
+  UPDATES_INSTALL: 'updates:install',
+  UPDATES_OPEN_RELEASE_PAGE: 'updates:openReleasePage',
+  UPDATES_REVEAL_DOWNLOADED: 'updates:revealDownloaded',
 } as const;

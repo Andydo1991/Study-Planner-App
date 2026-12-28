@@ -5,6 +5,23 @@ All notable changes to **Study Planner** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- **Cross-platform update checker & in-app installer downloader (ADR-016)**: toggleable main-process-only GitHub Releases updater (default on, 15s after launch and every 6 hours) with Stable-only default and opt-in Beta/RC channel, native OS notifications, dismissible in-app update banner with release notes, progress bar with cancel support, automatic `SHA256SUMS.txt` verification, and one-click installer launch with clean shutdown across Windows (`.exe`/`.zip`), macOS (unsigned `.dmg`/`.pkg`), and Linux (`.deb`/`.rpm`).
+- **Motion (`motion/react`) interface animation upgrade**: consistent design-engineering spring/easing tokens, mechanical `NumberRoll` odometer digits (Focus Timer, Today ring, exam countdowns, Grades totals), `AnimatedCheckbox` with SVG stroke draw and sweeping `StrikeText`, tactile `ToggleSwitch` controls across Settings, shared-element `layoutId` highlights on Sidebar, Settings nav, Tabs, SegmentedControl, Select, Calendar day ring, Library folder tree, and Raycast-style Command Palette (`Ctrl/Cmd+K`), plus directional slides in Calendar, Timetable, Library, and Onboarding.
+- **Enhanced Office editors & ColorPicker**: preserved image dimensions in `.docx`, XLSX theme/indexed color resolution, merged cells, custom row heights, cached results, expanded spreadsheet formula engine, PPTX gradient fills, padding/line-height/flip transforms, per-cell table backgrounds, and reusable `ColorPicker` localized across all 7 languages.
+- **CI signing & checksums**: conditional Windows Authenticode signing when `CSC_LINK` and `CSC_KEY_PASSWORD` secrets are configured (skipping custom `resedit` patching when active so signatures remain valid), automatic `SHA256SUMS.txt` generation, and automatic stable vs. prerelease + `make_latest` publishing.
+- Full 7-locale translations (`en`, `vi`, `zh-CN`, `zh-TW`, `fr`, `de`, `es`) for updates and color picker, plus unit tests in `tests/unit/updateSelection.test.ts` and `tests/unit/colorMath.test.ts`.
+
+### Fixed
+
+- Fixed Lenis smooth scrolling stopping short at the bottom of long pages after route transitions by attaching ResizeObserver to a permanent `.sp-scroll-content` container and syncing dimensions on wheel events.
+- Fixed `NumberRoll` odometer digit alignment by using explicit `em` column translations with `align-items: flex-start` and `height: max-content`.
+- Fixed macOS Focus Shield app detection, browser URL blocking, and window deflection; redesigned macOS Retina menu bar tray template icons.
+- Fixed universal macOS `better_sqlite3.node` merge with `lipo`, Linux system `fpm` packaging, and Ubuntu 24.04 `libasound2t64` dependency compatibility.
+
 ## [1.3.1-rc.2] - 2026-12-26
 
 ### Added

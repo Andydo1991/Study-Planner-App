@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GradesSummaryDto, IbCoreGrade } from '../../../shared/types/dto';
 import type { ProgramGradesSummaryDto } from '../../../shared/types/programs';
-import { AnimatedNumber, Badge, Card, Icon, Select } from '../../ui';
+import { Badge, Card, Icon, NumberRoll, Select } from '../../ui';
 
 const CORE_GRADES: IbCoreGrade[] = ['A', 'B', 'C', 'D', 'E'];
 
@@ -90,12 +90,14 @@ export function ProgramSummaryCards({
             <div className="sp-stat-cell">
               <span className="sp-eyebrow">{t('modules:grades.title')}</span>
               <strong className="sp-stat-value num">
-                <AnimatedNumber value={legacyIbSummary.predictedTotal} suffix="/45" />
+                <NumberRoll value={legacyIbSummary.predictedTotal} suffix="/45" />
               </strong>
             </div>
             <div className="sp-stat-cell">
               <span className="sp-eyebrow">{t('common:labels.subject')}</span>
-              <strong className="sp-stat-value num">{legacyIbSummary.subjectPointsTotal}</strong>
+              <strong className="sp-stat-value num">
+                <NumberRoll value={legacyIbSummary.subjectPointsTotal} />
+              </strong>
               <span className="sp-caption num">
                 {t('modules:grades.subjectPoints', {
                   points: legacyIbSummary.subjectPointsTotal,
@@ -107,7 +109,9 @@ export function ProgramSummaryCards({
               <span className="sp-eyebrow">
                 {t('modules:grades.eeGrade')} / {t('modules:grades.tokGrade')}
               </span>
-              <strong className="sp-stat-value num">+{legacyIbSummary.coreBonusPoints}</strong>
+              <strong className="sp-stat-value num">
+                +<NumberRoll value={legacyIbSummary.coreBonusPoints} />
+              </strong>
               <span className="sp-caption num">
                 {t('modules:grades.coreBonus', { bonus: legacyIbSummary.coreBonusPoints })}
               </span>
@@ -142,13 +146,13 @@ export function ProgramSummaryCards({
                   <div className="sp-stat-cell">
                     <span className="sp-eyebrow">{t('modules:grades.title')}</span>
                     <strong className="sp-stat-value num">
-                      <AnimatedNumber value={legacyIbSummary.predictedTotal} suffix="/45" />
+                      <NumberRoll value={legacyIbSummary.predictedTotal} suffix="/45" />
                     </strong>
                   </div>
                   <div className="sp-stat-cell">
                     <span className="sp-eyebrow">{t('common:labels.subject')}</span>
                     <strong className="sp-stat-value num">
-                      {legacyIbSummary.subjectPointsTotal}
+                      <NumberRoll value={legacyIbSummary.subjectPointsTotal} />
                     </strong>
                     <span className="sp-caption num">
                       {t('modules:grades.subjectPoints', {

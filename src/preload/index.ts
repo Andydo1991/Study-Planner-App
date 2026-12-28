@@ -156,12 +156,22 @@ const api: StudyPlannerAPI = {
       }
     },
   },
+  updates: {
+    getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATES_GET_STATUS),
+    check: (input) => ipcRenderer.invoke(IPC_CHANNELS.UPDATES_CHECK, input),
+    download: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATES_DOWNLOAD),
+    cancelDownload: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATES_CANCEL_DOWNLOAD),
+    install: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATES_INSTALL),
+    openReleasePage: (input) => ipcRenderer.invoke(IPC_CHANNELS.UPDATES_OPEN_RELEASE_PAGE, input),
+    revealDownloaded: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATES_REVEAL_DOWNLOADED),
+  },
   events: {
     onNavigate: (cb) => subscribe(IPC_CHANNELS.EVENT_NAVIGATE, cb),
     onOpenQuickAdd: (cb) => subscribe(IPC_CHANNELS.EVENT_OPEN_QUICK_ADD, cb),
     onDataChanged: (cb) => subscribe(IPC_CHANNELS.EVENT_DATA_CHANGED, cb),
     onLocaleChanged: (cb) => subscribe(IPC_CHANNELS.EVENT_LOCALE_CHANGED, cb),
     onFocusGuardStatus: (cb) => subscribe(IPC_CHANNELS.EVENT_FOCUS_GUARD_STATUS, cb),
+    onUpdateStatus: (cb) => subscribe(IPC_CHANNELS.EVENT_UPDATE_STATUS, cb),
   },
 };
 

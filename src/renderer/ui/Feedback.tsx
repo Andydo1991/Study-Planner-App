@@ -1,16 +1,18 @@
 import { animate } from 'animejs';
-import gsap from 'gsap';
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { motion } from 'motion/react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
-import { useMotion, useSvgDraw } from './motion';
+import {
+  EASE_OUT_EXPO,
+  INSTANT_TRANSITION,
+  REDUCED_FADE,
+  SPRING_BOUNCY,
+  SPRING_GENTLE,
+  SPRING_SMOOTH,
+  useMotion,
+  useSvgDraw,
+} from './motion';
 
 export interface BadgeProps {
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'accent' | 'info';
@@ -36,20 +38,34 @@ export function Tabs({
   activeId: string;
   onChange: (id: string) => void;
 }): JSX.Element {
+  const motionLevel = useMotion();
+  const layoutId = `sp-tabs-${useId()}`;
+
   return (
     <div className="sp-tabs" role="tablist">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="tab"
-          aria-selected={item.id === activeId}
-          className={`sp-tab-btn ${item.id === activeId ? 'is-active' : ''}`}
-          onClick={() => onChange(item.id)}
-        >
-          {item.label}
-        </button>
-      ))}
+      {items.map((item) => {
+        const active = item.id === activeId;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={`sp-tab-btn ${active ? 'is-active' : ''}`}
+            onClick={() => onChange(item.id)}
+          >
+            <span className="sp-tab-label">{item.label}</span>
+            {active ? (
+              <motion.span
+                {...(motionLevel === 'off' ? {} : { layoutId })}
+                className="sp-tab-indicator"
+                aria-hidden="true"
+                transition={motionLevel === 'full' ? SPRING_SMOOTH : INSTANT_TRANSITION}
+              />
+            ) : null}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -64,72 +80,33 @@ export function SegmentedControl({
   onChange: (id: string) => void;
 }): JSX.Element {
   const motionLevel = useMotion();
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const thumbRef = useRef<HTMLSpanElement | null>(null);
-  const initRef = useRef(false);
-  const btnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-
-  const positionThumb = useCallback(
-    (animateSlide: boolean) => {
-      const btn = btnRefs.current.get(activeId);
-      const thumbEl = thumbRef.current;
-      if (!btn || !thumbEl) return;
-
-      thumbEl.style.opacity = '1';
-      if (!animateSlide || !initRef.current || motionLevel === 'off') {
-        gsap.set(thumbEl, {
-          x: btn.offsetLeft,
-          y: btn.offsetTop,
-          width: btn.offsetWidth,
-          height: btn.offsetHeight,
-        });
-        initRef.current = true;
-        return;
-      }
-      gsap.to(thumbEl, {
-        x: btn.offsetLeft,
-        y: btn.offsetTop,
-        width: btn.offsetWidth,
-        height: btn.offsetHeight,
-        duration: motionLevel === 'reduced' ? 0.16 : 0.32,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      });
-    },
-    [activeId, motionLevel],
-  );
-
-  useLayoutEffect(() => {
-    positionThumb(true);
-  }, [positionThumb, items.length]);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => positionThumb(false));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [positionThumb]);
+  const layoutId = `sp-seg-${useId()}`;
 
   return (
-    <div ref={trackRef} className="sp-segmented" role="tablist">
-      <span ref={thumbRef} className="sp-seg-thumb" aria-hidden="true" style={{ opacity: 0 }} />
-      {items.map((item) => (
-        <button
-          key={item.id}
-          ref={(el) => {
-            if (el) btnRefs.current.set(item.id, el);
-            else btnRefs.current.delete(item.id);
-          }}
-          type="button"
-          role="tab"
-          aria-selected={item.id === activeId}
-          className={`sp-seg-btn ${item.id === activeId ? 'is-active' : ''}`}
-          onClick={() => onChange(item.id)}
-        >
-          {item.label}
-        </button>
-      ))}
+    <div className="sp-segmented" role="tablist">
+      {items.map((item) => {
+        const active = item.id === activeId;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={`sp-seg-btn ${active ? 'is-active' : ''}`}
+            onClick={() => onChange(item.id)}
+          >
+            {active ? (
+              <motion.span
+                {...(motionLevel === 'off' ? {} : { layoutId })}
+                className="sp-seg-thumb-motion"
+                aria-hidden="true"
+                transition={motionLevel === 'full' ? SPRING_SMOOTH : INSTANT_TRANSITION}
+              />
+            ) : null}
+            <span className="sp-seg-label">{item.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -145,9 +122,13 @@ export function ProgressBar({
   variant?: 'solid' | 'stripe';
   smooth?: boolean;
 }): JSX.Element {
+  const motionLevel = useMotion();
   const clamped = Math.max(0, Math.min(100, percent));
   const rounded = Math.round(clamped);
   const isStripe = variant === 'stripe';
+  const fillCls =
+    `sp-progress-fill ${isStripe ? 'is-stripe' : rounded === 100 ? 'is-complete' : ''} ${motionLevel === 'full' && clamped > 0 && clamped < 100 ? 'is-animated' : ''}`.trim();
+
   return (
     <div className="sp-row" style={{ gap: 'var(--space-2)' }}>
       <div
@@ -157,10 +138,17 @@ export function ProgressBar({
         aria-valuemax={100}
         aria-valuenow={rounded}
       >
-        <div
-          className={`sp-progress-fill ${isStripe ? 'is-stripe' : rounded === 100 ? 'is-complete' : ''}`.trim()}
-          style={{ width: `${clamped}%`, ...(smooth ? { transition: 'none' } : {}) }}
-        />
+        {smooth || motionLevel === 'off' ? (
+          <div className={fillCls} style={{ width: `${clamped}%`, transition: 'none' }} />
+        ) : (
+          <motion.div
+            className={fillCls}
+            initial={{ width: '0%' }}
+            animate={{ width: `${clamped}%` }}
+            transition={motionLevel === 'reduced' ? REDUCED_FADE : SPRING_GENTLE}
+            style={{ transition: 'none' }}
+          />
+        )}
       </div>
       {label ? <span className="sp-caption num">{label}</span> : null}
     </div>
@@ -180,6 +168,7 @@ export function ProgressRing({
   smooth?: boolean;
   children?: ReactNode;
 }): JSX.Element {
+  const motionLevel = useMotion();
   const clamped = Math.max(0, Math.min(100, percent));
   const radius = (size - strokeWidth) / 2;
   const circ = 2 * Math.PI * radius;
@@ -209,20 +198,34 @@ export function ProgressRing({
           stroke="var(--surface-2)"
           strokeWidth={strokeWidth}
         />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={clamped >= 100 ? 'var(--success)' : 'var(--primary)'}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-          style={{
-            transition: smooth ? 'none' : 'stroke-dashoffset var(--dur-slow) var(--ease-out)',
-          }}
-        />
+        {smooth || motionLevel === 'off' ? (
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={clamped >= 100 ? 'var(--success)' : 'var(--primary)'}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            strokeDashoffset={offset}
+            style={{ transition: 'none' }}
+          />
+        ) : (
+          <motion.circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={clamped >= 100 ? 'var(--success)' : 'var(--primary)'}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            initial={{ strokeDashoffset: circ }}
+            animate={{ strokeDashoffset: offset }}
+            transition={motionLevel === 'reduced' ? REDUCED_FADE : SPRING_GENTLE}
+          />
+        )}
       </svg>
       {children ? (
         <div
@@ -275,7 +278,12 @@ export function EmptyState({
   }, [icon, motionLevel]);
 
   return (
-    <div className="sp-stack sp-empty-aurora anim-empty-rise">
+    <motion.div
+      className="sp-stack sp-empty-aurora"
+      initial={motionLevel === 'off' ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={motionLevel === 'full' ? SPRING_SMOOTH : REDUCED_FADE}
+    >
       <div ref={iconWrapRef} className="sp-empty-icon-wrap" aria-hidden="true">
         <Icon name={icon} size={32} />
         <span ref={sparkRef} className="sp-spark-dot sp-empty-spark" />
@@ -298,7 +306,7 @@ export function EmptyState({
         </p>
       ) : null}
       {action ? <div style={{ marginTop: 'var(--space-2)' }}>{action}</div> : null}
-    </div>
+    </motion.div>
   );
 }
 
@@ -356,6 +364,8 @@ export function Toast({
   dismissLabel = 'Close',
   onDismiss,
 }: ToastProps): JSX.Element {
+  const motionLevel = useMotion();
+
   useEffect(() => {
     const id = setTimeout(onDismiss, 5000);
     return () => clearTimeout(id);
@@ -363,19 +373,51 @@ export function Toast({
 
   const borderColor =
     tone === 'danger' ? 'var(--danger)' : tone === 'success' ? 'var(--success)' : 'var(--primary)';
+  const iconName: IconName =
+    tone === 'danger' ? 'warning' : tone === 'success' ? 'check' : 'info';
 
   return (
-    <div
+    <motion.div
       role="status"
       aria-live="polite"
-      className="sp-toast anim-toast"
-      style={{ borderLeft: `4px solid ${borderColor}` }}
+      className="sp-toast"
+      style={{ borderLeft: `4px solid ${borderColor}`, overflow: 'hidden' }}
+      initial={
+        motionLevel === 'off'
+          ? false
+          : motionLevel === 'reduced'
+            ? { opacity: 0 }
+            : { opacity: 0, y: 16, scale: 0.96 }
+      }
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      {...(motionLevel === 'off'
+        ? {}
+        : {
+            exit: motionLevel === 'reduced' ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 },
+          })}
+      transition={
+        motionLevel === 'off'
+          ? INSTANT_TRANSITION
+          : motionLevel === 'reduced'
+            ? { duration: 0.14, ease: EASE_OUT_EXPO }
+            : { duration: 0.22, ease: EASE_OUT_EXPO }
+      }
     >
+      <motion.span
+        className="sp-toast-icon"
+        style={{ color: borderColor, display: 'inline-flex', flexShrink: 0 }}
+        initial={motionLevel === 'full' ? { scale: 0.65, opacity: 0 } : false}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={SPRING_BOUNCY}
+        aria-hidden="true"
+      >
+        <Icon name={iconName} size={16} />
+      </motion.span>
       <span style={{ flex: 1 }}>{message}</span>
       <Button variant="ghost" iconOnly onClick={onDismiss} aria-label={dismissLabel}>
         <Icon name="close" size={16} />
       </Button>
       <div className="sp-toast-bar" aria-hidden="true" />
-    </div>
+    </motion.div>
   );
 }

@@ -48,5 +48,9 @@
     "markDone": "标记完成",
     "snooze": "稍后 {{minutes}} 分钟"
   },
-  "linuxNoTrayNotice": "当前桌面环境不支持系统托盘。关闭窗口将直接退出应用。"
+  "linuxNoTrayNotice": "当前桌面环境不支持系统托盘。关闭窗口将直接退出应用。",
+  "update": {
+    "availableTitle": "Study Planner 有可用更新",
+    "availableBody": "新版本 {{version}} 已可下载。"
+  }
 }

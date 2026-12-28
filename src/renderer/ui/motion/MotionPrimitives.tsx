@@ -1,15 +1,50 @@
 import { animate, stagger, svg } from 'animejs';
-import gsap from 'gsap';
 import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useSpring,
+  type Variants,
+} from 'motion/react';
+import {
+  Children,
+  isValidElement,
   useEffect,
-  useLayoutEffect,
-  useRef,
   useState,
   type ReactNode,
   type RefObject,
 } from 'react';
 import { getMotionLevel } from './motionPrefs';
+import { EASE_OUT_EXPO } from './motionTokens';
 import { useMotion } from './useMotion';
+
+const containerVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.032,
+      delayChildren: 0.01,
+    },
+  },
+};
+
+const itemFullVariants: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.26, ease: EASE_OUT_EXPO },
+  },
+};
+
+const itemReducedVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.14, ease: 'easeOut' },
+  },
+};
 
 export function Stagger({
   className = '',
@@ -19,58 +54,64 @@ export function Stagger({
   children: ReactNode;
 }): JSX.Element {
   const level = useMotion();
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const childArray = Children.toArray(children);
 
-  useLayoutEffect(() => {
-    const el = containerRef.current;
-    if (!el || level === 'off') return;
-    const targets = Array.from(el.children) as HTMLElement[];
-    if (targets.length === 0) return;
+  if (level === 'off') {
+    return <div className={className.trim()}>{children}</div>;
+  }
 
-    const ctx = gsap.context(() => {
-      if (level === 'reduced') {
-        gsap.fromTo(
-          targets,
-          { opacity: 0 },
-          {
-            opacity: 1,
-            duration: 0.2,
-            stagger: 0.02,
-            ease: 'power2.out',
-            clearProps: 'opacity',
-          },
-        );
-      } else {
-        gsap.fromTo(
-          targets,
-          { opacity: 0, y: 14, scale: 0.985 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.42,
-            stagger: 0.045,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          },
-        );
-      }
-    }, el);
-
-    return () => ctx.revert();
-  }, [level]);
+  const variants = level === 'reduced' ? itemReducedVariants : itemFullVariants;
 
   return (
-    <div ref={containerRef} className={className.trim()}>
+    <motion.div
+      className={className.trim()}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      {childArray.map((child, idx) => {
+        const key = isValidElement(child) && child.key !== null ? child.key : idx;
+        return (
+          <motion.div
+            key={key}
+            variants={variants}
+            layout={level === 'full' ? 'position' : false}
+            style={{ minWidth: 0 }}
+          >
+            {child}
+          </motion.div>
+        );
+      })}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({
+  className = '',
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}): JSX.Element {
+  const level = useMotion();
+  if (level === 'off') {
+    return <div className={className.trim()}>{children}</div>;
+  }
+  return (
+    <motion.div
+      className={className.trim()}
+      variants={level === 'reduced' ? itemReducedVariants : itemFullVariants}
+      style={{ minWidth: 0 }}
+    >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
 export function Presence({
   present,
   exitClass = 'is-leaving',
-  durationMs = 160,
+  durationMs = 180,
   children,
 }: {
   present: boolean;
@@ -79,42 +120,33 @@ export function Presence({
   children: ReactNode;
 }): JSX.Element | null {
   const level = useMotion();
-  const [rendered, setRendered] = useState(present);
-  const [leaving, setLeaving] = useState(false);
 
-  useEffect(() => {
-    if (present) {
-      setRendered(true);
-      setLeaving(false);
-      return;
-    }
-    if (!rendered) return;
-    if (level === 'off') {
-      setRendered(false);
-      return;
-    }
-    setLeaving(true);
-    const timer = setTimeout(() => {
-      setRendered(false);
-      setLeaving(false);
-    }, durationMs);
-    return () => clearTimeout(timer);
-  }, [present, rendered, level, durationMs]);
+  if (level === 'off') {
+    return present ? <div>{children}</div> : null;
+  }
 
-  if (!rendered) return null;
+  const dur = Math.max(0.08, durationMs / 1000);
 
   return (
-    <div
-      className={leaving ? exitClass : undefined}
-      onAnimationEnd={() => {
-        if (leaving) {
-          setRendered(false);
-          setLeaving(false);
-        }
-      }}
-    >
+    <AnimatePresence initial={false}>
+      {present ? (
+        <motion.div
+          key="presence-content"
+          data-exit-class={exitClass}
+          initial={level === 'reduced' ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={level === 'reduced' ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}
+          transition={
+            level === 'reduced'
+          ? { duration: 0.14, ease: 'easeOut' }
+          : { duration: dur, ease: EASE_OUT_EXPO }
+          }
+        >
       {children}
-    </div>
+    </motion.div>
+  ) : null
+}
+    </AnimatePresence >
   );
 }
 
@@ -128,33 +160,28 @@ export function AnimatedNumber({
   className?: string;
 }): JSX.Element {
   const level = useMotion();
-  const prevRef = useRef(value);
+  const motionVal = useMotionValue(value);
+  const springVal = useSpring(motionVal, { stiffness: 260, damping: 30, mass: 0.75 });
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    const startVal = prevRef.current;
-    prevRef.current = value;
-    if (level === 'off' || level === 'reduced' || Math.abs(value - startVal) < 2) {
+    if (level === 'off' || level === 'reduced') {
+      motionVal.jump(value);
       setDisplay(value);
       return;
     }
-    const proxy = { val: startVal };
-    const tween = gsap.to(proxy, {
-      val: value,
-      duration: 0.55,
-      ease: 'power3.out',
-      onUpdate: () => setDisplay(Math.round(proxy.val)),
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [value, level]);
+    motionVal.set(value);
+  }, [value, level, motionVal]);
+
+  useMotionValueEvent(springVal, 'change', (latest) => {
+    setDisplay(Math.round(latest));
+  });
 
   return (
-    <span className={`num ${className}`.trim()}>
-      {display}
-      {suffix}
-    </span>
+      <span className={`num ${className}`.trim()}>
+        {display}
+        {suffix}
+    </span >
   );
 }
 
@@ -176,9 +203,9 @@ export function useSvgDraw(ref: RefObject<HTMLElement | null>, keyDep: string | 
     const anim = animate(drawables, {
       draw: '0 1',
       opacity: [0.25, 1],
-      duration: level === 'reduced' ? 240 : 520,
+      duration: level === 'reduced' ? 220 : 480,
       ease: 'outCubic',
-      delay: stagger(level === 'reduced' ? 20 : 55),
+      delay: stagger(level === 'reduced' ? 18 : 45),
     });
 
     return () => {
@@ -198,6 +225,6 @@ export function flip(element: HTMLElement | null, firstRect: DOMRect, durationMs
   const scale = level === 'reduced' ? 0.6 : 1;
   element.animate(
     [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
-    { duration: Math.round(durationMs * scale), easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+    { duration: Math.round(durationMs * scale), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
   );
 }

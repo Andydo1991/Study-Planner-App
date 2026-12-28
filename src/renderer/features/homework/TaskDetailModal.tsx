@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal } from '../../../shared/i18n/formatters';
 import type { SubjectDto, SupportedLocale, TaskWithSubtasksDto } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Icon, Input, Modal, SubjectBadge } from '../../ui';
+import { AnimatedCheckbox, Badge, Button, Icon, Input, Modal, StrikeText, SubjectBadge } from '../../ui';
 
 export interface TaskDetailModalProps {
   task: TaskWithSubtasksDto | null;
@@ -96,27 +96,26 @@ export function TaskDetailModal({
       {task ? (
         <div className="sp-stack" style={{ gap: 'var(--space-4)' }}>
           <div className="sp-row" style={{ alignItems: 'flex-start', gap: 'var(--space-2)' }}>
-            <input
-              type="checkbox"
-              style={{ width: 18, height: 18, marginTop: 3, flexShrink: 0, cursor: 'pointer' }}
-              aria-label={
-                isCompleted ? t('modules:homework.markPending') : t('modules:homework.markComplete')
-              }
-              checked={isCompleted}
-              onChange={() => void handleToggleStatus()}
-            />
-            <strong
-              dir="auto"
-              style={{
-                fontSize: 'var(--text-lg)',
-                lineHeight: 1.35,
-                textDecoration: isCompleted ? 'line-through' : 'none',
-                color: isCompleted ? 'var(--text-muted)' : 'var(--text)',
-                wordBreak: 'break-word',
-              }}
-            >
-              {task.title}
-            </strong>
+            <span style={{ marginTop: 3, flexShrink: 0, display: 'inline-flex' }}>
+              <AnimatedCheckbox
+                checked={isCompleted}
+                ariaLabel={
+                  isCompleted ? t('modules:homework.markPending') : t('modules:homework.markComplete')
+                }
+                onChange={() => void handleToggleStatus()}
+              />
+            </span>
+            <StrikeText checked={isCompleted}>
+              <strong
+                style={{
+                  fontSize: 'var(--text-lg)',
+                  lineHeight: 1.35,
+                  wordBreak: 'break-word',
+                }}
+              >
+                {task.title}
+              </strong>
+            </StrikeText>
           </div>
 
           <div className="sp-task-detail-meta">
@@ -188,14 +187,14 @@ export function TaskDetailModal({
             </div>
             {task.subtasks.map((st) => (
               <div key={st.id} className="sp-row" style={{ justifyContent: 'space-between' }}>
-                <label
+                <div
                   className="sp-row"
-                  style={{ cursor: 'pointer', gap: 'var(--space-2)', flex: 1, minWidth: 0 }}
+                  style={{ gap: 'var(--space-2)', flex: 1, minWidth: 0 }}
                 >
-                  <input
-                    type="checkbox"
-                    style={{ width: 16, height: 16, flexShrink: 0 }}
+                  <AnimatedCheckbox
+                    size="sm"
                     checked={st.isCompleted}
+                    ariaLabel={st.title}
                     onChange={async () => {
                       await window.studyPlanner.tasks.upsertSubtask({
                         id: st.id,
@@ -206,17 +205,10 @@ export function TaskDetailModal({
                       onChanged();
                     }}
                   />
-                  <span
-                    dir="auto"
-                    style={{
-                      textDecoration: st.isCompleted ? 'line-through' : 'none',
-                      color: st.isCompleted ? 'var(--text-muted)' : 'var(--text)',
-                      wordBreak: 'break-word',
-                    }}
-                  >
+                  <StrikeText checked={st.isCompleted}>
                     {st.title}
-                  </span>
-                </label>
+                  </StrikeText>
+                </div>
                 <Button
                   variant="ghost"
                   iconOnly

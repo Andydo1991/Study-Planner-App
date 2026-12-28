@@ -1,29 +1,37 @@
-# Study Planner v1.3.1-rc.2
+# Study Planner v1.4.0
 
-Offline desktop study planner for K-12+ students built with Electron, React, TypeScript, and local SQLite. This release introduces the offline **Library** with built-in Office document editors, **Focus Shield** distraction blocking, layout consistency fixes across all modules, and refreshed documentation.
+**Study Planner v1.4.0** is a stable release of the local-first desktop study planner for K-12+ students built with Electron, React, TypeScript, and local SQLite. This release introduces built-in cross-platform **Software Updates**, a ground-up **Motion** animation craft overhaul, enhanced offline **Office editors & Color Picker**, **macOS Focus Shield** and Retina tray polish, and key scrolling/CI fixes.
 
-## What's new
+## Highlights
 
-### Library and built-in offline Office editors
-- Organizes local study files into folders per subject with nested subfolders, drag-and-drop import, rename/move actions, and a configurable root storage folder in Settings.
-- Inline PDF preview powered by `pdfjs-dist`.
-- Built-in `.docx` editor (Tiptap, `mammoth`, `docx`) with headings, formatting, tables, checklists, outline sidebar, and word count.
-- Built-in `.xlsx` spreadsheet editor (`exceljs`) with multiple sheets, formatting, sorting, frozen rows/columns, and formula evaluation (`AVERAGE`, `SUM`, `MIN`, `MAX`, and more).
-- Built-in 3-pane `.pptx` slide studio (`pptxgenjs`) with scaled thumbnails, text boxes, shapes, tables, images, speaker notes, and presenter mode.
-- Auto-save toggle and unsaved-changes confirmation prompt before closing modified files. Legacy `.doc`, `.xls` (read-only preview), and `.ppt` files can be opened in your system default app from the toolbar.
+### Cross-platform Software Updates (ADR-016)
+- Toggleable, main-process-only update checker and installer downloader powered by GitHub Releases — works across **Windows**, **macOS (unsigned, no Apple Developer ID required)**, and **Linux**.
+- Automatically checks in the background (15 seconds after launch and every 6 hours, easily turned off in **Settings → About**).
+- Tracks **Stable** releases by default with an optional **Beta / RC pre-release** toggle.
+- Native OS notification and dismissible in-app update banner with Release Notes modal.
+- Downloads the matching installer for your OS and architecture (`win-x64`/`arm64`, `mac-x64`/`arm64`/`universal`, `linux-x64`/`arm64`) with a live progress bar, cancel button, and automatic **`SHA256SUMS.txt` verification** before launch.
+- Cleanly releases SQLite WAL locks and stops background watchers when launching the installer.
 
-### Focus Shield (app and website blocker)
-- Syncs directly with the Focus timer: starts blocking when you start a Focus work session, stays active while paused (configurable), and unlocks immediately when you stop, finish, switch to a break, or exit the app.
-- Independent Allowlist, Blocklist, or Off modes for both desktop apps (picked from currently running processes or added manually) and websites (matched by domain, subdomain, or URL path prefix).
-- Deflects blocked windows by minimizing them and returning Study Planner to the front, keeping background apps running without terminating them.
-- On Windows, runs 100% offline with zero admin rights or browser extensions using Win32 and `.NET UIAutomationClient` (Chrome, Edge, Brave, Firefox, Opera, Vivaldi, and Arc). Explicitly exempts Study Planner, Task Manager, Vietnamese/CJK IMEs, Explorer shell windows, and Windows 10/11 Alt+Tab overlays (`CanSafelyMinimize` style check).
-- macOS (`osascript`) and Linux (`xdotool`) adapters are included as best-effort and have not been verified on those operating systems.
+### Refined Motion & Tactile Craft (`motion/react`)
+- Upgraded interface motion inspired by Linear, Raycast, Family, and Things 3 — crisp deceleration curves, grounded surfaces, and zero sluggish `mode="wait"` route delays.
+- Mechanical **`NumberRoll`** odometer digits in the Focus Timer, Today progress ring, exam countdowns, and Grades summary totals.
+- **`AnimatedCheckbox`** with spring press feedback, SVG checkmark stroke draw, and sweeping **`StrikeText`** across Today, Tasks, Task Details, and Exam revision checklists.
+- Tactile **`ToggleSwitch`** controls across Settings with spring thumb travel and press width-squish.
+- Shared-element **`layoutId`** gliding highlights in the Sidebar, Settings nav, Tabs, SegmentedControl, Select menus, Calendar selected day ring, Library subject tree, and `Ctrl/Cmd+K` Command Palette.
+- Directional horizontal transitions when stepping through Calendar months, Timetable weeks, Library folders, and Onboarding steps.
+- Honors **Full / Reduced / Off** animation settings and OS reduced-motion preferences everywhere.
 
-### Polish and fixes
-- Renamed Homework labels to **Tasks** with full descriptions shown in-place and in the detail modal.
-- Normalized card heights, teacher/room layouts, and text truncation across Timetable, Today, Calendar, Tasks, Exams, Grades, Settings, Onboarding, and Search.
-- Refreshed `README.md` with 14 unique visual assets (13 updated screenshots + logo) and cleaner, non-repetitive documentation.
-- Added migration `0004_study_library.sql`, unit tests for Library, Office codecs, and Focus Shield rules, and made `migrations.test.ts` deterministic with a pinned Week A reference date.
+### Library, Office Editors & Color Picker
+- Preserved image dimensions in `.docx` round-trips and added a reusable **`ColorPicker`** component across all 7 locales.
+- Enhanced `.xlsx` theme/indexed color resolution, merged cells, custom row heights, cached results, and an expanded spreadsheet formula engine.
+- Improved `.pptx` gradient fills, text padding/line-height/flip transforms, and per-cell table backgrounds.
+
+### macOS Polish & Key Fixes
+- Fixed **macOS Focus Shield** app detection, active browser URL blocking, and window deflection via AppleScript / System Events.
+- Redesigned **macOS Retina template tray icons** for crisp light/dark menu bar rendering.
+- Fixed smooth scrolling stopping short at the bottom of long pages after switching routes.
+- Fixed `NumberRoll` digit alignment on the Focus Timer so rolling columns stay centered at every font size.
+- Universal macOS builds now merge `x64` and `arm64` `better_sqlite3.node` binaries via `lipo`, and Linux CI uses system `fpm` with `libasound2t64` support for Ubuntu 24.04.
 
 ## Downloads
 
@@ -33,13 +41,14 @@ Offline desktop study planner for K-12+ students built with Electron, React, Typ
 | macOS | `x64` (Intel), `arm64` (Apple Silicon), `universal` | `.dmg` disk image and `.pkg` installer |
 | Linux | `x64`, `arm64` | `.deb` (Debian / Ubuntu) and `.rpm` (Fedora / RHEL) |
 
-## Unsigned installer notice
+Every release also attaches **`SHA256SUMS.txt`**, verified automatically by the built-in updater before launching any downloaded installer.
 
-Builds are currently unsigned:
-- **Windows SmartScreen**: click **More info** then **Run anyway**.
-- **macOS Gatekeeper**: right-click the app and select **Open**, or allow it in **System Settings > Privacy & Security**.
-- **Linux**: install normally with `sudo dpkg -i <file>.deb` (or `sudo apt install ./<file>.deb`) or `sudo rpm -i <file>.rpm`.
+## Installer & Signing Notice
 
-## Offline and privacy
+- **Windows**: CI supports conditional Authenticode code signing when `CSC_LINK` and `CSC_KEY_PASSWORD` secrets are configured (building cleanly unsigned otherwise). If Windows SmartScreen prompts on an unsigned build, click **More info** → **Run anyway**.
+- **macOS**: Builds are unsigned (no Apple Developer ID). On first launch, right-click the app and select **Open**, or allow it in **System Settings → Privacy & Security**.
+- **Linux**: Install with `sudo apt install ./<file>.deb` (or `sudo dpkg -i <file>.deb`) or `sudo rpm -i <file>.rpm`.
 
-Study Planner makes zero runtime network calls, collects no telemetry, and stores all live data locally in SQLite (`study-planner.db`). Exports use encrypted `.splanner` archives (`SPLNR001`, `gzip` + `AES-256-GCM`, optional `scrypt` password) with legacy `.json` import support.
+## Local-First Privacy
+
+All study data lives 100% locally in SQLite (`study-planner.db`) with encrypted `.splanner` backup/export support (`SPLNR001`, `gzip` + `AES-256-GCM`, optional `scrypt` password) and legacy `.json` import compatibility. Zero accounts, zero cloud sync, zero telemetry. The renderer enforces a strict `default-src 'self'; connect-src 'none'` Content Security Policy; the sole optional network feature is the toggleable GitHub Releases update checker/downloader running in the main process ([ADR-016](docs/33-RISKS-AND-DECISIONS.md)).

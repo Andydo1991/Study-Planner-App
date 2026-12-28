@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDateTimeLocal } from '../../../shared/i18n/formatters';
 import type {
@@ -18,11 +19,17 @@ import {
   EmptyState,
   Icon,
   Modal,
+  NumberRoll,
   ProgressBar,
   ProgressRing,
   SegmentedControl,
   Select,
+  SparkBurst,
   SubjectBadge,
+  SPRING_BOUNCY,
+  SPRING_SNAPPY,
+  useMotion,
+  useSparkBurst,
 } from '../../ui';
 import { FocusBlockerPanel } from './FocusBlockerPanel';
 
@@ -39,11 +46,21 @@ export function FocusView(): JSX.Element {
   const bumpDataRevision = useAppStore((s) => s.bumpDataRevision);
 
   const timer = useTimerStore();
+  const motionLevel = useMotion();
+  const { burstKey, triggerBurst } = useSparkBurst();
+  const prevRemainingRef = useRef(timer.remainingSeconds);
   const [livePct, setLivePct] = useState<number | null>(null);
   const [history, setHistory] = useState<FocusSessionDto[]>([]);
   const [tasks, setTasks] = useState<TaskWithSubtasksDto[]>([]);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [shieldModalOpen, setShieldModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (prevRemainingRef.current > 0 && timer.remainingSeconds === 0) {
+      triggerBurst();
+    }
+    prevRemainingRef.current = timer.remainingSeconds;
+  }, [timer.remainingSeconds, triggerBurst]);
 
   const patchSettings = useCallback(async (patch: Partial<AppSettings>): Promise<void> => {
     const res = await window.studyPlanner.settings.update(patch);
@@ -126,13 +143,23 @@ export function FocusView(): JSX.Element {
       <section className="sp-chapter-night">
         <div className="sp-stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <span className="sp-eyebrow">{t('modules:focus.title')}</span>
-          <h2 key={timer.mode} className="sp-display anim-fade-up" style={{ color: 'var(--night-title)' }}>
-            {timer.mode === 'work'
-              ? t('modules:focus.work')
-              : timer.mode === 'short_break'
-                ? t('modules:focus.shortBreak')
-                : t('modules:focus.longBreak')}
-          </h2>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.h2
+              key={timer.mode}
+              className="sp-display"
+              style={{ color: 'var(--night-title)' }}
+              initial={motionLevel === 'full' ? { opacity: 0, y: 10, scale: 0.96 } : false}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              {...(motionLevel === 'full' ? { exit: { opacity: 0, y: -8, scale: 0.97 } } : {})}
+              transition={SPRING_BOUNCY}
+            >
+              {timer.mode === 'work'
+                ? t('modules:focus.work')
+                : timer.mode === 'short_break'
+                  ? t('modules:focus.shortBreak')
+                  : t('modules:focus.longBreak')}
+            </motion.h2>
+          </AnimatePresence>
           <SegmentedControl
             activeId={timer.mode}
             onChange={(id) => timer.setMode(id as FocusMode, minutesForMode(id as FocusMode))}
@@ -145,8 +172,25 @@ export function FocusView(): JSX.Element {
 
           <div
             className={timer.remainingSeconds === 0 ? 'anim-pulse-once' : undefined}
-            style={{ margin: 'var(--space-2) 0' }}
+            style={{ position: 'relative', margin: 'var(--space-2) 0' }}
           >
+            {motionLevel === 'full' ? (
+              <motion.div
+                className="sp-focus-aura"
+                aria-hidden="true"
+                animate={
+                  timer.running
+                    ? { scale: [0.95, 1.09, 0.95], opacity: [0.42, 0.85, 0.42] }
+                    : { scale: 0.96, opacity: 0.2 }
+                }
+                transition={
+                  timer.running
+                    ? { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 0.5, ease: 'easeOut' }
+                }
+              />
+            ) : null}
+            <SparkBurst burstKey={burstKey} size="lg" />
             <ProgressRing percent={displayPct} size={280} strokeWidth={10} smooth={isSmoothLive}>
               <div
                 className="num"
@@ -159,7 +203,9 @@ export function FocusView(): JSX.Element {
                   color: '#F2EFE8',
                 }}
               >
-                {formatMmSs(timer.remainingSeconds)}
+                {formatMmSs(timer.remainingSeconds).replace(/\s/g, '') === '' ? null : (
+                  <NumberRoll value={formatMmSs(timer.remainingSeconds)} />
+                )}
               </div>
             </ProgressRing>
           </div>
@@ -171,12 +217,34 @@ export function FocusView(): JSX.Element {
           <div className="sp-row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
             {timer.running ? (
               <Button variant="primary" size="lg" onClick={timer.pause}>
-                <Icon name="pause" size={18} />
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key="pause-icon"
+                    style={{ display: 'inline-flex' }}
+                    initial={motionLevel === 'full' ? { opacity: 0, scale: 0.7, rotate: -20 } : false}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    {...(motionLevel === 'full' ? { exit: { opacity: 0, scale: 0.7, rotate: 20 } } : {})}
+                    transition={SPRING_SNAPPY}
+                  >
+                    <Icon name="pause" size={18} />
+                  </motion.span>
+                </AnimatePresence>
                 <span>{t('modules:focus.pause')}</span>
               </Button>
             ) : (
               <Button variant="primary" size="lg" onClick={timer.start}>
-                <Icon name="play" size={18} />
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key="play-icon"
+                    style={{ display: 'inline-flex' }}
+                    initial={motionLevel === 'full' ? { opacity: 0, scale: 0.7, rotate: 20 } : false}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    {...(motionLevel === 'full' ? { exit: { opacity: 0, scale: 0.7, rotate: -20 } } : {})}
+                    transition={SPRING_SNAPPY}
+                  >
+                    <Icon name="play" size={18} />
+                  </motion.span>
+                </AnimatePresence>
                 <span>{isPaused ? t('modules:focus.resume') : t('modules:focus.start')}</span>
               </Button>
             )}
@@ -204,6 +272,7 @@ export function FocusView(): JSX.Element {
                   status: 'completed',
                 });
                 await window.studyPlanner.focus.notifyComplete({ mode: timer.mode });
+                triggerBurst();
                 timer.reset(minutesForMode(timer.mode));
                 bumpDataRevision();
               }}

@@ -48,5 +48,9 @@
     "markDone": "Mark Done",
     "snooze": "Snooze {{minutes}}m"
   },
-  "linuxNoTrayNotice": "System tray is unavailable on this desktop. Closing the window will exit Study Planner cleanly."
+  "linuxNoTrayNotice": "System tray is unavailable on this desktop. Closing the window will exit Study Planner cleanly.",
+  "update": {
+    "availableTitle": "Study Planner Update Available",
+    "availableBody": "Version {{version}} is ready to download."
+  }
 }

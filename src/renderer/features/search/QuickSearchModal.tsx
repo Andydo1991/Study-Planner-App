@@ -1,8 +1,16 @@
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SearchResultDto } from '../../../shared/types/dto';
 import type { NavRoute } from '../../app/RouterShell';
-import { Badge, Button, Icon, Input, Modal } from '../../ui';
+import { Badge, Icon, Input, Modal } from '../../ui';
+import {
+  EASE_OUT_EXPO,
+  INSTANT_TRANSITION,
+  SPRING_SNAPPY,
+  SPRING_SMOOTH,
+  useMotion,
+} from '../../ui/motion';
 
 interface QuickSearchModalProps {
   open: boolean;
@@ -16,6 +24,7 @@ export function QuickSearchModal({
   onSelectRoute,
 }: QuickSearchModalProps): JSX.Element {
   const { t } = useTranslation(['modules', 'common']);
+  const motionLevel = useMotion();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultDto[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -59,7 +68,12 @@ export function QuickSearchModal({
       size="md"
       glass
     >
-      <div className="sp-stack" style={{ gap: 'var(--space-3)' }}>
+      <motion.div
+        className="sp-stack"
+        style={{ gap: 'var(--space-3)' }}
+        layout={motionLevel === 'full' ? 'size' : false}
+        transition={SPRING_SMOOTH}
+      >
         <div style={{ position: 'relative' }}>
           <Input
             autoFocus
@@ -84,36 +98,62 @@ export function QuickSearchModal({
           {t('modules:search.hint')}
         </span>
         {query.trim() && results.length === 0 ? (
-          <p className="sp-muted" style={{ margin: 0 }}>
+          <motion.p
+            className="sp-muted"
+            style={{ margin: 0 }}
+            initial={motionLevel === 'full' ? { opacity: 0, y: 4 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+          >
             {t('modules:search.noResults')}
-          </p>
+          </motion.p>
         ) : (
           <div className="sp-stack" style={{ gap: 'var(--space-1)' }}>
-            {results.map((r, idx) => (
-              <Button
-                key={`${r.type}-${r.id}`}
-                variant="ghost"
-                style={{
-                  width: '100%',
-                  justifyContent: 'space-between',
-                  background: idx === activeIndex ? 'var(--primary-tint)' : undefined,
-                  color: idx === activeIndex ? 'var(--primary-text)' : undefined,
-                }}
-                onClick={() => selectResult(idx)}
-              >
-                <span className="sp-truncate" style={{ flex: 1, textAlign: 'left' }} title={r.title}>
-                  {r.title}
-                </span>
-                <Badge tone={idx === activeIndex ? 'accent' : 'neutral'}>
-                  <span style={{ maxWidth: 140 }} className="sp-truncate">
-                    {r.subtitle || r.type}
+            {results.map((r, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <motion.button
+                  key={`${r.type}-${r.id}`}
+                  type="button"
+                  className={`sp-cmd-item ${isActive ? 'is-active' : ''}`}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => selectResult(idx)}
+                  initial={motionLevel === 'full' ? { opacity: 0, y: 4 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.15,
+                    delay: motionLevel === 'full' ? Math.min(idx * 0.015, 0.12) : 0,
+                    ease: EASE_OUT_EXPO,
+                  }}
+                >
+                  {isActive ? (
+                    <motion.span
+                      {...(motionLevel === 'off' ? {} : { layoutId: 'sp-cmd-highlight' })}
+                      className="sp-cmd-highlight"
+                      aria-hidden="true"
+                      transition={motionLevel === 'full' ? SPRING_SNAPPY : INSTANT_TRANSITION}
+                    />
+                  ) : null}
+                  <span
+                    className="sp-truncate"
+                    style={{ position: 'relative', zIndex: 1, flex: 1, textAlign: 'left' }}
+                    title={r.title}
+                  >
+                    {r.title}
                   </span>
-                </Badge>
-              </Button>
-            ))}
+                  <span style={{ position: 'relative', zIndex: 1 }}>
+                    <Badge tone={isActive ? 'accent' : 'neutral'}>
+                      <span style={{ maxWidth: 140 }} className="sp-truncate">
+                        {r.subtitle || r.type}
+                      </span>
+                    </Badge>
+                  </span>
+                </motion.button>
+              );
+            })}
           </div>
         )}
-      </div>
+      </motion.div>
     </Modal>
   );
 }

@@ -138,6 +138,20 @@ export class NativeNotifier {
     n.show();
   }
 
+  showUpdateAvailable(version: string, onOpenUpdates: () => void): void {
+    if (!Notification.isSupported()) return;
+    const { t } = this.deps.i18n;
+    const iconFile = resolveIconPath('icon.png');
+    const n = new Notification({
+      title: t('notifications:update.availableTitle'),
+      body: t('notifications:update.availableBody', { version }),
+      silent: !this.deps.getSoundEnabled(),
+      ...(existsSync(iconFile) ? { icon: iconFile } : {}),
+    });
+    n.on('click', () => onOpenUpdates());
+    n.show();
+  }
+
   sendTest(hasTray: boolean): { delivered: boolean; permissionStatus: string } {
     const status = this.getStatus(hasTray);
     if (!status.supported) {

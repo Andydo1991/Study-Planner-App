@@ -40,5 +40,14 @@
     "fileTooLarge": "Archivo mayor de 50 MB. Ábrelo con la aplicación del sistema.",
     "readFailed": "No se pudo leer o analizar este archivo.",
     "openExternalFailed": "No se pudo abrir este archivo con la aplicación del sistema."
+  },
+  "updates": {
+    "networkError": "No se pudo conectar con GitHub Releases. Comprueba tu conexión e inténtalo de nuevo.",
+    "checkFailed": "No se pudo comprobar si hay actualizaciones.",
+    "noAsset": "No hay un instalador disponible para esta plataforma y arquitectura.",
+    "downloadFailed": "Error al descargar el instalador de la actualización.",
+    "checksumMismatch": "Falló la verificación de la suma de comprobación. El archivo se eliminó por seguridad.",
+    "installFailed": "No se pudo abrir el instalador descargado.",
+    "invalidUrl": "Se bloqueó un enlace de actualización no confiable."
   }
 }

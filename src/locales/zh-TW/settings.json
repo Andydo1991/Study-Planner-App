@@ -185,7 +185,7 @@
   "about": {
     "version": "版本 {{version}}",
     "runtime": "Electron {{electron}} · Node {{node}}",
-    "offlineStatus": "100% 離線模式 — 無遙測與網路連線",
+    "offlineStatus": "學習資料本機優先 — 零遙測（僅在啟用時透過 GitHub Releases 檢查更新）",
     "license": "授權條款：MIT",
     "openManual": "檢視使用手冊"
   },
@@ -247,5 +247,34 @@
     "switchedToast": "已切換目前課程體系。",
     "dualProgramTitle": "雙軌 / 附加課程（選填）",
     "dualProgramHint": "僅在您同時修讀兩套課程體系（例如本地課程 + IGCSE）時才需新增第二課程。"
+  },
+  "updates": {
+    "title": "軟體更新",
+    "autoCheck": "在背景自動檢查更新",
+    "includePrereleases": "包含預先發行版本（Beta / RC）",
+    "checkNow": "檢查更新",
+    "checking": "正在檢查...",
+    "upToDate": "目前已是最新版本（{{version}}）",
+    "availableTitle": "有新版本 {{version}} 可用",
+    "prereleaseBadge": "預先發行",
+    "download": "下載更新",
+    "downloading": "正在下載更新… {{percent}}%",
+    "cancel": "取消",
+    "downloaded": "版本 {{version}} 已可安裝",
+    "checksumVerified": "已驗證 SHA-256",
+    "installAndRestart": "安裝並重新啟動",
+    "openInstaller": "開啟安裝程式",
+    "showInFolder": "在資料夾中顯示",
+    "openReleasePage": "在 GitHub 上查看",
+    "viewNotes": "更新內容",
+    "releaseNotesTitle": "發行說明 — v{{version}}",
+    "lastChecked": "上次檢查：{{time}}",
+    "neverChecked": "尚未檢查",
+    "platformAsset": "安裝檔：{{file}}（{{size}}）",
+    "noAssetFallback": "找不到適用於此平台的安裝檔，請前往 GitHub Releases 手動下載。",
+    "platformHintWin": "在 Windows 上，啟動已下載的安裝程式會自動關閉 Study Planner，以安全更新檔案。",
+    "platformHintMac": "在 macOS（未簽署組建）上，開啟 .dmg 後將 Study Planner 拖入 Applications 即可。若 Gatekeeper 提示，請按右鍵 → 開啟。",
+    "platformHintLinux": "在 Linux 上，開啟 .deb/.rpm 會啟動系統軟體安裝程式，也可在資料夾中手動安裝。",
+    "offlineNote": "學習資料 100% 儲存於本機且零遙測。啟用後僅會連線至 GitHub Releases 檢查或下載更新。"
   }
 }

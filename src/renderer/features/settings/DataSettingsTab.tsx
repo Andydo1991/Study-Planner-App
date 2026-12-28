@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DataPathsDto } from '../../../shared/types/api';
 import type { AppSettings, BackupFileInfo } from '../../../shared/types/dto';
-import { Button, Card, Input, Modal } from '../../ui';
+import { Button, Card, Input, Modal, ToggleSwitch } from '../../ui';
 import { useAppStore } from '../../store/useAppStore';
 import { useTimerStore } from '../../store/useTimerStore';
 
@@ -162,14 +162,11 @@ export function DataSettingsTab({
   return (
     <Card title={t('settings:groups.data')}>
       <div className="sp-stack">
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={d.autoBackupEnabled}
-            onChange={(e) => void onPatch({ data: { ...d, autoBackupEnabled: e.target.checked } })}
-          />
-          <span>{t('settings:data.autoBackupEnabled')}</span>
-        </label>
+        <ToggleSwitch
+          checked={d.autoBackupEnabled}
+          label={t('settings:data.autoBackupEnabled')}
+          onChange={(checked) => void onPatch({ data: { ...d, autoBackupEnabled: checked } })}
+        />
         <div className="sp-grid-2">
           <Input
             label={t('settings:data.backupRetentionCount')}

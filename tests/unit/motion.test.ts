@@ -28,5 +28,10 @@ describe('Motion system & startup splash timing', () => {
     expect(css).toContain('transition-duration: 0.01ms !important');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain(':root.is-window-hidden *');
+    expect(css).toContain('.sp-odometer');
+    expect(css).toContain('.sp-checkbox-box');
+    expect(css).toContain('.sp-switch');
+    expect(css).toContain('.sp-cal-selected-ring');
+    expect(css).toContain('.sp-cmd-highlight');
   });
 });

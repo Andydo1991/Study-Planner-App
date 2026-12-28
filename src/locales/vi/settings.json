@@ -185,7 +185,7 @@
   "about": {
     "version": "Phiên bản {{version}}",
     "runtime": "Electron {{electron}} · Node {{node}}",
-    "offlineStatus": "Chế độ Ngoại tuyến 100% — Không thu thập dữ liệu hay kết nối mạng",
+    "offlineStatus": "Dữ liệu học tập lưu hoàn toàn trên máy — không telemetry (chỉ kiểm tra cập nhật GitHub khi bật)",
     "license": "Giấy phép: MIT",
     "openManual": "Xem Hướng dẫn Sử dụng"
   },
@@ -247,5 +247,34 @@
     "switchedToast": "Đã chuyển sang chương trình học mới.",
     "dualProgramTitle": "Học song song nhiều chương trình (Tùy chọn)",
     "dualProgramHint": "Chỉ thêm chương trình thứ 2 nếu bạn đang học đồng thời hai hệ (ví dụ: THPT quốc gia + IGCSE)."
+  },
+  "updates": {
+    "title": "Cập nhật ứng dụng",
+    "autoCheck": "Tự động kiểm tra bản cập nhật mới trong nền",
+    "includePrereleases": "Nhận cả bản thử nghiệm (Beta / RC)",
+    "checkNow": "Kiểm tra cập nhật",
+    "checking": "Đang kiểm tra...",
+    "upToDate": "Bạn đang dùng phiên bản mới nhất ({{version}})",
+    "availableTitle": "Đã có phiên bản mới {{version}}",
+    "prereleaseBadge": "Bản thử nghiệm",
+    "download": "Tải bản cập nhật",
+    "downloading": "Đang tải bản cập nhật… {{percent}}%",
+    "cancel": "Hủy",
+    "downloaded": "Phiên bản {{version}} đã sẵn sàng cài đặt",
+    "checksumVerified": "Đã xác minh SHA-256",
+    "installAndRestart": "Cài đặt & khởi động lại",
+    "openInstaller": "Mở bộ cài",
+    "showInFolder": "Mở thư mục chứa file",
+    "openReleasePage": "Xem trên GitHub",
+    "viewNotes": "Có gì mới",
+    "releaseNotesTitle": "Ghi chú phát hành — v{{version}}",
+    "lastChecked": "Kiểm tra lần cuối: {{time}}",
+    "neverChecked": "Chưa kiểm tra lần nào",
+    "platformAsset": "Bộ cài: {{file}} ({{size}})",
+    "noAssetFallback": "Không tìm thấy bộ cài phù hợp cho hệ điều hành này. Vui lòng mở GitHub Releases để tải thủ công.",
+    "platformHintWin": "Trên Windows, khi mở bộ cài đã tải, Study Planner sẽ tự thoát gọn gàng để cập nhật an toàn.",
+    "platformHintMac": "Trên macOS (bản chưa ký số), mở file .dmg rồi kéo Study Planner vào thư mục Applications. Nếu Gatekeeper hỏi, nhấn chuột phải → Open.",
+    "platformHintLinux": "Trên Linux, mở file .deb/.rpm sẽ chạy trình cài đặt gói của hệ thống, hoặc bạn có thể tự cài từ thư mục tải về.",
+    "offlineNote": "Dữ liệu học tập luôn lưu 100% trên máy, không gửi telemetry. Khi bật, app chỉ kết nối tới GitHub Releases để kiểm tra hoặc tải bản cập nhật."
   }
 }

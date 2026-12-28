@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { motion, type MotionStyle } from 'motion/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_TIMETABLE_PERIODS } from '../../../shared/constants/defaults';
 import type {
@@ -10,7 +11,7 @@ import type {
   WeekScheduleDto,
 } from '../../../shared/types/dto';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Icon, SkeletonList } from '../../ui';
+import { Badge, Button, EASE_OUT_EXPO, Icon, SPRING_SNAPPY, SkeletonList, useMotion } from '../../ui';
 import { ZeroSubjectsEmptyState } from '../subjects/ZeroSubjectsEmptyState';
 import {
   TimetableHolidaysModal,
@@ -45,7 +46,9 @@ export function TimetableView(): JSX.Element {
 
   const todayIso = bootstrap?.todayIso ?? new Date().toISOString().slice(0, 10);
   const locale = (i18n.language as SupportedLocale) || 'en';
+  const motionLevel = useMotion();
   const [cursorDate, setCursorDate] = useState(todayIso);
+  const [weekDir, setWeekDir] = useState<1 | -1>(1);
   const [schedule, setSchedule] = useState<WeekScheduleDto | null>(null);
   const [subjects, setSubjects] = useState<SubjectDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -178,14 +181,32 @@ export function TimetableView(): JSX.Element {
             <Badge tone="accent">{t('modules:today.weekBadge', { week: schedule.weekType })}</Badge>
           ) : null}
           {weekRangeLabel ? <span className="sp-muted num">{weekRangeLabel}</span> : null}
-          <Button size="sm" onClick={() => setCursorDate((d) => addDaysIso(d, -7))}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setWeekDir(-1);
+              setCursorDate((d) => addDaysIso(d, -7));
+            }}
+          >
             <Icon name="chevron-left" size={14} />
             <span>{t('modules:timetable.prevWeek')}</span>
           </Button>
-          <Button size="sm" onClick={() => setCursorDate(todayIso)}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setWeekDir(todayIso >= cursorDate ? 1 : -1);
+              setCursorDate(todayIso);
+            }}
+          >
             {t('modules:timetable.thisWeek')}
           </Button>
-          <Button size="sm" onClick={() => setCursorDate((d) => addDaysIso(d, 7))}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setWeekDir(1);
+              setCursorDate((d) => addDaysIso(d, 7));
+            }}
+          >
             <span>{t('modules:timetable.nextWeek')}</span>
             <Icon name="chevron-right" size={14} />
           </Button>
@@ -227,7 +248,13 @@ export function TimetableView(): JSX.Element {
       ) : subjects.length === 0 ? (
         <ZeroSubjectsEmptyState descriptionKey="modules:timetable.noSubjects" />
       ) : (
-        <div className="sp-tt-wrap">
+        <motion.div
+          key={weekMonday}
+          className="sp-tt-wrap"
+          initial={motionLevel === 'full' ? { opacity: 0, x: weekDir * 22 } : false}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+        >
           <table className="sp-tt-table">
             <thead>
               <tr>
@@ -334,7 +361,7 @@ export function TimetableView(): JSX.Element {
                                   .filter(Boolean)
                                   .join(' · ');
                                 return (
-                                  <button
+                                  <motion.button
                                     key={slot.id}
                                     type="button"
                                     className="subject-block sp-tt-slot-btn"
@@ -342,9 +369,11 @@ export function TimetableView(): JSX.Element {
                                     style={
                                       {
                                         '--subject-color': subj?.color ?? 'var(--primary)',
-                                      } as CSSProperties
+                                      } as MotionStyle
                                     }
                                     onClick={() => openEditSlot(slot)}
+                                    {...(motionLevel === 'full' ? { whileTap: { scale: 0.97 } } : {})}
+                                    transition={SPRING_SNAPPY}
                                   >
                                     <div className="sp-tt-slot-top">
                                       <span className="sp-caption num sp-truncate">
@@ -371,7 +400,7 @@ export function TimetableView(): JSX.Element {
                                         ) : null}
                                       </div>
                                     ) : null}
-                                  </button>
+                                  </motion.button>
                                 );
                               })}
                             </div>
@@ -384,7 +413,7 @@ export function TimetableView(): JSX.Element {
               })}
             </tbody>
           </table>
-        </div>
+        </motion.div>
       )}
 
       <TimetableSlotModal

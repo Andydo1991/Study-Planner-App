@@ -1,6 +1,6 @@
 {
   "name": "study-planner",
-  "version": "1.3.1-rc.2",
+  "version": "1.4.0",
   "private": true,
   "description": "Offline K-12+ multi-curriculum personal study planner desktop app",
   "main": "./out/main/index.js",
@@ -64,6 +64,7 @@
     "jszip": "^3.10.2",
     "lenis": "^1.3.30",
     "mammoth": "^1.13.1",
+    "motion": "^15.0.3",
     "pdfjs-dist": "^4.10.38",
     "pptxgenjs": "^4.0.1",
     "react": "^18.3.1",

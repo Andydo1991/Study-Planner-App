@@ -40,5 +40,14 @@
     "fileTooLarge": "Tệp lớn hơn 50 MB. Hãy mở bằng ứng dụng hệ thống.",
     "readFailed": "Không thể đọc hoặc phân tích tệp này.",
     "openExternalFailed": "Không thể mở tệp bằng ứng dụng hệ thống."
+  },
+  "updates": {
+    "networkError": "Không thể kết nối tới GitHub Releases. Vui lòng kiểm tra mạng và thử lại.",
+    "checkFailed": "Không thể kiểm tra bản cập nhật.",
+    "noAsset": "Không có file cài đặt phù hợp cho hệ điều hành và kiến trúc này.",
+    "downloadFailed": "Tải bộ cài cập nhật thất bại.",
+    "checksumMismatch": "Xác minh SHA-256 thất bại. File tải về đã bị xóa để đảm bảo an toàn.",
+    "installFailed": "Không thể mở bộ cài đã tải về.",
+    "invalidUrl": "Đã chặn một liên kết cập nhật không đáng tin cậy."
   }
 }

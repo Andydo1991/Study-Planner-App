@@ -15,7 +15,7 @@ Before writing any code, read:
 ## 2. Hard Architecture Rules
 
 - **`src/core/` MUST NEVER import `electron`, `react`, `react-dom`, or any Node UI/OS module.** Core logic must remain pure, framework-agnostic, and unit-testable in Node via Vitest.
-- **No network calls anywhere.** Do not use `fetch`, `axios`, `http`/`https`, `WebSocket`, remote fonts, CDNs, or auto-updaters. Enforce strict Content Security Policy (`default-src 'self'`).
+- **No network calls anywhere (except ADR-016 updater).** Do not use `fetch`, `axios`, `http`/`https`, `WebSocket`, remote fonts, CDNs, or `electron-updater` (`autoUpdater`). Enforce strict Content Security Policy (`default-src 'self'`, `connect-src 'none'` in Renderer). The sole permitted Main-process exception is the toggleable GitHub Releases update checker/downloader documented in ADR-016 (`src/main/updater/`), with zero telemetry and strict HTTPS host allowlisting.
 - **Typed IPC boundary only.** The renderer accesses main-process capabilities exclusively through `window.studyPlanner` exposed via `contextBridge` (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`). Every IPC payload MUST be validated with `zod`.
 - **All user-visible strings via i18n.** Never hardcode English (or any language) strings in UI components, main-process dialogs, tray menus, native notifications, validation errors, or seed data. Use `i18next` keys shared across `src/locales/`.
 - **UI replaceability.** Keep `src/renderer/ui/` and `src/renderer/theme/` decoupled from business logic. Use CSS custom properties (tokens) only—no inline hardcoded colors or layout coupling into `src/core/`.

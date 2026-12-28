@@ -1,5 +1,7 @@
+import { motion } from 'motion/react';
 import { useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import { Icon } from './Icon';
+import { EASE_OUT_EXPO, INSTANT_TRANSITION, SPRING_SNAPPY, useMotion } from './motion';
 import { Popover } from './Popover';
 
 export interface SelectOption {
@@ -47,6 +49,8 @@ export function Select({
 }: SelectProps): JSX.Element {
   const autoId = useId();
   const triggerId = id ?? autoId;
+  const highlightLayoutId = `sp-select-hl-${autoId}`;
+  const motionLevel = useMotion();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -120,7 +124,13 @@ export function Select({
       >
         {displayLabel}
       </span>
-      <Icon name="chevron-down" size={size === 'sm' ? 13 : 16} className="sp-select-chevron" />
+      <motion.span
+        animate={{ rotate: open ? 180 : 0 }}
+        transition={motionLevel === 'full' ? SPRING_SNAPPY : INSTANT_TRANSITION}
+        style={{ display: 'inline-flex', flexShrink: 0 }}
+      >
+        <Icon name="chevron-down" size={size === 'sm' ? 13 : 16} className="sp-select-chevron" />
+      </motion.span>
     </button>
   );
 
@@ -143,18 +153,39 @@ export function Select({
               type="button"
               role="option"
               aria-selected={isSelected}
-              className={`sp-select-option ${isSelected ? 'is-selected' : ''} ${isHighlighted ? 'is-highlighted' : ''}`.trim()}
+              className={`sp-select-option sp-select-option-motion ${isSelected ? 'is-selected' : ''} ${isHighlighted ? 'is-highlighted' : ''}`.trim()}
               onMouseEnter={() => setHighlightedIdx(idx)}
               onClick={() => commit(opt.value)}
             >
+              {isHighlighted ? (
+                <motion.span
+                  {...(motionLevel === 'off' ? {} : { layoutId: highlightLayoutId })}
+                  className="sp-select-opt-highlight"
+                  aria-hidden="true"
+                  transition={motionLevel === 'full' ? SPRING_SNAPPY : INSTANT_TRANSITION}
+                />
+              ) : null}
               <span
                 className="sp-select-option-label"
                 dir="auto"
-                style={opt.fontFamily ? { fontFamily: opt.fontFamily } : undefined}
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  ...(opt.fontFamily ? { fontFamily: opt.fontFamily } : {}),
+                }}
               >
                 {opt.label}
               </span>
-              {isSelected ? <Icon name="check" size={14} /> : null}
+              {isSelected ? (
+                <motion.span
+                  initial={motionLevel === 'full' ? { scale: 0.65, opacity: 0 } : false}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                  style={{ position: 'relative', zIndex: 1, display: 'inline-flex' }}
+                >
+                  <Icon name="check" size={14} />
+                </motion.span>
+              ) : null}
             </button>
           );
         })}

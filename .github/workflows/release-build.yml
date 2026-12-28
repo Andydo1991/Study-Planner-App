@@ -25,8 +25,18 @@ jobs:
       - run: pnpm build
       - run: pnpm check:offline
       - name: Package Windows x64 NSIS & ZIP
-        # Signing placeholders (unsigned initially): CSC_LINK, CSC_KEY_PASSWORD
-        run: pnpm exec electron-builder --win nsis zip --x64 --publish never
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          if [ -n "$CSC_LINK" ]; then
+            echo "Windows signing certificate detected; enabling Authenticode signing."
+            pnpm exec electron-builder --win nsis zip --x64 --c.win.signAndEditExecutable=true --publish never
+          else
+            echo "No CSC_LINK secret configured; building unsigned Windows x64 package."
+            pnpm exec electron-builder --win nsis zip --x64 --c.win.signAndEditExecutable=false --publish never
+          fi
       - run: node scripts/verify-arch.mjs --target win-x64
       - uses: actions/upload-artifact@v7
         with:
@@ -50,10 +60,20 @@ jobs:
       - run: pnpm build
       - run: pnpm check:offline
       - name: Package Windows arm64 NSIS & ZIP
+        shell: bash
         env:
           npm_config_arch: arm64
           npm_config_target_arch: arm64
-        run: pnpm exec electron-builder --win nsis zip --arm64 --publish never
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          if [ -n "$CSC_LINK" ]; then
+            echo "Windows signing certificate detected; enabling Authenticode signing."
+            pnpm exec electron-builder --win nsis zip --arm64 --c.win.signAndEditExecutable=true --publish never
+          else
+            echo "No CSC_LINK secret configured; building unsigned Windows arm64 package."
+            pnpm exec electron-builder --win nsis zip --arm64 --c.win.signAndEditExecutable=false --publish never
+          fi
       - run: node scripts/verify-arch.mjs --target win-arm64
       - uses: actions/upload-artifact@v7
         with:
@@ -177,15 +197,19 @@ jobs:
         with:
           path: release-assets
           merge-multiple: true
-      - name: Verify release artifacts exist
+      - name: Verify release artifacts and generate SHA256SUMS.txt
         run: |
-          ls -lh release-assets
-          test "$(ls -1 release-assets | wc -l)" -gt 0
+          cd release-assets
+          ls -lh
+          test "$(ls -1 | wc -l)" -gt 0
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           name: Study Planner ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
           files: release-assets/*
-          prerelease: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ contains(github.ref_name, '-') && 'false' || 'true' }}
           generate_release_notes: false

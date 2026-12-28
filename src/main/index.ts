@@ -32,12 +32,14 @@ import { RotatingLogger } from './logger/rotatingLogger';
 import { NativeNotifier, resolveIconPath } from './notifications/nativeNotifier';
 import { SchedulerRunner } from './scheduler/schedulerRunner';
 import { TrayManager } from './tray/trayManager';
+import { UpdateManager } from './updater/updateManager';
 
 let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
 let schedulerRunner: SchedulerRunner | null = null;
 let trayManager: TrayManager | null = null;
 let focusGuard: FocusGuardManager | null = null;
+let updateManager: UpdateManager | null = null;
 
 function resolveMigrationsDir(): string {
   const packagedPath = join(process.resourcesPath, 'migrations');
@@ -199,6 +201,50 @@ async function bootstrapMain(): Promise<void> {
     logger,
   });
 
+  const safeCloseDb = (): void => {
+    if (!dbInstance) return;
+    try {
+      dbInstance.close();
+    } catch {
+      // Ignore close error if already closed
+    }
+    dbInstance = null;
+  };
+
+  updateManager = new UpdateManager({
+    getSettings: () =>
+      services?.settings.getAll().updates ?? {
+        autoCheckEnabled: false,
+        includePrereleases: false,
+        dismissedVersion: null,
+        lastCheckedAt: null,
+      },
+    updateSettings: (patch) => {
+      if (!services) return;
+      const current = services.settings.getAll().updates;
+      services.settings.update({ updates: { ...current, ...patch } });
+    },
+    logger,
+    onStatusChanged: (status) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(IPC_CHANNELS.EVENT_UPDATE_STATUS, status);
+      }
+    },
+    onUpdateAvailableNotify: (release) => {
+      if (services?.settings.getAll().notifications.masterEnabled !== false) {
+        notifier.showUpdateAvailable(release.version, () => ensureWindowShown());
+      }
+    },
+    onRequestQuit: () => {
+      isQuitting = true;
+      focusGuard?.stop(true);
+      schedulerRunner?.stop();
+      updateManager?.stop();
+      safeCloseDb();
+      app.quit();
+    },
+  });
+
   const applySideEffects = (updated: AppSettings): void => {
     nativeTheme.themeSource = updated.general.theme;
     applyWindowTitleBarTheme(mainWindow, updated.general.theme);
@@ -215,6 +261,7 @@ async function bootstrapMain(): Promise<void> {
       logger,
     );
     focusGuard?.updateConfig();
+    updateManager?.onSettingsChanged(updated.updates);
     schedulerRunner?.tick();
   };
 
@@ -348,6 +395,7 @@ async function bootstrapMain(): Promise<void> {
             getParentWindow: () => mainWindow,
           }
         : undefined,
+      updateManager ? { updateManager, logger } : undefined,
     );
   };
 
@@ -403,6 +451,7 @@ async function bootstrapMain(): Promise<void> {
     );
     schedulerRunner = new SchedulerRunner(services, notifier, logger);
     schedulerRunner.start();
+    updateManager?.start();
   }
 }
 
@@ -413,6 +462,7 @@ if (acquireSingleInstanceLock(() => mainWindow)) {
     isQuitting = true;
     focusGuard?.stop(true);
     schedulerRunner?.stop();
+    updateManager?.stop();
     globalShortcut.unregisterAll();
     trayManager?.destroy();
   });

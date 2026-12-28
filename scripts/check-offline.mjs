@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const OUT_DIR = resolve('out');
 if (!existsSync(OUT_DIR)) {
@@ -30,6 +30,15 @@ const ALLOWED_URIS = [
   'https://w3c.github.io/',
 ];
 
+// ADR-016: Only out/main/ may reference the GitHub Releases update checker/downloader hosts.
+const ALLOWED_MAIN_UPDATER_URIS = [
+  'https://api.github.com/repos/Andydo1991/Study-Planner-App',
+  'https://github.com/Andydo1991/Study-Planner-App',
+  'https://objects.githubusercontent.com',
+  'https://release-assets.githubusercontent.com',
+  'https://github-releases.githubusercontent.com',
+];
+
 function walk(dir) {
   const files = [];
   for (const entry of readdirSync(dir)) {
@@ -47,12 +56,16 @@ const findings = [];
 const urlRegex = /https?:\/\/[^\s"'`)<>]+/g;
 
 for (const file of walk(OUT_DIR)) {
+  const relPath = relative(OUT_DIR, file).replace(/\\/g, '/');
+  const isMainBundle = relPath.startsWith('main/');
+  const allowedList = isMainBundle
+    ? [...ALLOWED_URIS, ...ALLOWED_MAIN_UPDATER_URIS]
+    : ALLOWED_URIS;
   const content = readFileSync(file, 'utf8');
   let match;
   while ((match = urlRegex.exec(content)) !== null) {
     const uri = match[0];
-    if (!ALLOWED_URIS.some((allowed) => uri.startsWith(allowed))) {
-      // Ignore standard third-party license/spec comments inside node_modules/react/zod bundles if purely comments?
+    if (!allowedList.some((allowed) => uri.startsWith(allowed))) {
       // Report external links in our own app chunks, or flag non-license URLs.
       const ctxStart = Math.max(0, match.index - 40);
       const ctx = content.slice(ctxStart, match.index + uri.length + 20);
@@ -76,4 +89,6 @@ if (findings.length > 0) {
   process.exit(1);
 }
 
-console.log('Offline check passed: zero runtime external URLs or auto-updaters in out/.');
+console.log(
+  'Offline check passed: zero disallowed external URLs or autoUpdater references in out/.',
+);

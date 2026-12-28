@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,7 +15,7 @@ import type {
 } from '../../../shared/types/dto';
 import type { NavRoute } from '../../app/RouterShell';
 import { useAppStore } from '../../store/useAppStore';
-import { Badge, Button, Card, Icon, SkeletonList } from '../../ui';
+import { Badge, Button, Card, EASE_OUT_EXPO, Icon, SPRING_SMOOTH, SkeletonList, useMotion } from '../../ui';
 import { TaskDetailModal } from '../homework/TaskDetailModal';
 import { TaskFormModal } from '../homework/TaskFormModal';
 import { TimetableHolidaysModal } from '../timetable/TimetableModals';
@@ -104,6 +105,8 @@ export function CalendarView(): JSX.Element {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
   });
+  const [navDir, setNavDir] = useState<1 | -1>(1);
+  const motionLevel = useMotion();
   const [selected, setSelected] = useState<string>(todayKey);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [tasks, setTasks] = useState<TaskWithSubtasksDto[]>([]);
@@ -346,14 +349,19 @@ export function CalendarView(): JSX.Element {
     new Date(cursor.year, cursor.month, 1),
   );
 
-  const shiftMonth = (delta: number): void =>
+  const shiftMonth = (delta: number): void => {
+    setNavDir(delta >= 0 ? 1 : -1);
     setCursor((c) => {
       const d = new Date(c.year, c.month + delta, 1);
       return { year: d.getFullYear(), month: d.getMonth() };
     });
+  };
 
   const goToday = (): void => {
     const now = new Date();
+    const targetVal = now.getFullYear() * 12 + now.getMonth();
+    const currentVal = cursor.year * 12 + cursor.month;
+    setNavDir(targetVal >= currentVal ? 1 : -1);
     setCursor({ year: now.getFullYear(), month: now.getMonth() });
     setSelected(todayKey);
   };
@@ -408,9 +416,16 @@ export function CalendarView(): JSX.Element {
     <div className="sp-stack">
       <div className="sp-row" style={{ justifyContent: 'space-between' }}>
         <div className="sp-row">
-          <h2 className="sp-display" style={{ minWidth: 200 }}>
+          <motion.h2
+            key={`${cursor.year}-${cursor.month}`}
+            className="sp-display"
+            style={{ minWidth: 200 }}
+            initial={motionLevel === 'full' ? { opacity: 0, x: navDir * 14 } : false}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+          >
             {monthTitle}
-          </h2>
+          </motion.h2>
           <Button
             variant="ghost"
             iconOnly
@@ -482,16 +497,23 @@ export function CalendarView(): JSX.Element {
               </span>
             ))}
           </div>
-          <div className="sp-cal-grid">
+          <motion.div
+            key={`${cursor.year}-${cursor.month}`}
+            className="sp-cal-grid"
+            initial={motionLevel === 'full' ? { opacity: 0, x: navDir * 24 } : false}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+          >
             {cells.map((cell) => {
               const dayEvents = byDay.get(cell.key) ?? [];
               const isToday = cell.key === todayKey;
               const isDayOff = dayOffDates.has(cell.key);
+              const isSelected = cell.key === selected;
               const cls = [
                 'sp-cal-cell',
                 cell.inMonth ? '' : 'is-outside',
                 isDayOff ? 'is-dayoff' : '',
-                cell.key === selected ? 'is-selected' : '',
+                isSelected ? 'is-selected' : '',
               ]
                 .join(' ')
                 .trim();
@@ -500,10 +522,19 @@ export function CalendarView(): JSX.Element {
                   key={cell.key}
                   type="button"
                   className={cls}
+                  style={{ position: 'relative' }}
                   onClick={() => setSelected(cell.key)}
                   aria-label={cell.key}
-                  aria-pressed={cell.key === selected}
+                  aria-pressed={isSelected}
                 >
+                  {isSelected ? (
+                    <motion.span
+                      {...(motionLevel === 'off' ? {} : { layoutId: 'sp-cal-selected-ring' })}
+                      className="sp-cal-selected-ring"
+                      aria-hidden="true"
+                      transition={motionLevel === 'full' ? SPRING_SMOOTH : { duration: 0.01 }}
+                    />
+                  ) : null}
                   <span className={`sp-cal-daynum num ${isToday ? 'is-today' : ''}`}>
                     {cell.day}
                   </span>
@@ -526,10 +557,16 @@ export function CalendarView(): JSX.Element {
                 </button>
               );
             })}
-          </div>
+          </motion.div>
         </div>
 
         <Card title={selectedLabel}>
+          <motion.div
+            key={selected}
+            initial={motionLevel === 'full' ? { opacity: 0, y: 6 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+          >
           {selectedEvents.length === 0 ? (
             <p className="sp-muted" style={{ margin: 0 }}>
               {t('modules:calendar.noEvents')}
@@ -652,6 +689,7 @@ export function CalendarView(): JSX.Element {
               })}
             </div>
           )}
+          </motion.div>
         </Card>
       </div>
 

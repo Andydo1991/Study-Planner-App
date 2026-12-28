@@ -138,6 +138,12 @@ export function createDefaultSettings(todayMondayIso: string): AppSettings {
         'library',
       ],
     },
+    updates: {
+      autoCheckEnabled: true,
+      includePrereleases: false,
+      dismissedVersion: null,
+      lastCheckedAt: null,
+    },
     onboardingCompleted: false,
   };
 }

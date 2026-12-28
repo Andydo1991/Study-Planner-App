@@ -185,7 +185,7 @@
   "about": {
     "version": "Version {{version}}",
     "runtime": "Electron {{electron}} · Node {{node}}",
-    "offlineStatus": "100 % Offline-Modus — Keine Telemetrie oder Netzwerkaufrufe",
+    "offlineStatus": "Lerndaten lokal gespeichert — keine Telemetrie (optionale Update-Prüfung über GitHub Releases)",
     "license": "Lizenz: MIT",
     "openManual": "Benutzerhandbuch"
   },
@@ -247,5 +247,34 @@
     "switchedToast": "Aktives Programm gewechselt.",
     "dualProgramTitle": "Zweites / Zusätzliches Programm (Optional)",
     "dualProgramHint": "Fügen Sie nur ein zweites Programm hinzu, wenn Sie zwei Bildungsgänge gleichzeitig belegen."
+  },
+  "updates": {
+    "title": "Software-Updates",
+    "autoCheck": "Im Hintergrund automatisch nach Updates suchen",
+    "includePrereleases": "Vorabversionen (Beta / RC) einschließen",
+    "checkNow": "Nach Updates suchen",
+    "checking": "Suche läuft...",
+    "upToDate": "Du bist auf dem neuesten Stand ({{version}})",
+    "availableTitle": "Version {{version}} ist verfügbar",
+    "prereleaseBadge": "Vorabversion",
+    "download": "Update herunterladen",
+    "downloading": "Update wird heruntergeladen… {{percent}} %",
+    "cancel": "Abbrechen",
+    "downloaded": "Version {{version}} ist bereit zur Installation",
+    "checksumVerified": "SHA-256 geprüft",
+    "installAndRestart": "Installieren & neu starten",
+    "openInstaller": "Installer öffnen",
+    "showInFolder": "Im Ordner anzeigen",
+    "openReleasePage": "Auf GitHub ansehen",
+    "viewNotes": "Versionshinweise",
+    "releaseNotesTitle": "Versionshinweise — v{{version}}",
+    "lastChecked": "Zuletzt geprüft: {{time}}",
+    "neverChecked": "Noch nicht geprüft",
+    "platformAsset": "Installer: {{file}} ({{size}})",
+    "noAssetFallback": "Kein passender Installer für diese Plattform gefunden. Öffne GitHub Releases zum manuellen Download.",
+    "platformHintWin": "Unter Windows schließt das Starten des Installers Study Planner automatisch für ein sicheres Update.",
+    "platformHintMac": "Unter macOS (unsignierter Build) öffnest du die .dmg und ziehst Study Planner in Programme. Rechtsklick → Öffnen, falls Gatekeeper fragt.",
+    "platformHintLinux": "Unter Linux öffnet das .deb/.rpm deinen Paketmanager oder du kannst es aus dem Ordner installieren.",
+    "offlineNote": "Deine Lerndaten bleiben zu 100 % lokal ohne Telemetrie. Bei Aktivierung wird nur GitHub Releases für Update-Prüfungen oder Downloads kontaktiert."
   }
 }

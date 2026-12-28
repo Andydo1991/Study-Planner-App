@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isValidHexColor, SUBJECT_COLOR_PALETTE } from '../../../shared/constants/subjectColors';
@@ -5,7 +6,7 @@ import { SUPPORTED_LOCALES } from '../../../shared/i18n/locales';
 import type { AppSettings, SupportedLocale, WeekType } from '../../../shared/types/dto';
 import type { ProgramPreset, RecommendedModule } from '../../../shared/types/programs';
 import { useAppStore } from '../../store/useAppStore';
-import { Button, Card, Select } from '../../ui';
+import { Button, Card, EASE_OUT_EXPO, Select, useMotion } from '../../ui';
 import {
   buildEnabledScreens,
   WizardCustomizeStep,
@@ -48,6 +49,7 @@ export function OnboardingWizard({
   onCancel,
 }: OnboardingWizardProps): JSX.Element {
   const { t, i18n } = useTranslation(['modules', 'common', 'errors', 'settings']);
+  const motionLevel = useMotion();
   const { settings } = useAppStore();
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -360,10 +362,19 @@ export function OnboardingWizard({
                 />
               ))}
             </div>
-            <div
+            <motion.div
               key={step}
-              className={`sp-stack ${stepDir === 'back' ? 'anim-wizard-back' : 'anim-wizard-next'}`}
+              className="sp-stack"
               style={{ gap: 'var(--space-3)' }}
+              initial={
+                motionLevel === 'full'
+                  ? { opacity: 0, x: stepDir === 'back' ? -24 : 24 }
+                  : motionLevel === 'reduced'
+                    ? { opacity: 0 }
+                    : false
+              }
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             >
               {step === 1 ? (
                 <>
@@ -532,7 +543,7 @@ export function OnboardingWizard({
                   </div>
                 </>
               ) : null}
-            </div>
+            </motion.div>
           </div>
         </Card>
       </div>

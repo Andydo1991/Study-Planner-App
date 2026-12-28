@@ -18,6 +18,7 @@ import {
   Input,
   SegmentedControl,
   Select,
+  ToggleSwitch,
   getStartupAnimationEnabled,
   setMotionLevel,
   setStartupAnimationEnabled,
@@ -189,22 +190,20 @@ export function GeneralSettingsTab({ settings, onPatch }: TabProps): JSX.Element
           />
         </div>
 
-        <label className="sp-setting-row" style={{ cursor: 'pointer' }}>
+        <div className="sp-setting-row">
           <div className="sp-stack" style={{ gap: 2 }}>
             <span className="sp-label">{t('settings:startupAnimation.title')}</span>
             <span className="sp-caption">{t('settings:startupAnimation.help')}</span>
           </div>
-          <input
-            type="checkbox"
-            style={{ width: 18, height: 18 }}
+          <ToggleSwitch
             checked={startupAnim}
-            onChange={(e) => {
-              const next = e.target.checked;
+            ariaLabel={t('settings:startupAnimation.title')}
+            onChange={(next) => {
               setStartupAnim(next);
               setStartupAnimationEnabled(next);
             }}
           />
-        </label>
+        </div>
       </div>
     </Card>
   );
@@ -217,31 +216,22 @@ export function StartupSettingsTab({ settings, hasTray, onPatch }: TabProps): JS
     <Card title={t('settings:groups.startup')}>
       <div className="sp-stack">
         {!hasTray ? <Badge tone="warning">{t('settings:startup.noTrayWarning')}</Badge> : null}
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={st.launchAtLogin}
-            onChange={(e) => void onPatch({ startup: { ...st, launchAtLogin: e.target.checked } })}
-          />
-          <span>{t('settings:startup.launchAtLogin')}</span>
-        </label>
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={st.startMinimized}
-            onChange={(e) => void onPatch({ startup: { ...st, startMinimized: e.target.checked } })}
-          />
-          <span>{t('settings:startup.startMinimized')}</span>
-        </label>
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={st.closeToTray}
-            disabled={!hasTray}
-            onChange={(e) => void onPatch({ startup: { ...st, closeToTray: e.target.checked } })}
-          />
-          <span>{t('settings:startup.closeToTray')}</span>
-        </label>
+        <ToggleSwitch
+          checked={st.launchAtLogin}
+          label={t('settings:startup.launchAtLogin')}
+          onChange={(checked) => void onPatch({ startup: { ...st, launchAtLogin: checked } })}
+        />
+        <ToggleSwitch
+          checked={st.startMinimized}
+          label={t('settings:startup.startMinimized')}
+          onChange={(checked) => void onPatch({ startup: { ...st, startMinimized: checked } })}
+        />
+        <ToggleSwitch
+          checked={st.closeToTray}
+          disabled={!hasTray}
+          label={t('settings:startup.closeToTray')}
+          onChange={(checked) => void onPatch({ startup: { ...st, closeToTray: checked } })}
+        />
       </div>
     </Card>
   );
@@ -276,32 +266,27 @@ export function NotificationsSettingsTab({
       }
     >
       <div className="sp-stack">
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={n.masterEnabled}
-            onChange={(e) =>
-              void onPatch({ notifications: { ...n, masterEnabled: e.target.checked } })
-            }
-          />
-          <strong>{t('settings:notifications.masterEnabled')}</strong>
-        </label>
+        <ToggleSwitch
+          checked={n.masterEnabled}
+          label={<strong>{t('settings:notifications.masterEnabled')}</strong>}
+          onChange={(checked) =>
+            void onPatch({ notifications: { ...n, masterEnabled: checked } })
+          }
+        />
 
         <div className="sp-grid-2">
           {(['tasks', 'exams', 'classes', 'ibMilestones', 'dailySummary', 'focusEnd'] as const).map(
             (key) => (
-              <label key={key} className="sp-row">
-                <input
-                  type="checkbox"
-                  checked={n.types[key]}
-                  onChange={(e) =>
-                    void onPatch({
-                      notifications: { ...n, types: { ...n.types, [key]: e.target.checked } },
-                    })
-                  }
-                />
-                <span>{t(`settings:notifications.types.${key}`)}</span>
-              </label>
+              <ToggleSwitch
+                key={key}
+                checked={n.types[key]}
+                label={t(`settings:notifications.types.${key}`)}
+                onChange={(checked) =>
+                  void onPatch({
+                    notifications: { ...n, types: { ...n.types, [key]: checked } },
+                  })
+                }
+              />
             ),
           )}
         </div>
@@ -356,16 +341,13 @@ export function NotificationsSettingsTab({
           />
         </div>
 
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={n.quietHoursEnabled}
-            onChange={(e) =>
-              void onPatch({ notifications: { ...n, quietHoursEnabled: e.target.checked } })
-            }
-          />
-          <span>{t('settings:notifications.quietHoursEnabled')}</span>
-        </label>
+        <ToggleSwitch
+          checked={n.quietHoursEnabled}
+          label={t('settings:notifications.quietHoursEnabled')}
+          onChange={(checked) =>
+            void onPatch({ notifications: { ...n, quietHoursEnabled: checked } })
+          }
+        />
         <div className="sp-grid-2">
           <Input
             label={t('settings:notifications.quietHoursStart')}
@@ -385,16 +367,13 @@ export function NotificationsSettingsTab({
           />
         </div>
 
-        <label className="sp-row">
-          <input
-            type="checkbox"
-            checked={n.soundEnabled}
-            onChange={(e) =>
-              void onPatch({ notifications: { ...n, soundEnabled: e.target.checked } })
-            }
-          />
-          <span>{t('settings:notifications.soundEnabled')}</span>
-        </label>
+        <ToggleSwitch
+          checked={n.soundEnabled}
+          label={t('settings:notifications.soundEnabled')}
+          onChange={(checked) =>
+            void onPatch({ notifications: { ...n, soundEnabled: checked } })
+          }
+        />
       </div>
     </Card>
   );
@@ -415,14 +394,11 @@ export function TimetableSettingsTab({ settings, onPatch }: TabProps): JSX.Eleme
   return (
     <Card title={t('settings:groups.timetable')}>
       <div className="sp-stack">
-        <label className="sp-row" style={{ cursor: 'pointer' }}>
-          <input
-            type="checkbox"
-            checked={tt.useWeekAb !== false}
-            onChange={(e) => void onPatch({ timetable: { ...tt, useWeekAb: e.target.checked } })}
-          />
-          <span>{t('settings:timetable.useWeekAb')}</span>
-        </label>
+        <ToggleSwitch
+          checked={tt.useWeekAb !== false}
+          label={t('settings:timetable.useWeekAb')}
+          onChange={(checked) => void onPatch({ timetable: { ...tt, useWeekAb: checked } })}
+        />
         <div className="sp-grid-2">
           {tt.useWeekAb !== false ? (
             <>
