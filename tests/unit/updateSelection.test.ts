@@ -160,6 +160,42 @@ describe('releaseSelection pure update logic', () => {
     expect(selectAssetForPlatform(SAMPLE_ASSETS, 'linux', 'arm64', 'rpm')?.name).toBe(
       'study-planner-1.4.0-linux-arm64.deb',
     );
+
+    // Real electron-builder Debian/RPM artifact names (amd64, x86_64, aarch64)
+    const distroLinuxAssets: RawGithubAsset[] = [
+      {
+        name: 'study-planner-1.4.0-linux-amd64.deb',
+        browser_download_url: 'https://github.com/Andydo1991/Study-Planner-App/releases/download/v1.4.0/study-planner-1.4.0-linux-amd64.deb',
+        size: 120_000_000,
+      },
+      {
+        name: 'study-planner-1.4.0-linux-x86_64.rpm',
+        browser_download_url: 'https://github.com/Andydo1991/Study-Planner-App/releases/download/v1.4.0/study-planner-1.4.0-linux-x86_64.rpm',
+        size: 100_000_000,
+      },
+      {
+        name: 'study-planner-1.4.0-linux-arm64.deb',
+        browser_download_url: 'https://github.com/Andydo1991/Study-Planner-App/releases/download/v1.4.0/study-planner-1.4.0-linux-arm64.deb',
+        size: 115_000_000,
+      },
+      {
+        name: 'study-planner-1.4.0-linux-aarch64.rpm',
+        browser_download_url: 'https://github.com/Andydo1991/Study-Planner-App/releases/download/v1.4.0/study-planner-1.4.0-linux-aarch64.rpm',
+        size: 92_000_000,
+      },
+    ];
+    expect(selectAssetForPlatform(distroLinuxAssets, 'linux', 'x64', 'deb')?.name).toBe(
+      'study-planner-1.4.0-linux-amd64.deb',
+    );
+    expect(selectAssetForPlatform(distroLinuxAssets, 'linux', 'x64', 'rpm')?.name).toBe(
+      'study-planner-1.4.0-linux-x86_64.rpm',
+    );
+    expect(selectAssetForPlatform(distroLinuxAssets, 'linux', 'arm64', 'deb')?.name).toBe(
+      'study-planner-1.4.0-linux-arm64.deb',
+    );
+    expect(selectAssetForPlatform(distroLinuxAssets, 'linux', 'arm64', 'rpm')?.name).toBe(
+      'study-planner-1.4.0-linux-aarch64.rpm',
+    );
   });
 
   it('finds checksum asset URL and parses SHA256SUMS.txt lines', () => {

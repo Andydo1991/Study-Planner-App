@@ -132,13 +132,18 @@ export function selectAssetForPlatform(
   if (platform === 'linux') {
     const primaryExt = linuxPackagePreference === 'rpm' ? '.rpm' : '.deb';
     const fallbackExt = primaryExt === '.deb' ? '.rpm' : '.deb';
+    // electron-builder names Debian/RPM packages with distro arch aliases (amd64, x86_64, aarch64).
+    const archTokens =
+      normalizedArch === 'x64'
+        ? ['linux-x64', 'linux-amd64', 'linux-x86_64']
+        : normalizedArch === 'arm64'
+          ? ['linux-arm64', 'linux-aarch64']
+          : [`linux-${normalizedArch}`];
+    const matchesArch = (a: RawGithubAsset): boolean =>
+      archTokens.some((token) => lowerName(a).includes(token));
     const match =
-      assets.find(
-        (a) => hasExt(a, primaryExt) && lowerName(a).includes(`linux-${normalizedArch}`),
-      ) ??
-      assets.find(
-        (a) => hasExt(a, fallbackExt) && lowerName(a).includes(`linux-${normalizedArch}`),
-      );
+      assets.find((a) => hasExt(a, primaryExt) && matchesArch(a)) ??
+      assets.find((a) => hasExt(a, fallbackExt) && matchesArch(a));
     return match ? toAssetInfo(match) : null;
   }
 
