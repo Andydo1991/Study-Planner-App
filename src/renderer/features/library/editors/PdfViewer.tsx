@@ -28,7 +28,14 @@ export function PdfViewer({ bytesBase64 }: PdfViewerProps): JSX.Element {
   useEffect(() => {
     let cancelled = false;
     let loadedDoc: pdfjsLib.PDFDocumentProxy | null = null;
-    const raw = Uint8Array.from(atob(bytesBase64), (ch) => ch.charCodeAt(0));
+    let raw: Uint8Array;
+    try {
+      const bin = atob(bytesBase64);
+      raw = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return;
+    }
     const task = pdfjsLib.getDocument({ data: raw });
     void task.promise
       .then(async (doc) => {

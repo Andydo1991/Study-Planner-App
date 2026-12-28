@@ -1,13 +1,10 @@
 import Color from '@tiptap/extension-color';
 import FontFamily from '@tiptap/extension-font-family';
 import Highlight from '@tiptap/extension-highlight';
-import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import Table from '@tiptap/extension-table';
-import TableCell from '@tiptap/extension-table-cell';
-import TableHeader from '@tiptap/extension-table-header';
 import TableRow from '@tiptap/extension-table-row';
 import TaskItem from '@tiptap/extension-task-item';
 import TaskList from '@tiptap/extension-task-list';
@@ -19,11 +16,16 @@ import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DocxDocumentModel } from '../../../../shared/types/library';
+import { EDITOR_FILL_PRESETS, EDITOR_TEXT_PRESETS } from '../../../../shared/utils/colorMath';
+import { ColorPicker, Popover, Select } from '../../../ui';
 import {
   FontSizeExtension,
   IndentExtension,
   LineHeightExtension,
   PageBreakNode,
+  StyledImage,
+  StyledTableCell,
+  StyledTableHeader,
 } from './docxExtensions';
 
 interface DocxEditorProps {
@@ -44,9 +46,6 @@ const FONT_FAMILIES = [
 const FONT_SIZES = ['9pt', '10pt', '11pt', '12pt', '14pt', '16pt', '18pt', '20pt', '24pt', '28pt', '36pt', '48pt'];
 const LINE_HEIGHTS = ['1', '1.15', '1.5', '1.75', '2'];
 
-const TEXT_COLORS = ['#1E1B16', '#374151', '#DC2626', '#D97706', '#059669', '#2563EB', '#4F46E5', '#7C3AED'];
-const HIGHLIGHT_COLORS = ['', '#FEF08A', '#BBF7D0', '#BFDBFE', '#F5D0FE', '#FECACA', '#FED7AA'];
-
 interface OutlineHeading {
   id: string;
   level: number;
@@ -57,6 +56,7 @@ interface OutlineHeading {
 export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
   const { t } = useTranslation(['modules', 'common']);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const tableBtnRef = useRef<HTMLButtonElement | null>(null);
   const lastEmittedHtmlRef = useRef<string>(doc.html || '<p></p>');
 
   const [outlineOpen, setOutlineOpen] = useState(true);
@@ -68,8 +68,6 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
   const [tableHover, setTableHover] = useState<{ r: number; c: number }>({ r: 3, c: 3 });
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
-  const [textColorOpen, setTextColorOpen] = useState(false);
-  const [highlightOpen, setHighlightOpen] = useState(false);
   const [stats, setStats] = useState<{ words: number; chars: number; readMin: number }>({
     words: 0,
     chars: 0,
@@ -95,11 +93,11 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
       Superscript,
       Table.configure({ resizable: true }),
       TableRow,
-      TableHeader,
-      TableCell,
+      StyledTableHeader,
+      StyledTableCell,
       TaskList,
       TaskItem.configure({ nested: true }),
-      Image.configure({ inline: false, allowBase64: true }),
+      StyledImage.configure({ inline: false, allowBase64: true }),
       Link.configure({ openOnClick: false, autolink: true }),
       PageBreakNode,
     ],
@@ -156,19 +154,17 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
       if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')) {
         e.preventDefault();
         setFindOpen(true);
-      } else if (e.key === 'Escape' && (findOpen || tablePickerOpen || linkModalOpen || textColorOpen || highlightOpen)) {
+      } else if (e.key === 'Escape' && (findOpen || tablePickerOpen || linkModalOpen)) {
         e.preventDefault();
         e.stopPropagation();
         setFindOpen(false);
         setTablePickerOpen(false);
         setLinkModalOpen(false);
-        setTextColorOpen(false);
-        setHighlightOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [findOpen, tablePickerOpen, linkModalOpen, textColorOpen, highlightOpen]);
+  }, [findOpen, tablePickerOpen, linkModalOpen]);
 
   const currentBlockValue = useMemo(() => {
     if (!editor) return 'p';
@@ -259,6 +255,7 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
     (editor.getAttributes('paragraph') as { lineHeight?: string }).lineHeight ??
     (editor.getAttributes('heading') as { lineHeight?: string }).lineHeight ??
     '';
+  const activeHighlightColor = (editor.getAttributes('highlight') as { color?: string }).color ?? '';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
@@ -299,55 +296,57 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
         </button>
         <span className="sp-ed-sep" />
 
-        <select
-          className="sp-ed-select"
+        <Select
+          size="sm"
+          triggerStyle={{ minWidth: 96 }}
+          popoverMinWidth={136}
           value={currentBlockValue}
+          options={[
+            { value: 'p', label: t('modules:library.styleNormal') },
+            { value: 'h1', label: 'H1' },
+            { value: 'h2', label: 'H2' },
+            { value: 'h3', label: 'H3' },
+            { value: 'h4', label: 'H4' },
+            { value: 'blockquote', label: t('modules:library.styleQuote') },
+            { value: 'codeBlock', label: t('modules:library.styleCode') },
+          ]}
           onChange={(e) => setBlockStyle(e.target.value)}
           aria-label="Block Style"
-        >
-          <option value="p">{t('modules:library.styleNormal')}</option>
-          <option value="h1">H1</option>
-          <option value="h2">H2</option>
-          <option value="h3">H3</option>
-          <option value="h4">H4</option>
-          <option value="blockquote">{t('modules:library.styleQuote')}</option>
-          <option value="codeBlock">{t('modules:library.styleCode')}</option>
-        </select>
+        />
 
-        <select
-          className="sp-ed-select"
-          style={{ width: 124 }}
+        <Select
+          size="sm"
+          triggerStyle={{ width: 132 }}
+          popoverMinWidth={168}
           value={activeTextStyle.fontFamily ?? ''}
+          options={FONT_FAMILIES.map((f) => ({
+            value: f.value,
+            label: f.label,
+            ...(f.value ? { fontFamily: f.value } : {}),
+          }))}
           onChange={(e) => {
             if (!e.target.value) editor.chain().focus().unsetFontFamily().run();
             else editor.chain().focus().setFontFamily(e.target.value).run();
           }}
           aria-label="Font Family"
-        >
-          {FONT_FAMILIES.map((f) => (
-            <option key={f.label} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+        />
 
-        <select
-          className="sp-ed-select"
-          style={{ width: 72 }}
+        <Select
+          size="sm"
+          triggerStyle={{ width: 72 }}
+          popoverMinWidth={88}
           value={activeTextStyle.fontSize ?? ''}
+          fallbackLabel={activeTextStyle.fontSize ? activeTextStyle.fontSize.replace('pt', '') : 'Auto'}
+          options={[
+            { value: '', label: 'Auto' },
+            ...FONT_SIZES.map((sz) => ({ value: sz, label: sz.replace('pt', '') })),
+          ]}
           onChange={(e) => {
             if (!e.target.value) editor.chain().focus().unsetFontSize().run();
             else editor.chain().focus().setFontSize(e.target.value).run();
           }}
           aria-label="Font Size"
-        >
-          <option value="">Auto</option>
-          {FONT_SIZES.map((sz) => (
-            <option key={sz} value={sz}>
-              {sz.replace('pt', '')}
-            </option>
-          ))}
-        </select>
+        />
         <span className="sp-ed-sep" />
 
         <button
@@ -408,80 +407,30 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
         </button>
         <span className="sp-ed-sep" />
 
-        <div className="sp-ed-popwrap">
-          <button
-            type="button"
-            className="sp-ed-tbtn"
-            title={t('modules:library.textColor')}
-            onClick={() => {
-              setTextColorOpen((v) => !v);
-              setHighlightOpen(false);
-              setTablePickerOpen(false);
-            }}
-          >
-            <span style={{ borderBottom: `3px solid ${activeTextStyle.color ?? '#1E1B16'}`, lineHeight: 1 }}>A</span>
-          </button>
-          {textColorOpen ? (
-            <div className="sp-ed-popover sp-swatch-grid">
-              {TEXT_COLORS.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  className="sp-swatch-btn"
-                  style={{ background: hex }}
-                  onClick={() => {
-                    editor.chain().focus().setColor(hex).run();
-                    setTextColorOpen(false);
-                  }}
-                />
-              ))}
-              <input
-                type="color"
-                value={activeTextStyle.color ?? '#1E1B16'}
-                onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
-                style={{ width: 24, height: 24, border: 0, padding: 0, cursor: 'pointer' }}
-              />
-            </div>
-          ) : null}
-        </div>
+        <ColorPicker
+          size="sm"
+          indicator="underline"
+          triggerLabel="A"
+          value={activeTextStyle.color ?? '#1e1b16'}
+          presets={EDITOR_TEXT_PRESETS}
+          onChange={(hex) => editor.chain().focus().setColor(hex).run()}
+          title={t('modules:library.textColor')}
+          aria-label={t('modules:library.textColor')}
+        />
 
-        <div className="sp-ed-popwrap">
-          <button
-            type="button"
-            className={`sp-ed-tbtn ${editor.isActive('highlight') ? 'is-active' : ''}`}
-            title={t('modules:library.highlightColor')}
-            onClick={() => {
-              setHighlightOpen((v) => !v);
-              setTextColorOpen(false);
-              setTablePickerOpen(false);
-            }}
-          >
-            <span style={{ background: '#FEF08A', color: '#1E1B16', padding: '0 3px', borderRadius: 2 }}>H</span>
-          </button>
-          {highlightOpen ? (
-            <div className="sp-ed-popover sp-swatch-grid">
-              {HIGHLIGHT_COLORS.map((hex) => (
-                <button
-                  key={hex || 'none'}
-                  type="button"
-                  className="sp-swatch-btn"
-                  style={{
-                    background: hex || '#FFFFFF',
-                    border: hex ? undefined : '1px dashed var(--border-strong)',
-                  }}
-                  title={hex || 'Clear'}
-                  onClick={() => {
-                    if (!hex) editor.chain().focus().unsetHighlight().run();
-                    else editor.chain().focus().toggleHighlight({ color: hex }).run();
-                    setHighlightOpen(false);
-                  }}
-                >
-                  {!hex ? '×' : ''}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <ColorPicker
+          size="sm"
+          indicator="highlight"
+          triggerLabel="H"
+          value={activeHighlightColor}
+          placeholderColor="#fef08a"
+          allowClear
+          presets={EDITOR_FILL_PRESETS}
+          onChange={(hex) => editor.chain().focus().setHighlight({ color: hex }).run()}
+          onClear={() => editor.chain().focus().unsetHighlight().run()}
+          title={t('modules:library.highlightColor')}
+          aria-label={t('modules:library.highlightColor')}
+        />
       </div>
 
       <div className="sp-ed-toolbar sp-ed-ribbon-row">
@@ -496,23 +445,23 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
             {al === 'left' ? '⯇' : al === 'center' ? '≡' : al === 'right' ? '⯈' : '≣'}
           </button>
         ))}
-        <select
-          className="sp-ed-select"
-          style={{ width: 68 }}
+        <Select
+          size="sm"
+          triggerStyle={{ width: 68 }}
+          popoverMinWidth={88}
           title={t('modules:library.lineSpacing')}
+          aria-label={t('modules:library.lineSpacing')}
           value={activeLineHeight}
+          fallbackLabel={activeLineHeight ? `${activeLineHeight}×` : '↕'}
+          options={[
+            { value: '', label: '↕' },
+            ...LINE_HEIGHTS.map((lh) => ({ value: lh, label: `${lh}×` })),
+          ]}
           onChange={(e) => {
             if (!e.target.value) editor.chain().focus().unsetLineHeight().run();
             else editor.chain().focus().setLineHeight(e.target.value).run();
           }}
-        >
-          <option value="">↕</option>
-          {LINE_HEIGHTS.map((lh) => (
-            <option key={lh} value={lh}>
-              {lh}×
-            </option>
-          ))}
-        </select>
+        />
         <span className="sp-ed-sep" />
 
         <button
@@ -554,49 +503,48 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
         </button>
         <span className="sp-ed-sep" />
 
-        <div className="sp-ed-popwrap">
-          <button
-            type="button"
-            className={`sp-ed-tbtn ${inTable ? 'is-active' : ''}`}
-            onClick={() => {
-              setTablePickerOpen((v) => !v);
-              setTextColorOpen(false);
-              setHighlightOpen(false);
-            }}
-          >
-            + {t('modules:library.editorTable')}
-          </button>
-          {tablePickerOpen ? (
-            <div className="sp-ed-popover" style={{ padding: 8 }}>
-              <div className="sp-caption num" style={{ marginBottom: 4, textAlign: 'center' }}>
-                {tableHover.r} × {tableHover.c}
-              </div>
-              <div className="sp-table-picker-grid">
-                {Array.from({ length: 6 }, (_, r) =>
-                  Array.from({ length: 6 }, (_, c) => {
-                    const active = r + 1 <= tableHover.r && c + 1 <= tableHover.c;
-                    return (
-                      <button
-                        key={`${r}-${c}`}
-                        type="button"
-                        className={`sp-table-picker-cell ${active ? 'is-active' : ''}`}
-                        onMouseEnter={() => setTableHover({ r: r + 1, c: c + 1 })}
-                        onClick={() => {
-                          editor
-                            .chain()
-                            .focus()
-                            .insertTable({ rows: r + 1, cols: c + 1, withHeaderRow: true })
-                            .run();
-                          setTablePickerOpen(false);
-                        }}
-                      />
-                    );
-                  }),
-                )}
-              </div>
+        <button
+          ref={tableBtnRef}
+          type="button"
+          className={`sp-ed-tbtn ${inTable || tablePickerOpen ? 'is-active' : ''}`}
+          onClick={() => setTablePickerOpen((v) => !v)}
+        >
+          + {t('modules:library.editorTable')}
+        </button>
+        <Popover
+          open={tablePickerOpen}
+          anchorRef={tableBtnRef}
+          onClose={() => setTablePickerOpen(false)}
+        >
+          <div style={{ padding: 6 }}>
+            <div className="sp-caption num" style={{ marginBottom: 4, textAlign: 'center' }}>
+              {tableHover.r} × {tableHover.c}
             </div>
-          ) : null}
-        </div>
+            <div className="sp-table-picker-grid">
+              {Array.from({ length: 6 }, (_, r) =>
+                Array.from({ length: 6 }, (_, c) => {
+                  const active = r + 1 <= tableHover.r && c + 1 <= tableHover.c;
+                  return (
+                    <button
+                      key={`${r}-${c}`}
+                      type="button"
+                      className={`sp-table-picker-cell ${active ? 'is-active' : ''}`}
+                      onMouseEnter={() => setTableHover({ r: r + 1, c: c + 1 })}
+                      onClick={() => {
+                        editor
+                          .chain()
+                          .focus()
+                          .insertTable({ rows: r + 1, cols: c + 1, withHeaderRow: true })
+                          .run();
+                        setTablePickerOpen(false);
+                      }}
+                    />
+                  );
+                }),
+              )}
+            </div>
+          </div>
+        </Popover>
 
         <button
           type="button"
@@ -651,19 +599,19 @@ export function DocxEditor({ doc, onChange }: DocxEditorProps): JSX.Element {
           >
             ⌕ {t('modules:library.findReplace')}
           </button>
-          <select
-            className="sp-ed-select"
-            style={{ width: 70 }}
-            value={zoom}
+          <Select
+            size="sm"
+            triggerStyle={{ width: 74 }}
+            popoverMinWidth={92}
+            popoverAlign="end"
+            value={String(zoom)}
+            options={[75, 90, 100, 115, 125, 150].map((z) => ({
+              value: String(z),
+              label: `${z}%`,
+            }))}
             onChange={(e) => setZoom(Number(e.target.value))}
             aria-label="Zoom"
-          >
-            {[75, 90, 100, 115, 125, 150].map((z) => (
-              <option key={z} value={z}>
-                {z}%
-              </option>
-            ))}
-          </select>
+          />
         </div>
       </div>
 

@@ -30,7 +30,9 @@ import type {
 } from '../../shared/types/library';
 import { parseDocxOoxml } from './docxParser';
 import { cellKey } from './formulaEngine';
+import { readImageDimensions } from './imageDimensions';
 import { parseExternalPptx } from './pptxParser';
+import { resolveExcelColor } from './xlsxColors';
 
 const SLIDES_META_PATH = 'docProps/study-planner-slides.json';
 
@@ -74,14 +76,6 @@ function parseHexColor(color?: string): string | undefined {
       .join('')
       .toUpperCase();
   }
-  return undefined;
-}
-
-function argbToCssHex(argb?: string): string | undefined {
-  if (!argb) return undefined;
-  const clean = argb.replace(/[^0-9a-fA-F]/g, '');
-  if (clean.length === 8) return `#${clean.slice(2).toUpperCase()}`;
-  if (clean.length === 6) return `#${clean.toUpperCase()}`;
   return undefined;
 }
 
@@ -237,8 +231,13 @@ function collectNodeInlineRuns(node: HtmlNode, inherited: InlineStyle = {}): Arr
     if (!parsed) return [];
     const styleStr = parseAttr(node.attrs, 'style');
     const wMatch = /width\s*:\s*(\d+)px/i.exec(styleStr);
-    const wPx = wMatch ? Math.max(40, Math.min(620, Number(wMatch[1]))) : 320;
-    const hPx = Math.round(wPx * 0.68);
+    const dims = readImageDimensions(parsed.bytes, parsed.type);
+    const rawW = wMatch ? Number(wMatch[1]) : (dims?.width ?? 320);
+    const wPx = Math.max(40, Math.min(620, Math.round(rawW)));
+    const hPx =
+      dims && dims.width > 0
+        ? Math.max(24, Math.round((wPx * dims.height) / dims.width))
+        : Math.round(wPx * 0.68);
     return [
       new ImageRun({
         data: parsed.bytes,
@@ -424,11 +423,45 @@ function htmlNodesToDocxBlocks(nodes: HtmlNode[], out: Array<Paragraph | Table>)
     const hasBlockChild = node.children.some((c) => BLOCK_HTML_TAGS.has(c.tag));
     if (hasBlockChild && (node.tag === 'div' || node.tag === 'section' || node.tag === 'article')) {
       htmlNodesToDocxBlocks(node.children, out);
+    } else if (node.tag === 'blockquote') {
+      if (hasBlockChild) {
+        const innerBlocks: Array<Paragraph | Table> = [];
+        htmlNodesToDocxBlocks(node.children, innerBlocks);
+        out.push(...innerBlocks);
+      } else {
+        const runs = collectNodeInlineRuns(node);
+        out.push(
+          new Paragraph({
+            ...(align ? { alignment: align } : {}),
+            indent: { left: 420 },
+            border: { left: { style: BorderStyle.SINGLE, size: 12, color: 'CBD5E1', space: 10 } },
+            shading: { type: ShadingType.CLEAR, fill: 'F8FAFC' },
+            children: runs.length > 0 ? runs : [new TextRun('')],
+          }),
+        );
+      }
+    } else if (node.tag === 'pre') {
+      const runs = collectNodeInlineRuns(node, { font: 'Courier New' });
+      out.push(
+        new Paragraph({
+          shading: { type: ShadingType.CLEAR, fill: 'F4F3EF' },
+          children: runs.length > 0 ? runs : [new TextRun('')],
+        }),
+      );
     } else {
+      const styleStr = parseAttr(node.attrs, 'style');
+      const padLeftPx = Number(/padding-left\s*:\s*(\d+(?:\.\d+)?)px/i.exec(styleStr)?.[1]);
+      const lineHeightRaw = Number(/line-height\s*:\s*(\d+(?:\.\d+)?)/i.exec(styleStr)?.[1]);
       const runs = collectNodeInlineRuns(node);
       out.push(
         new Paragraph({
           ...(align ? { alignment: align } : {}),
+          ...(Number.isFinite(padLeftPx) && padLeftPx > 0
+            ? { indent: { left: Math.round(padLeftPx * 15) } }
+            : {}),
+          ...(Number.isFinite(lineHeightRaw) && lineHeightRaw >= 0.8 && lineHeightRaw <= 3
+            ? { spacing: { line: Math.round(lineHeightRaw * 240) } }
+            : {}),
           children: runs.length > 0 ? runs : [new TextRun('')],
         }),
       );
@@ -489,6 +522,21 @@ function formatExcelScalar(val: unknown): string {
   return String(val);
 }
 
+function extractExcelCachedResult(val: unknown): string | undefined {
+  if (!val || typeof val !== 'object') return undefined;
+  const obj = val as Record<string, unknown>;
+  if (!('result' in obj) || obj['result'] === undefined || obj['result'] === null) {
+    return undefined;
+  }
+  const inner = obj['result'];
+  if (typeof inner === 'object' && inner !== null && 'error' in inner) {
+    return String((inner as { error: unknown }).error);
+  }
+  if (inner instanceof Date) return inner.toISOString().slice(0, 10);
+  if (typeof inner === 'boolean') return inner ? 'TRUE' : 'FALSE';
+  return String(inner);
+}
+
 function mapExcelNumFmt(fmt?: string): CellNumFmt | undefined {
   if (!fmt || fmt === 'General') return undefined;
   if (fmt.includes('%')) return 'percent';
@@ -514,6 +562,7 @@ export async function readXlsxBuffer(bytes: Uint8Array): Promise<SpreadsheetWork
   wb.eachSheet((ws, idx) => {
     const cells: Record<string, SpreadsheetCell> = {};
     const colWidths: Record<number, number> = {};
+    const rowHeights: Record<number, number> = {};
     let maxRow = 30;
     let maxCol = 12;
 
@@ -523,22 +572,53 @@ export async function readXlsxBuffer(bytes: Uint8Array): Promise<SpreadsheetWork
       }
     });
 
+    const rawMerges = (ws.model as { merges?: string[] } | undefined)?.merges;
+    const merges = Array.isArray(rawMerges)
+      ? rawMerges.filter((m): m is string => typeof m === 'string' && m.includes(':'))
+      : [];
+
     const firstView = ws.views?.[0] as { state?: string; ySplit?: number; xSplit?: number } | undefined;
     const frozenRows = firstView?.state === 'frozen' && (firstView.ySplit ?? 0) > 0 ? Math.min(10, firstView.ySplit!) : undefined;
     const frozenCols = firstView?.state === 'frozen' && (firstView.xSplit ?? 0) > 0 ? Math.min(10, firstView.xSplit!) : undefined;
 
     ws.eachRow({ includeEmpty: false }, (row, rowNum) => {
       maxRow = Math.max(maxRow, rowNum + 4);
+      if (typeof row.height === 'number' && row.height > 0) {
+        rowHeights[rowNum - 1] = Math.max(22, Math.min(240, Math.round(row.height * 1.333)));
+      }
       row.eachCell({ includeEmpty: false }, (cell, colNum) => {
         maxCol = Math.max(maxCol, colNum + 2);
         const key = cellKey(rowNum - 1, colNum - 1);
-        const raw = formatExcelScalar(cell.value);
+        let raw = formatExcelScalar(cell.value);
+        let cachedResult: string | undefined;
+        const valObj =
+          cell.value && typeof cell.value === 'object'
+            ? (cell.value as { formula?: string; sharedFormula?: string; result?: unknown })
+            : null;
+        if (valObj && (valObj.formula || valObj.sharedFormula)) {
+          const resolvedFormula =
+            typeof valObj.formula === 'string' && valObj.formula.trim().length > 0
+              ? valObj.formula
+              : cell.formula;
+          if (resolvedFormula && resolvedFormula.trim().length > 0) {
+            raw = `=${resolvedFormula}`;
+            cachedResult = extractExcelCachedResult(cell.value);
+          } else {
+            cachedResult = extractExcelCachedResult(cell.value);
+            if (cachedResult !== undefined) raw = cachedResult;
+          }
+        }
 
-        const fillArgb =
-          cell.fill && cell.fill.type === 'pattern' && cell.fill.fgColor?.argb
-            ? argbToCssHex(cell.fill.fgColor.argb)
+        const fillHex =
+          cell.fill &&
+          cell.fill.type === 'pattern' &&
+          cell.fill.pattern &&
+          cell.fill.pattern !== 'none'
+            ? resolveExcelColor(cell.fill.fgColor)
             : undefined;
-        const fontArgb = cell.font?.color?.argb ? argbToCssHex(cell.font.color.argb) : undefined;
+        const fontHex = resolveExcelColor(cell.font?.color, {
+          isDefaultBlackAuto: !fillHex,
+        });
         const hAlign = cell.alignment?.horizontal;
         const align: CellAlign | undefined =
           hAlign === 'center' || hAlign === 'right' || hAlign === 'left' ? hAlign : undefined;
@@ -561,6 +641,7 @@ export async function readXlsxBuffer(bytes: Uint8Array): Promise<SpreadsheetWork
 
         cells[key] = {
           raw,
+          ...(cachedResult !== undefined ? { cachedResult } : {}),
           ...(cell.font?.bold ? { bold: true } : {}),
           ...(cell.font?.italic ? { italic: true } : {}),
           ...(cell.font?.underline ? { underline: true } : {}),
@@ -571,8 +652,8 @@ export async function readXlsxBuffer(bytes: Uint8Array): Promise<SpreadsheetWork
           ...(cell.alignment?.wrapText ? { wrap: true } : {}),
           ...(border ? { border } : {}),
           ...(numFmt ? { numFmt } : {}),
-          ...(fillArgb ? { bg: fillArgb } : {}),
-          ...(fontArgb ? { color: fontArgb } : {}),
+          ...(fillHex ? { bg: fillHex } : {}),
+          ...(fontHex ? { color: fontHex } : {}),
         };
       });
     });
@@ -580,10 +661,12 @@ export async function readXlsxBuffer(bytes: Uint8Array): Promise<SpreadsheetWork
     sheets.push({
       id: `sheet-${idx}`,
       name: ws.name || `Sheet ${idx}`,
-      rowCount: Math.min(200, maxRow),
-      colCount: Math.min(52, maxCol),
+      rowCount: Math.min(500, maxRow),
+      colCount: Math.min(78, maxCol),
       cells,
       ...(Object.keys(colWidths).length > 0 ? { colWidths } : {}),
+      ...(Object.keys(rowHeights).length > 0 ? { rowHeights } : {}),
+      ...(merges.length > 0 ? { merges } : {}),
       ...(frozenRows ? { frozenRows } : {}),
       ...(frozenCols ? { frozenCols } : {}),
     });
@@ -623,6 +706,23 @@ export async function writeXlsxBuffer(model: SpreadsheetWorkbookModel): Promise<
         const colIdx = Number(colIdxStr);
         if (Number.isInteger(colIdx) && colIdx >= 0) {
           ws.getColumn(colIdx + 1).width = Math.max(8, Math.round(px / 8));
+        }
+      }
+    }
+    if (sheet.rowHeights) {
+      for (const [rowIdxStr, px] of Object.entries(sheet.rowHeights)) {
+        const rowIdx = Number(rowIdxStr);
+        if (Number.isInteger(rowIdx) && rowIdx >= 0) {
+          ws.getRow(rowIdx + 1).height = Math.max(14, Math.round(px / 1.333));
+        }
+      }
+    }
+    if (sheet.merges) {
+      for (const range of sheet.merges) {
+        try {
+          ws.mergeCells(range);
+        } catch {
+          // Skip overlapping or invalid merge ranges
         }
       }
     }
@@ -845,23 +945,62 @@ export async function writePptxBuffer(model: SlidesDeckModel): Promise<Uint8Arra
       } else {
         const textHex = parseHexColor(el.color) ?? '1E1B16';
         const bgShapeHex = parseHexColor(el.bg);
-        s.addText(el.text ?? '', {
-          x: xIn,
-          y: yIn,
-          w: wIn,
-          h: hIn,
-          color: textHex,
-          fontSize: el.fontSize ?? 18,
-          ...(el.fontFamily ? { fontFace: el.fontFamily } : {}),
-          bold: Boolean(el.bold),
-          italic: Boolean(el.italic),
-          ...(el.underline ? { underline: { style: 'sng' } } : {}),
-          align: el.align ?? 'left',
-          valign: el.valign ?? 'top',
-          ...lineOpt,
-          ...rotOpt,
-          ...(bgShapeHex ? { fill: { color: bgShapeHex } } : {}),
-        });
+        const richText =
+          el.paragraphs && el.paragraphs.length > 0
+            ? el.paragraphs.flatMap((p, pIdx) => {
+                const isLast = pIdx === el.paragraphs!.length - 1;
+                return p.runs.map((run, rIdx) => {
+                  const isRunLast = rIdx === p.runs.length - 1;
+                  const runHex = parseHexColor(run.color) ?? textHex;
+                  const runFont = run.fontFamily ?? el.fontFamily;
+                  const pAlign = p.align ?? el.align;
+                  return {
+                    text: run.text === '\n' ? '' : `${rIdx === 0 && p.bullet ? `${p.bullet} ` : ''}${run.text}`,
+                    options: {
+                      color: runHex,
+                      fontSize: run.fontSize ?? el.fontSize ?? 18,
+                      ...(runFont ? { fontFace: runFont } : {}),
+                      bold: Boolean(run.bold ?? el.bold),
+                      italic: Boolean(run.italic ?? el.italic),
+                      ...(run.underline || el.underline ? { underline: { style: 'sng' as const } } : {}),
+                      ...(pAlign ? { align: pAlign } : {}),
+                      ...(run.text === '\n' || (isRunLast && !isLast) ? { breakLine: true } : {}),
+                    },
+                  };
+                });
+              })
+            : null;
+        if (richText && richText.length > 0) {
+          s.addText(richText, {
+            x: xIn,
+            y: yIn,
+            w: wIn,
+            h: hIn,
+            align: el.align ?? 'left',
+            valign: el.valign ?? 'top',
+            ...lineOpt,
+            ...rotOpt,
+            ...(bgShapeHex ? { fill: { color: bgShapeHex } } : {}),
+          });
+        } else {
+          s.addText(el.text ?? '', {
+            x: xIn,
+            y: yIn,
+            w: wIn,
+            h: hIn,
+            color: textHex,
+            fontSize: el.fontSize ?? 18,
+            ...(el.fontFamily ? { fontFace: el.fontFamily } : {}),
+            bold: Boolean(el.bold),
+            italic: Boolean(el.italic),
+            ...(el.underline ? { underline: { style: 'sng' } } : {}),
+            align: el.align ?? 'left',
+            valign: el.valign ?? 'top',
+            ...lineOpt,
+            ...rotOpt,
+            ...(bgShapeHex ? { fill: { color: bgShapeHex } } : {}),
+          });
+        }
       }
     }
   }

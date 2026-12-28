@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { CellAlign, SlideElement, SlideModel } from '../../../../shared/types/library';
-import { Button } from '../../../ui';
+import { EDITOR_FILL_PRESETS, EDITOR_TEXT_PRESETS } from '../../../../shared/utils/colorMath';
+import { Button, ColorPicker, Select } from '../../../ui';
 
 interface SlideInspectorPanelProps {
   slide: SlideModel;
@@ -38,18 +39,18 @@ export function SlideInspectorPanel({
     return (
       <aside className="sp-slide-inspector">
         <div className="sp-eyebrow">{t('modules:library.inspectorSlide')}</div>
-        <label className="sp-field">
+        <div className="sp-field">
           <span className="sp-caption">{t('modules:library.slideBg')}</span>
-          <div className="sp-row-nowrap" style={{ gap: 8 }}>
-            <input
-              type="color"
-              value={slide.background}
-              onChange={(e) => onUpdateSlide({ background: e.target.value, backgroundImageDataUrl: undefined })}
-              style={{ width: 28, height: 28, border: 0, padding: 0, background: 'transparent' }}
-            />
-            <span className="sp-caption num">{slide.background}</span>
-          </div>
-        </label>
+          <ColorPicker
+            size="sm"
+            showHex
+            popoverAlign="end"
+            value={slide.background}
+            presets={EDITOR_FILL_PRESETS}
+            onChange={(hex) => onUpdateSlide({ background: hex, backgroundImageDataUrl: undefined })}
+            aria-label={t('modules:library.slideBg')}
+          />
+        </div>
 
         <div className="sp-field">
           <span className="sp-caption">{t('modules:library.themePresets')}</span>
@@ -154,20 +155,22 @@ export function SlideInspectorPanel({
       {selectedEl.type !== 'image' && selectedEl.type !== 'line' ? (
         <div className="sp-field" style={{ gap: 6 }}>
           <span className="sp-caption">{t('modules:library.typography')}</span>
-          <select
-            className="sp-ed-select"
-            style={{ width: '100%' }}
+          <Select
+            size="sm"
+            triggerStyle={{ width: '100%' }}
+            popoverMinWidth={168}
+            popoverAlign="end"
             value={selectedEl.fontFamily ?? ''}
+            options={FONT_FAMILIES.map((f) => ({
+              value: f,
+              label: f || 'Default',
+              ...(f ? { fontFamily: f } : {}),
+            }))}
             onChange={(e) =>
               onUpdateEl(selectedEl.id, { fontFamily: e.target.value || undefined })
             }
-          >
-            {FONT_FAMILIES.map((f) => (
-              <option key={f || 'default'} value={f}>
-                {f || 'Default'}
-              </option>
-            ))}
-          </select>
+            aria-label={t('modules:library.typography')}
+          />
           <div className="sp-row-nowrap" style={{ gap: 4 }}>
             <input
               type="number"
@@ -227,15 +230,18 @@ export function SlideInspectorPanel({
               </button>
             ))}
           </div>
-          <label className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
+          <div className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
             <span className="sp-caption">{t('modules:library.textColor')}</span>
-            <input
-              type="color"
-              value={selectedEl.color ?? '#1E1B16'}
-              onChange={(e) => onUpdateEl(selectedEl.id, { color: e.target.value })}
-              style={{ width: 26, height: 22, border: 0, padding: 0, background: 'transparent' }}
+            <ColorPicker
+              size="sm"
+              showHex
+              popoverAlign="end"
+              value={selectedEl.color ?? '#1e1b16'}
+              presets={EDITOR_TEXT_PRESETS}
+              onChange={(hex) => onUpdateEl(selectedEl.id, { color: hex })}
+              aria-label={t('modules:library.textColor')}
             />
-          </label>
+          </div>
         </div>
       ) : null}
 
@@ -244,43 +250,40 @@ export function SlideInspectorPanel({
         {selectedEl.type !== 'image' && selectedEl.type !== 'line' && selectedEl.type !== 'table' ? (
           <div className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
             <span className="sp-caption">{t('modules:library.fillColor')}</span>
-            <div className="sp-row-nowrap" style={{ gap: 4 }}>
-              <input
-                type="color"
-                value={selectedEl.bg ?? '#E0DBFA'}
-                onChange={(e) => onUpdateEl(selectedEl.id, { bg: e.target.value })}
-                style={{ width: 26, height: 22, border: 0, padding: 0, background: 'transparent' }}
-              />
-              {selectedEl.bg ? (
-                <button type="button" className="sp-ed-tbtn" onClick={() => onUpdateEl(selectedEl.id, { bg: undefined })}>
-                  ×
-                </button>
-              ) : null}
-            </div>
+            <ColorPicker
+              size="sm"
+              showHex
+              allowClear
+              popoverAlign="end"
+              value={selectedEl.bg ?? ''}
+              placeholderColor="#e0dbfa"
+              presets={EDITOR_FILL_PRESETS}
+              onChange={(hex) => onUpdateEl(selectedEl.id, { bg: hex })}
+              onClear={() => onUpdateEl(selectedEl.id, { bg: undefined })}
+              aria-label={t('modules:library.fillColor')}
+            />
           </div>
         ) : null}
         {selectedEl.type !== 'image' && selectedEl.type !== 'table' ? (
           <div className="sp-row-nowrap" style={{ justifyContent: 'space-between' }}>
             <span className="sp-caption">{t('modules:library.borderColor')}</span>
-            <div className="sp-row-nowrap" style={{ gap: 4 }}>
-              <input
-                type="color"
-                value={selectedEl.borderColor ?? '#64748B'}
-                onChange={(e) =>
-                  onUpdateEl(selectedEl.id, { borderColor: e.target.value, borderWidth: selectedEl.borderWidth ?? 2 })
-                }
-                style={{ width: 26, height: 22, border: 0, padding: 0, background: 'transparent' }}
-              />
-              {selectedEl.borderColor ? (
-                <button
-                  type="button"
-                  className="sp-ed-tbtn"
-                  onClick={() => onUpdateEl(selectedEl.id, { borderColor: undefined })}
-                >
-                  ×
-                </button>
-              ) : null}
-            </div>
+            <ColorPicker
+              size="sm"
+              showHex
+              allowClear
+              popoverAlign="end"
+              value={selectedEl.borderColor ?? ''}
+              placeholderColor="#64748b"
+              presets={EDITOR_TEXT_PRESETS}
+              onChange={(hex) =>
+                onUpdateEl(selectedEl.id, {
+                  borderColor: hex,
+                  borderWidth: selectedEl.borderWidth ?? 2,
+                })
+              }
+              onClear={() => onUpdateEl(selectedEl.id, { borderColor: undefined })}
+              aria-label={t('modules:library.borderColor')}
+            />
           </div>
         ) : null}
       </div>

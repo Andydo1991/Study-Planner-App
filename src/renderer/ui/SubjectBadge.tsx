@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { SUBJECT_COLOR_PALETTE, isValidHexColor } from '../../shared/constants/subjectColors';
 import type { SubjectLevel } from '../../shared/types/dto';
+import { ColorPicker } from './ColorPicker';
 
 export interface SubjectBadgeProps {
   name: string;
@@ -79,13 +80,14 @@ export function ColorSwatchPicker({
             />
           );
         })}
-        <label className="sp-row" style={{ gap: 'var(--space-1)' }}>
-          <input
-            type="color"
+        <div className="sp-row" style={{ gap: 'var(--space-2)', flexWrap: 'nowrap' }}>
+          <ColorPicker
+            size="md"
             value={normalizedValue}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={onChange}
+            presets={SUBJECT_COLOR_PALETTE}
             aria-label={customHexLabel}
-            style={{ width: 28, height: 28, padding: 0, border: 'none', background: 'transparent' }}
+            title={customHexLabel}
           />
           <input
             type="text"
@@ -96,7 +98,7 @@ export function ColorSwatchPicker({
             maxLength={7}
             style={{ width: 92, fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)' }}
           />
-        </label>
+        </div>
       </div>
     </div>
   );

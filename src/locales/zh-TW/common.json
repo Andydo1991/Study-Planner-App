@@ -65,5 +65,13 @@
       "slow": "仍在載入中...",
       "error": "啟動時發生問題。"
     }
+  },
+  "colorPicker": {
+    "pickColor": "選擇顏色",
+    "eyedropper": "從螢幕取色",
+    "hue": "色相",
+    "saturationBrightness": "飽和度與亮度",
+    "presets": "預設顏色",
+    "noColor": "無顏色"
   }
 }

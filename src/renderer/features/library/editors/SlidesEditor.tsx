@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SlideElement, SlideModel, SlidesDeckModel } from '../../../../shared/types/library';
-import { Button } from '../../../ui';
+import { Button, Icon, Popover, Select } from '../../../ui';
 import {
   alignItemsForElement,
   justifyForAlign,
+  paddingForElement,
   renderRichElementBody,
   StaticSlideElement,
+  transformForElement,
 } from './SlideCanvasElements';
 import { SlideInspectorPanel } from './SlideInspectorPanel';
 
@@ -106,6 +108,7 @@ export function SlidesEditor({ deck, onChange }: SlidesEditorProps): JSX.Element
   const thumbsRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const imgInputRef = useRef<HTMLInputElement | null>(null);
+  const layoutBtnRef = useRef<HTMLButtonElement | null>(null);
   const [stageSize, setStageSize] = useState<{ w: number; h: number }>({ w: 720, h: 405 });
   const [thumbWidth, setThumbWidth] = useState<number>(136);
   const [presentStageSize, setPresentStageSize] = useState<{ w: number; h: number }>({
@@ -204,7 +207,7 @@ export function SlidesEditor({ deck, onChange }: SlidesEditorProps): JSX.Element
       if (rect.width <= 0 || rect.height <= 0) return;
       const dxPct = ((ev.clientX - drag.startX) / rect.width) * 100;
       const dyPct = ((ev.clientY - drag.startY) / rect.height) * 100;
-      if (Math.abs(ev.clientX - drag.startX) < 1 && Math.abs(ev.clientY - drag.startY) < 1) {
+      if (!drag.moved && Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) < 4) {
         return;
       }
       drag.moved = true;
@@ -557,26 +560,43 @@ export function SlidesEditor({ deck, onChange }: SlidesEditorProps): JSX.Element
         </button>
         <span className="sp-ed-sep" />
 
-        <div className="sp-ed-popwrap">
-          <button type="button" className="sp-ed-tbtn" onClick={() => setLayoutMenuOpen((v) => !v)}>
-            + {t('modules:library.slideAdd')} ▾
-          </button>
-          {layoutMenuOpen ? (
-            <div className="sp-ed-popover" style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 148, padding: 6 }}>
-              {([
-                ['title', 'Title'],
-                ['titleBody', 'Title + Body'],
-                ['twoCol', 'Two Columns'],
-                ['section', 'Section'],
-                ['blank', 'Blank'],
-              ] as const).map(([key, label]) => (
-                <button key={key} type="button" className="sp-doc-outline-item" onClick={() => addSlideWithLayout(key)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <button
+          ref={layoutBtnRef}
+          type="button"
+          className={`sp-ed-tbtn ${layoutMenuOpen ? 'is-active' : ''}`}
+          aria-haspopup="menu"
+          aria-expanded={layoutMenuOpen}
+          onClick={() => setLayoutMenuOpen((v) => !v)}
+        >
+          <span>+ {t('modules:library.slideAdd')}</span>
+          <Icon name="chevron-down" size={12} />
+        </button>
+        <Popover
+          open={layoutMenuOpen}
+          anchorRef={layoutBtnRef}
+          onClose={() => setLayoutMenuOpen(false)}
+          minWidth={160}
+        >
+          <div className="sp-select-menu" role="menu">
+            {([
+              ['title', 'Title'],
+              ['titleBody', 'Title + Body'],
+              ['twoCol', 'Two Columns'],
+              ['section', 'Section'],
+              ['blank', 'Blank'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="menuitem"
+                className="sp-select-option"
+                onClick={() => addSlideWithLayout(key)}
+              >
+                <span className="sp-select-option-label">{label}</span>
+              </button>
+            ))}
+          </div>
+        </Popover>
         <button type="button" className="sp-ed-tbtn" onClick={duplicateSlide}>
           {t('modules:library.slideDuplicate')}
         </button>
@@ -754,21 +774,25 @@ export function SlidesEditor({ deck, onChange }: SlidesEditorProps): JSX.Element
           >
             {t('modules:library.speakerNotes')}
           </button>
-          <select
-            className="sp-ed-select"
-            style={{ width: 70 }}
+          <Select
+            size="sm"
+            triggerStyle={{ width: 76 }}
+            popoverMinWidth={96}
+            popoverAlign="end"
             value={String(zoomMode)}
+            options={[
+              { value: 'fit', label: 'Fit' },
+              { value: '50', label: '50%' },
+              { value: '75', label: '75%' },
+              { value: '100', label: '100%' },
+              { value: '125', label: '125%' },
+            ]}
             onChange={(e) => {
               const v = e.target.value;
               setZoomMode(v === 'fit' ? 'fit' : (Number(v) as 50 | 75 | 100 | 125));
             }}
-          >
-            <option value="fit">Fit</option>
-            <option value="50">50%</option>
-            <option value="75">75%</option>
-            <option value="100">100%</option>
-            <option value="125">125%</option>
-          </select>
+            aria-label="Zoom"
+          />
           <Button size="sm" variant="primary" onClick={() => setPresenting(true)}>
             {t('modules:library.slidePresent')}
           </Button>
@@ -873,15 +897,24 @@ export function SlidesEditor({ deck, onChange }: SlidesEditorProps): JSX.Element
                 const isSelected = el.id === selectedElId;
                 const isEditing = el.id === editingElId;
                 const fontSizePx = Math.max(6, (el.fontSize ?? 18) * stageScale);
-                const padY = Math.max(2, Math.round(4 * stageScale));
-                const padX = Math.max(3, Math.round(8 * stageScale));
-                const isNoPad = el.type === 'image' || el.type === 'table' || el.type === 'line';
                 const radius =
                   el.type === 'circle'
                     ? '9999px'
                     : el.type === 'roundRect'
                       ? `${Math.max(4, 14 * stageScale)}px`
                       : '4px';
+                const fillStyle =
+                  el.type === 'line'
+                    ? 'transparent'
+                    : (el.bgGradient ?? el.bg ?? 'transparent');
+                const bgImageStyle =
+                  el.type !== 'image' && el.imageDataUrl
+                    ? {
+                        backgroundImage: `url("${el.imageDataUrl}")`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                      }
+                    : {};
 
                 return (
                   <div
@@ -892,29 +925,10 @@ export function SlidesEditor({ deck, onChange }: SlidesEditorProps): JSX.Element
                       top: `${el.y}%`,
                       width: `${el.w}%`,
                       height: `${el.h}%`,
-                      background: el.type === 'line' || el.type === 'triangle' ? 'transparent' : (el.bg ?? 'transparent'),
                       borderRadius: radius,
-                      clipPath:
-                        !isSelected && el.type === 'triangle'
-                          ? 'polygon(50% 0%, 0% 100%, 100% 100%)'
-                          : undefined,
-                      ...(el.type === 'triangle' && el.bg ? { background: el.bg } : {}),
-                      border:
-                        el.type !== 'line' && el.type !== 'triangle' && el.borderColor
-                          ? `${Math.max(1, (el.borderWidth ?? 1) * stageScale)}px solid ${el.borderColor}`
-                          : undefined,
-                      color: el.color ?? '#1E1B16',
-                      fontSize: `${fontSizePx}px`,
-                      fontFamily: el.fontFamily,
-                      fontWeight: el.bold ? 700 : 400,
-                      fontStyle: el.italic ? 'italic' : 'normal',
-                      textDecoration: el.underline ? 'underline' : undefined,
-                      textAlign: el.align ?? 'left',
-                      alignItems: el.type === 'line' ? 'center' : alignItemsForElement(el),
-                      justifyContent: justifyForAlign(el.align),
-                      padding: isNoPad ? 0 : `${padY}px ${padX}px`,
                       opacity: el.opacity ?? 1,
-                      transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
+                      transform: transformForElement(el),
+                      overflow: 'visible',
                     }}
                     onMouseDown={(ev) => {
                       if (isEditing) return;
@@ -941,35 +955,65 @@ export function SlidesEditor({ deck, onChange }: SlidesEditorProps): JSX.Element
                       }
                     }}
                   >
-                    {isEditing ? (
-                      <textarea
-                        autoFocus
-                        value={el.text ?? ''}
-                        onChange={(e) => updateEl(el.id, { text: e.target.value })}
-                        onBlur={() => setEditingElId(null)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Escape') {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setEditingElId(null);
+                    <div
+                      className="sp-slide-el-clip"
+                      style={{
+                        background: fillStyle,
+                        ...bgImageStyle,
+                        borderRadius: radius,
+                        clipPath:
+                          !isSelected && el.type === 'triangle'
+                            ? 'polygon(50% 0%, 0% 100%, 100% 100%)'
+                            : undefined,
+                        border:
+                          el.type !== 'line' && el.type !== 'triangle' && el.borderColor
+                            ? `${Math.max(1, (el.borderWidth ?? 1) * stageScale)}px solid ${el.borderColor}`
+                            : undefined,
+                        color: el.color ?? '#1E1B16',
+                        fontSize: `${fontSizePx}px`,
+                        fontFamily: el.fontFamily,
+                        lineHeight: el.lineHeight ?? 1.22,
+                        fontWeight: el.bold ? 700 : 400,
+                        fontStyle: el.italic ? 'italic' : 'normal',
+                        textDecoration: el.underline ? 'underline' : undefined,
+                        textAlign: el.align ?? 'left',
+                        alignItems: el.type === 'line' ? 'center' : alignItemsForElement(el),
+                        justifyContent: justifyForAlign(el.align),
+                        padding: paddingForElement(el, stageScale),
+                      }}
+                    >
+                      {isEditing ? (
+                        <textarea
+                          autoFocus
+                          value={el.text ?? ''}
+                          onChange={(e) =>
+                            updateEl(el.id, { text: e.target.value, paragraphs: undefined })
                           }
-                        }}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          border: 0,
-                          outline: 'none',
-                          resize: 'none',
-                          background: 'transparent',
-                          color: 'inherit',
-                          font: 'inherit',
-                          lineHeight: 1.25,
-                          textAlign: el.align ?? 'left',
-                        }}
-                      />
-                    ) : (
-                      renderRichElementBody(el, stageScale)
-                    )}
+                          onBlur={() => setEditingElId(null)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setEditingElId(null);
+                            }
+                          }}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            border: 0,
+                            outline: 'none',
+                            resize: 'none',
+                            background: 'transparent',
+                            color: 'inherit',
+                            font: 'inherit',
+                            lineHeight: el.lineHeight ?? 1.22,
+                            textAlign: el.align ?? 'left',
+                          }}
+                        />
+                      ) : (
+                        renderRichElementBody(el, stageScale)
+                      )}
+                    </div>
 
                     {isSelected && !isEditing
                       ? HANDLES.map((dir) => (

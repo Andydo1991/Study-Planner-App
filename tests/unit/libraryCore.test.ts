@@ -144,4 +144,53 @@ describe('spreadsheet formulaEngine', () => {
     expect(out['E2']).toBe('12');
     expect(out['E3']).toBe('3');
   });
+
+  it('evaluates scientific notation, cross-sheet refs, STEM functions, and cachedResult fallback', () => {
+    const refSheet: SpreadsheetSheetModel = {
+      id: 's-ref',
+      name: 'Lab Data',
+      rowCount: 10,
+      colCount: 5,
+      cells: {
+        A1: { raw: '10' },
+        A2: { raw: '20' },
+        A3: { raw: '30' },
+      },
+    };
+    const sheet: SpreadsheetSheetModel = {
+      id: 's-main',
+      name: 'Calc',
+      rowCount: 10,
+      colCount: 6,
+      cells: {
+        A1: { raw: 'A' },
+        B1: { raw: '10' },
+        A2: { raw: 'B' },
+        B2: { raw: '20' },
+        A3: { raw: 'A' },
+        B3: { raw: '30' },
+        C1: { raw: '=1.5E-2*100' },
+        C2: { raw: "=SUM('Lab Data'!A1:A3)" },
+        C3: { raw: '=SUMIFS(B1:B3,A1:A3,"A",B1:B3,">15")' },
+        C4: { raw: '=AVERAGEIF(A1:A3,"A",B1:B3)' },
+        C5: { raw: '=INDEX(B1:B3,MATCH("B",A1:A3,0))' },
+        C6: { raw: '=IFNA(MATCH("Z",A1:A3,0),0)' },
+        C7: { raw: '=ROUND(LOG10(1000)+LN(EXP(2)),2)' },
+        C8: { raw: '=ROUND(SIN(RADIANS(90)),4)' },
+        C9: { raw: '=XLOOKUP(1,A1:A3,B1:B3)', cachedResult: '42' },
+        C10: { raw: '=ROUND(STDEV.P(B1:B3),2)' },
+      },
+    };
+    const out = evaluateSheetDisplayValues(sheet, [refSheet, sheet]);
+    expect(out['C1']).toBe('1.5');
+    expect(out['C2']).toBe('60');
+    expect(out['C3']).toBe('30');
+    expect(out['C4']).toBe('20');
+    expect(out['C5']).toBe('20');
+    expect(out['C6']).toBe('0');
+    expect(out['C7']).toBe('5');
+    expect(out['C8']).toBe('1');
+    expect(out['C9']).toBe('42');
+    expect(out['C10']).toBe('8.16');
+  });
 });

@@ -1,4 +1,7 @@
 import { Extension, mergeAttributes, Node } from '@tiptap/core';
+import Image from '@tiptap/extension-image';
+import TableCell from '@tiptap/extension-table-cell';
+import TableHeader from '@tiptap/extension-table-header';
 import '@tiptap/extension-text-style';
 
 declare module '@tiptap/core' {
@@ -186,6 +189,55 @@ export const PageBreakNode = Node.create({
           chain()
             .insertContent([{ type: this.name }, { type: 'paragraph' }])
             .run(),
+    };
+  },
+});
+
+export const StyledImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      width: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.style.width || element.getAttribute('width') || null,
+        renderHTML: (attributes: { width?: string | null }) => {
+          if (!attributes.width) return {};
+          const w = /^\d+$/.test(attributes.width) ? `${attributes.width}px` : attributes.width;
+          return { style: `width: ${w}; height: auto;` };
+        },
+      },
+    };
+  },
+});
+
+export const StyledTableCell = TableCell.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      backgroundColor: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.style.backgroundColor || null,
+        renderHTML: (attributes: { backgroundColor?: string | null }) => {
+          if (!attributes.backgroundColor) return {};
+          return { style: `background-color: ${attributes.backgroundColor}` };
+        },
+      },
+    };
+  },
+});
+
+export const StyledTableHeader = TableHeader.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      backgroundColor: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.style.backgroundColor || null,
+        renderHTML: (attributes: { backgroundColor?: string | null }) => {
+          if (!attributes.backgroundColor) return {};
+          return { style: `background-color: ${attributes.backgroundColor}` };
+        },
+      },
     };
   },
 });

@@ -65,5 +65,13 @@
       "slow": "Arbeitet noch...",
       "error": "Beim Start ist ein Fehler aufgetreten."
     }
+  },
+  "colorPicker": {
+    "pickColor": "Farbe wählen",
+    "eyedropper": "Farbe vom Bildschirm aufnehmen",
+    "hue": "Farbton",
+    "saturationBrightness": "Sättigung und Helligkeit",
+    "presets": "Vorlagen",
+    "noColor": "Keine Farbe"
   }
 }

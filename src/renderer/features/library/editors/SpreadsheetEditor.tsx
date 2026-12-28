@@ -15,7 +15,8 @@ import type {
   SpreadsheetSheetModel,
   SpreadsheetWorkbookModel,
 } from '../../../../shared/types/library';
-import { Button } from '../../../ui';
+import { EDITOR_FILL_PRESETS, EDITOR_TEXT_PRESETS } from '../../../../shared/utils/colorMath';
+import { Button, ColorPicker, Select } from '../../../ui';
 import {
   applyTsvPaste,
   contrastInk,
@@ -61,7 +62,36 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
   const activeSheet: SpreadsheetSheetModel =
     workbook.sheets.find((s) => s.id === workbook.activeSheetId) ?? workbook.sheets[0]!;
 
-  const displayValues = useMemo(() => evaluateSheetDisplayValues(activeSheet), [activeSheet]);
+  const displayValues = useMemo(
+    () => evaluateSheetDisplayValues(activeSheet, workbook.sheets),
+    [activeSheet, workbook.sheets],
+  );
+  const mergeLayout = useMemo(() => {
+    const masters = new Map<string, { colSpan: number; rowSpan: number }>();
+    const covered = new Set<string>();
+    for (const m of activeSheet.merges ?? []) {
+      const [aRef, bRef] = m.split(':');
+      if (!aRef || !bRef) continue;
+      const a = parseCellRef(aRef);
+      const b = parseCellRef(bRef);
+      if (!a || !b) continue;
+      const r0 = Math.min(a.row, b.row);
+      const r1 = Math.max(a.row, b.row);
+      const c0 = Math.min(a.col, b.col);
+      const c1 = Math.max(a.col, b.col);
+      if (r0 === r1 && c0 === c1) continue;
+      masters.set(cellKey(r0, c0), { colSpan: c1 - c0 + 1, rowSpan: r1 - r0 + 1 });
+      for (let r = r0; r <= r1; r++) {
+        for (let c = c0; c <= c1; c++) {
+          if (r !== r0 || c !== c0) covered.add(cellKey(r, c));
+        }
+      }
+    }
+    return { masters, covered };
+  }, [activeSheet.merges]);
+  const isDarkTheme =
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-theme') === 'dark';
   const selection = useMemo(() => normalizeRange(anchorCell, focusCell), [anchorCell, focusCell]);
   const selectedData = activeSheet.cells[anchorCell] ?? { raw: '' };
   const anchorRef = parseCellRef(anchorCell) ?? { row: 0, col: 0 };
@@ -124,7 +154,7 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
   const updateSingleCellRaw = (key: string, raw: string): void => {
     updateSheet((sheet) => {
       const prev = sheet.cells[key] ?? { raw: '' };
-      const next: SpreadsheetCell = { ...prev, raw };
+      const next: SpreadsheetCell = { ...prev, raw, cachedResult: undefined };
       const nextCells = { ...sheet.cells };
       if (!next.raw && !next.bold && !next.italic && !next.align && !next.bg && !next.color && !next.border) {
         delete nextCells[key];
@@ -369,19 +399,15 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
           ↷
         </button>
         <span className="sp-ed-sep" />
-        <select
-          className="sp-ed-select"
-          style={{ width: 62 }}
-          value={selectedData.fontSize ?? 13}
+        <Select
+          size="sm"
+          triggerStyle={{ width: 64 }}
+          popoverMinWidth={76}
+          value={String(selectedData.fontSize ?? 13)}
+          options={FONT_SIZES.map((sz) => ({ value: String(sz), label: String(sz) }))}
           onChange={(e) => updateSelectedRange({ fontSize: Number(e.target.value) })}
           aria-label="Font Size"
-        >
-          {FONT_SIZES.map((sz) => (
-            <option key={sz} value={sz}>
-              {sz}
-            </option>
-          ))}
-        </select>
+        />
         <button
           type="button"
           className={`sp-ed-tbtn ${selectedData.bold ? 'is-active' : ''}`}
@@ -411,38 +437,51 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
           <s>S</s>
         </button>
         <span className="sp-ed-sep" />
-        <label className="sp-row-nowrap" style={{ gap: 3 }} title="Text Color">
-          <span className="sp-caption">T</span>
-          <input
-            type="color"
-            value={selectedData.color ?? '#1e1b16'}
-            onChange={(e) => updateSelectedRange({ color: e.target.value })}
-            style={{ width: 22, height: 22, padding: 0, border: 0, background: 'transparent' }}
-          />
-        </label>
-        <label className="sp-row-nowrap" style={{ gap: 3 }} title="Fill Color">
-          <span className="sp-caption">Bg</span>
-          <input
-            type="color"
-            value={selectedData.bg ?? '#ffffff'}
-            onChange={(e) => updateSelectedRange({ bg: e.target.value })}
-            style={{ width: 22, height: 22, padding: 0, border: 0, background: 'transparent' }}
-          />
-        </label>
-        <button type="button" className="sp-ed-tbtn" title="Clear Fill" onClick={() => updateSelectedRange({ bg: undefined })}>
+        <ColorPicker
+          size="sm"
+          indicator="underline"
+          triggerLabel="A"
+          value={selectedData.color ?? '#1e1b16'}
+          presets={EDITOR_TEXT_PRESETS}
+          onChange={(hex) => updateSelectedRange({ color: hex })}
+          title={t('modules:library.textColor')}
+          aria-label={t('modules:library.textColor')}
+        />
+        <ColorPicker
+          size="sm"
+          indicator="swatch"
+          triggerLabel="Bg"
+          value={selectedData.bg ?? ''}
+          placeholderColor="#ffffff"
+          allowClear
+          presets={EDITOR_FILL_PRESETS}
+          onChange={(hex) => updateSelectedRange({ bg: hex })}
+          onClear={() => updateSelectedRange({ bg: undefined })}
+          title={t('modules:library.fillColor')}
+          aria-label={t('modules:library.fillColor')}
+        />
+        <button
+          type="button"
+          className="sp-ed-tbtn"
+          disabled={!selectedData.bg}
+          title={t('modules:library.borderNone')}
+          onClick={() => updateSelectedRange({ bg: undefined })}
+        >
           ⊘
         </button>
-        <select
-          className="sp-ed-select"
-          style={{ width: 92 }}
+        <Select
+          size="sm"
+          triggerStyle={{ minWidth: 108 }}
+          popoverMinWidth={136}
           value={selectedData.border ?? 'none'}
+          options={[
+            { value: 'none', label: t('modules:library.borderNone') },
+            { value: 'all', label: t('modules:library.borderAll') },
+            { value: 'bottom', label: t('modules:library.borderBottom') },
+          ]}
           onChange={(e) => updateSelectedRange({ border: e.target.value as CellBorder })}
           aria-label="Borders"
-        >
-          <option value="none">{t('modules:library.borderNone')}</option>
-          <option value="all">{t('modules:library.borderAll')}</option>
-          <option value="bottom">{t('modules:library.borderBottom')}</option>
-        </select>
+        />
         <span className="sp-ed-sep" />
         {(['left', 'center', 'right'] as CellAlign[]).map((align) => (
           <button
@@ -454,17 +493,19 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
             {align === 'left' ? '⯇' : align === 'center' ? '≡' : '⯈'}
           </button>
         ))}
-        <select
-          className="sp-ed-select"
-          style={{ width: 78 }}
+        <Select
+          size="sm"
+          triggerStyle={{ width: 78 }}
+          popoverMinWidth={96}
           value={selectedData.valign ?? 'middle'}
+          options={[
+            { value: 'top', label: 'Top' },
+            { value: 'middle', label: 'Mid' },
+            { value: 'bottom', label: 'Bot' },
+          ]}
           onChange={(e) => updateSelectedRange({ valign: e.target.value as CellValign })}
           aria-label="Vertical Align"
-        >
-          <option value="top">Top</option>
-          <option value="middle">Mid</option>
-          <option value="bottom">Bot</option>
-        </select>
+        />
         <button
           type="button"
           className={`sp-ed-tbtn ${selectedData.wrap ? 'is-active' : ''}`}
@@ -473,19 +514,22 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
         >
           ↵
         </button>
-        <select
-          className="sp-ed-select"
-          style={{ width: 96 }}
+        <Select
+          size="sm"
+          triggerStyle={{ width: 104 }}
+          popoverMinWidth={128}
+          popoverAlign="end"
           value={selectedData.numFmt ?? 'general'}
+          options={[
+            { value: 'general', label: 'General' },
+            { value: 'integer', label: '1,234' },
+            { value: 'number', label: '1,234.00' },
+            { value: 'currency', label: '$ USD' },
+            { value: 'percent', label: '%' },
+          ]}
           onChange={(e) => updateSelectedRange({ numFmt: e.target.value as CellNumFmt })}
           aria-label="Number Format"
-        >
-          <option value="general">General</option>
-          <option value="integer">1,234</option>
-          <option value="number">1,234.00</option>
-          <option value="currency">$ USD</option>
-          <option value="percent">%</option>
-        </select>
+        />
       </div>
 
       {/* Ribbon Tier 2: Rows/Cols, Sort, Freeze, Find */}
@@ -634,16 +678,23 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
           <tbody>
             {Array.from({ length: activeSheet.rowCount }, (_, r) => {
               const isFrozenRow = r < frozenRows;
+              let topFreeze = 28;
+              if (isFrozenRow) {
+                for (let i = 0; i < r; i++) topFreeze += activeSheet.rowHeights?.[i] ?? 28;
+              }
+              const rowH = activeSheet.rowHeights?.[r];
               return (
-                <tr key={r}>
+                <tr key={r} style={rowH ? { height: rowH } : undefined}>
                   <th
                     className={`sp-sheet-row-head num ${isFrozenRow ? 'is-frozen-row' : ''}`}
-                    style={isFrozenRow ? { top: 28 + r * 28 } : undefined}
+                    style={isFrozenRow ? { top: topFreeze } : undefined}
                   >
                     {r + 1}
                   </th>
                   {Array.from({ length: activeSheet.colCount }, (_, c) => {
                     const key = cellKey(r, c);
+                    if (mergeLayout.covered.has(key)) return null;
+                    const mergeSpan = mergeLayout.masters.get(key);
                     const cell = activeSheet.cells[key];
                     const inSel = isCellInRange(r, c, selection);
                     const isAnchor = anchorCell === key;
@@ -660,10 +711,20 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
                         : cell?.border === 'bottom'
                           ? { borderBottom: '2px solid #5c574e' }
                           : undefined;
+                    const isNearBlack =
+                      !cell?.bg &&
+                      Boolean(cell?.color) &&
+                      /^#(0|1|2)[0-9a-f](0|1|2)[0-9a-f](0|1|2)[0-9a-f]$/i.test(cell!.color!.trim());
+                    const resolvedColor =
+                      isDarkTheme && isNearBlack
+                        ? undefined
+                        : (cell?.color ?? contrastInk(cell?.bg));
 
                     return (
                       <td
                         key={key}
+                        colSpan={mergeSpan?.colSpan}
+                        rowSpan={mergeSpan?.rowSpan}
                         className={`sp-sheet-cell ${inSel ? 'is-in-range' : ''} ${isAnchor ? 'is-selected' : ''} ${isFrozenRow ? 'is-frozen-row' : ''} ${isFrozenCol ? 'is-frozen-col' : ''}`}
                         style={{
                           fontWeight: cell?.bold ? 700 : 400,
@@ -679,8 +740,9 @@ export function SpreadsheetEditor({ workbook, onChange }: SpreadsheetEditorProps
                           verticalAlign: cell?.valign ?? 'middle',
                           whiteSpace: cell?.wrap ? 'pre-wrap' : 'nowrap',
                           backgroundColor: cell?.bg ?? undefined,
-                          color: cell?.color ?? contrastInk(cell?.bg),
-                          top: isFrozenRow ? 28 + r * 28 : undefined,
+                          color: resolvedColor,
+                          ...(rowH ? { height: rowH } : {}),
+                          top: isFrozenRow ? topFreeze : undefined,
                           left: isFrozenCol ? leftFreeze : undefined,
                           ...borderStyle,
                         }}

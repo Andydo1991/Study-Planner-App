@@ -65,5 +65,13 @@
       "slow": "Toujours en cours...",
       "error": "Une erreur est survenue au démarrage."
     }
+  },
+  "colorPicker": {
+    "pickColor": "Choisir une couleur",
+    "eyedropper": "Pipette d'écran",
+    "hue": "Teinte",
+    "saturationBrightness": "Saturation et luminosité",
+    "presets": "Préréglages",
+    "noColor": "Aucune couleur"
   }
 }

@@ -6,6 +6,7 @@ import {
   type InputHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { ColorPicker } from './ColorPicker';
 import { DateTimeField, type PickerKind } from './DateTimePickers';
 import { Icon } from './Icon';
 
@@ -172,6 +173,25 @@ export function Input({
         disabled={disabled}
         aria-label={ariaLabel}
         onChange={onChange}
+      />
+    );
+  }
+
+  if (type === 'color') {
+    return (
+      <ColorPicker
+        label={label}
+        helperText={helperText}
+        error={error}
+        id={id}
+        className={className}
+        value={value !== undefined ? String(value) : ''}
+        disabled={disabled}
+        showHex
+        aria-label={ariaLabel}
+        onChange={(hex) =>
+          onChange?.({ target: { value: hex } } as ChangeEvent<HTMLInputElement>)
+        }
       />
     );
   }

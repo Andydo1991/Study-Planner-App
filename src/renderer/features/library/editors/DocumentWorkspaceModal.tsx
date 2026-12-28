@@ -339,8 +339,39 @@ export function DocumentWorkspaceModal({
                 <SkeletonList count={4} />
               </div>
             ) : loadError ? (
-              <div style={{ padding: 'var(--space-6)' }}>
-                <p className="sp-error-text">{loadError}</p>
+              <div
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 'var(--space-4)',
+                  padding: 'var(--space-6)',
+                  textAlign: 'center',
+                }}
+              >
+                <p className="sp-error-text" style={{ margin: 0 }}>
+                  {loadError}
+                </p>
+                <div className="sp-row">
+                  <Button
+                    variant="primary"
+                    onClick={async () => {
+                      const res = await window.studyPlanner.library.openExternal({ id: fileId });
+                      if (!res.ok) onToast(t(res.error.messageKey), 'danger');
+                    }}
+                  >
+                    <Icon name="external-link" size={14} />
+                    <span>{t('modules:library.openSystemApp')}</span>
+                  </Button>
+                  <Button
+                    onClick={() => void window.studyPlanner.library.revealInFolder({ id: fileId })}
+                  >
+                    <Icon name="folder" size={14} />
+                    <span>{t('modules:library.revealInFolder')}</span>
+                  </Button>
+                </div>
               </div>
             ) : content?.kind === 'pdf' ? (
               <PdfViewer key={content.file.id} bytesBase64={content.bytesBase64} />

@@ -65,5 +65,13 @@
       "slow": "Still working...",
       "error": "Something went wrong while starting."
     }
+  },
+  "colorPicker": {
+    "pickColor": "Pick color",
+    "eyedropper": "Pick from screen",
+    "hue": "Hue",
+    "saturationBrightness": "Saturation and brightness",
+    "presets": "Presets",
+    "noColor": "No color"
   }
 }

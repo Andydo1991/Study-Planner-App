@@ -56,6 +56,7 @@ export type CellNumFmt = 'general' | 'number' | 'currency' | 'percent' | 'intege
 
 export interface SpreadsheetCell {
   raw: string;
+  cachedResult?: string | undefined;
   bold?: boolean | undefined;
   italic?: boolean | undefined;
   underline?: boolean | undefined;
@@ -77,6 +78,8 @@ export interface SpreadsheetSheetModel {
   colCount: number;
   cells: Record<string, SpreadsheetCell>;
   colWidths?: Record<number, number> | undefined;
+  rowHeights?: Record<number, number> | undefined;
+  merges?: string[] | undefined;
   frozenRows?: number | undefined;
   frozenCols?: number | undefined;
 }
@@ -118,6 +121,7 @@ export interface SlideTableData {
   headerRow?: boolean | undefined;
   borderColor?: string | undefined;
   headerBg?: string | undefined;
+  cellBgs?: Record<string, string> | undefined;
 }
 
 export interface SlideElement {
@@ -135,8 +139,15 @@ export interface SlideElement {
   underline?: boolean | undefined;
   color?: string | undefined;
   bg?: string | undefined;
+  bgGradient?: string | undefined;
   align?: CellAlign | undefined;
   valign?: 'top' | 'middle' | 'bottom' | undefined;
+  padX?: number | undefined;
+  padY?: number | undefined;
+  lineHeight?: number | undefined;
+  fontScale?: number | undefined;
+  flipH?: boolean | undefined;
+  flipV?: boolean | undefined;
   borderColor?: string | undefined;
   borderWidth?: number | undefined;
   opacity?: number | undefined;

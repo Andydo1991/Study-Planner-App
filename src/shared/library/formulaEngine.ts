@@ -39,6 +39,7 @@ type Token =
   | { type: 'num'; value: number }
   | { type: 'str'; value: string }
   | { type: 'ident'; value: string }
+  | { type: 'sheetRef'; sheetName: string; ref: string }
   | { type: 'op'; value: string }
   | { type: 'lparen' }
   | { type: 'rparen' }
@@ -113,11 +114,48 @@ function tokenize(expr: string): Token[] {
       i++;
       continue;
     }
+    if (ch === "'" ) {
+      // Quoted sheet name reference e.g. 'Lab Data'!A1
+      i++;
+      let sName = '';
+      while (i < expr.length) {
+        if (expr[i] === "'") {
+          if (expr[i + 1] === "'") {
+            sName += "'";
+            i += 2;
+            continue;
+          }
+          break;
+        }
+        sName += expr[i]!;
+        i++;
+      }
+      if (expr[i] !== "'" || expr[i + 1] !== '!') throw new FormulaError('#ERROR!');
+      i += 2;
+      let ref = '';
+      while (i < expr.length && /[A-Za-z0-9_$]/.test(expr[i]!)) {
+        ref += expr[i]!;
+        i++;
+      }
+      if (!ref) throw new FormulaError('#ERROR!');
+      tokens.push({ type: 'sheetRef', sheetName: sName, ref });
+      continue;
+    }
     if (/[0-9.]/.test(ch)) {
       let numStr = '';
       while (i < expr.length && /[0-9.]/.test(expr[i]!)) {
         numStr += expr[i]!;
         i++;
+      }
+      if (i < expr.length && (expr[i] === 'e' || expr[i] === 'E')) {
+        const nextCh = expr[i + 1];
+        if (nextCh && /[0-9+-]/.test(nextCh)) {
+          numStr += expr[i++]!;
+          if (expr[i] === '+' || expr[i] === '-') numStr += expr[i++]!;
+          while (i < expr.length && /[0-9]/.test(expr[i]!)) {
+            numStr += expr[i++]!;
+          }
+        }
       }
       const num = Number(numStr);
       if (Number.isNaN(num)) throw new FormulaError('#ERROR!');
@@ -126,9 +164,20 @@ function tokenize(expr: string): Token[] {
     }
     if (/[A-Za-z_$]/.test(ch)) {
       let ident = '';
-      while (i < expr.length && /[A-Za-z0-9_$]/.test(expr[i]!)) {
+      while (i < expr.length && /[A-Za-z0-9_$.]/.test(expr[i]!)) {
         ident += expr[i]!;
         i++;
+      }
+      if (expr[i] === '!') {
+        i++;
+        let ref = '';
+        while (i < expr.length && /[A-Za-z0-9_$]/.test(expr[i]!)) {
+          ref += expr[i]!;
+          i++;
+        }
+        if (!ref) throw new FormulaError('#ERROR!');
+        tokens.push({ type: 'sheetRef', sheetName: ident, ref });
+        continue;
       }
       tokens.push({ type: 'ident', value: ident });
       continue;
@@ -229,18 +278,30 @@ function numericValues(list: Scalar[]): number[] {
     .filter((n) => Number.isFinite(n));
 }
 
-export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record<string, string> {
+export function evaluateSheetDisplayValues(
+  sheet: SpreadsheetSheetModel,
+  allSheets?: ReadonlyArray<SpreadsheetSheetModel>,
+): Record<string, string> {
+  const sheetByName = new Map<string, SpreadsheetSheetModel>();
+  if (allSheets) {
+    for (const s of allSheets) {
+      sheetByName.set(s.name.toLowerCase(), s);
+    }
+  }
+  sheetByName.set(sheet.name.toLowerCase(), sheet);
+
   const cache = new Map<string, Scalar>();
   const visiting = new Set<string>();
 
-  const evalCell = (key: string): Scalar => {
+  const evalCellOn = (targetSheet: SpreadsheetSheetModel, key: string): Scalar => {
     const normKey = key.replace(/\$/g, '').toUpperCase();
-    if (cache.has(normKey)) return cache.get(normKey)!;
-    if (visiting.has(normKey)) throw new FormulaError('#CYCLE!');
+    const cacheKey = `${targetSheet.id}!${normKey}`;
+    if (cache.has(cacheKey)) return cache.get(cacheKey)!;
+    if (visiting.has(cacheKey)) throw new FormulaError('#CYCLE!');
 
-    const cell = sheet.cells[normKey];
+    const cell = targetSheet.cells[normKey];
     if (!cell || cell.raw === '') {
-      cache.set(normKey, '');
+      cache.set(cacheKey, '');
       return '';
     }
     const raw = cell.raw;
@@ -248,20 +309,29 @@ export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record
       const trimmed = raw.trim();
       if (trimmed !== '' && !Number.isNaN(Number(trimmed))) {
         const val = Number(trimmed);
-        cache.set(normKey, val);
+        cache.set(cacheKey, val);
         return val;
       }
-      cache.set(normKey, raw);
+      cache.set(cacheKey, raw);
       return raw;
     }
 
-    visiting.add(normKey);
+    visiting.add(cacheKey);
     try {
-      const val = evalFormulaExpr(raw.slice(1));
-      cache.set(normKey, val);
+      const val = evalFormulaExpr(targetSheet, raw.slice(1));
+      cache.set(cacheKey, val);
       return val;
+    } catch (err) {
+      if (err instanceof FormulaError && err.code === '#ERROR!' && cell.cachedResult !== undefined) {
+        const n = Number(cell.cachedResult.trim());
+        const fallback: Scalar =
+          cell.cachedResult.trim() !== '' && Number.isFinite(n) ? n : cell.cachedResult;
+        cache.set(cacheKey, fallback);
+        return fallback;
+      }
+      throw err;
     } finally {
-      visiting.delete(normKey);
+      visiting.delete(cacheKey);
     }
   };
 
@@ -271,7 +341,14 @@ export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record
     cols: number;
   }
 
-  const evalFormulaExpr = (expr: string): Scalar => {
+  const resolveSheetByName = (name: string): SpreadsheetSheetModel => {
+    const found = sheetByName.get(name.toLowerCase());
+    if (!found) throw new FormulaError('#ERROR!');
+    return found;
+  };
+
+  const evalFormulaExpr = (currentSheet: SpreadsheetSheetModel, expr: string): Scalar => {
+    const evalCell = (key: string): Scalar => evalCellOn(currentSheet, key);
     const tokens = tokenize(expr);
     let pos = 0;
     const peek = (): Token | undefined => tokens[pos];
@@ -310,6 +387,20 @@ export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record
           rows: expanded.rows,
           cols: expanded.cols,
         };
+      }
+      if (first?.type === 'sheetRef' && second?.type === 'colon') {
+        if (third?.type === 'ident' || third?.type === 'sheetRef') {
+          consume();
+          consume();
+          consume();
+          const targetSheet = resolveSheetByName(first.sheetName);
+          const expanded = expandRangeRefs(first.ref, third.type === 'sheetRef' ? third.ref : third.value);
+          return {
+            values: expanded.keys.map((k) => evalCellOn(targetSheet, k)),
+            rows: expanded.rows,
+            cols: expanded.cols,
+          };
+        }
       }
       return { values: [parseComparison()], rows: 1, cols: 1 };
     };
@@ -372,6 +463,84 @@ export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record
         }
         return total;
       }
+      if (name === 'SUMIFS') {
+        if (argGroups.length < 3 || argGroups.length % 2 === 0) throw new FormulaError('#ERROR!');
+        const sumRange = argGroups[0]!.values;
+        let total = 0;
+        for (let i = 0; i < sumRange.length; i++) {
+          let ok = true;
+          for (let p = 1; p < argGroups.length; p += 2) {
+            const cRange = argGroups[p]!.values;
+            const crit = firstVal(p + 1);
+            if (!matchesCriterion(cRange[i] ?? '', crit)) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) {
+            const rawSum = sumRange[i];
+            const n = typeof rawSum === 'number' ? rawSum : Number(String(rawSum ?? '').trim());
+            if (rawSum !== '' && rawSum !== undefined && Number.isFinite(n)) total += n;
+          }
+        }
+        return total;
+      }
+      if (name === 'COUNTIFS') {
+        if (argGroups.length < 2 || argGroups.length % 2 !== 0) throw new FormulaError('#ERROR!');
+        const baseLen = argGroups[0]!.values.length;
+        let cnt = 0;
+        for (let i = 0; i < baseLen; i++) {
+          let ok = true;
+          for (let p = 0; p < argGroups.length; p += 2) {
+            const cRange = argGroups[p]!.values;
+            const crit = firstVal(p + 1);
+            if (!matchesCriterion(cRange[i] ?? '', crit)) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) cnt++;
+        }
+        return cnt;
+      }
+      if (name === 'AVERAGEIF') {
+        if (argGroups.length < 2) throw new FormulaError('#ERROR!');
+        const critRange = argGroups[0]!.values;
+        const crit = firstVal(1);
+        const avgRange = argGroups[2]?.values ?? critRange;
+        let total = 0;
+        let cnt = 0;
+        for (let i = 0; i < critRange.length; i++) {
+          if (matchesCriterion(critRange[i]!, crit)) {
+            const raw = avgRange[i];
+            const n = typeof raw === 'number' ? raw : Number(String(raw ?? '').trim());
+            if (raw !== '' && raw !== undefined && Number.isFinite(n)) {
+              total += n;
+              cnt++;
+            }
+          }
+        }
+        if (cnt === 0) throw new FormulaError('#DIV/0!');
+        return total / cnt;
+      }
+      if (name === 'STDEV.P' || name === 'STDEVP') {
+        if (nums.length === 0) throw new FormulaError('#DIV/0!');
+        const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+        return Math.sqrt(nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length);
+      }
+      if (name === 'VAR' || name === 'VAR.S') {
+        if (nums.length < 2) throw new FormulaError('#DIV/0!');
+        const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+        return nums.reduce((s, n) => s + (n - mean) ** 2, 0) / (nums.length - 1);
+      }
+      if (name === 'VAR.P' || name === 'VARP') {
+        if (nums.length === 0) throw new FormulaError('#DIV/0!');
+        const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+        return nums.reduce((s, n) => s + (n - mean) ** 2, 0) / nums.length;
+      }
+      if (name === 'PRODUCT') {
+        return nums.length === 0 ? 0 : nums.reduce((a, b) => a * b, 1);
+      }
 
       // Logic
       if (name === 'IF') {
@@ -423,6 +592,95 @@ export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record
         const sig = argGroups[1] ? toNumber(firstVal(1)) : 1;
         if (sig === 0) throw new FormulaError('#DIV/0!');
         return Math.ceil(val / sig) * sig;
+      }
+      if (name === 'ROUNDUP') {
+        const val = toNumber(firstVal(0));
+        const digits = Math.trunc(toNumber(firstVal(1, 0)));
+        const factor = Math.pow(10, Math.max(-10, Math.min(10, digits)));
+        return val >= 0 ? Math.ceil(val * factor) / factor : Math.floor(val * factor) / factor;
+      }
+      if (name === 'ROUNDDOWN') {
+        const val = toNumber(firstVal(0));
+        const digits = Math.trunc(toNumber(firstVal(1, 0)));
+        const factor = Math.pow(10, Math.max(-10, Math.min(10, digits)));
+        return Math.trunc(val * factor) / factor;
+      }
+      if (name === 'LN') {
+        const n = toNumber(firstVal(0));
+        if (n <= 0) throw new FormulaError('#ERROR!');
+        return Math.log(n);
+      }
+      if (name === 'LOG10') {
+        const n = toNumber(firstVal(0));
+        if (n <= 0) throw new FormulaError('#ERROR!');
+        return Math.log10(n);
+      }
+      if (name === 'LOG') {
+        const n = toNumber(firstVal(0));
+        const base = toNumber(firstVal(1, 10));
+        if (n <= 0 || base <= 0 || base === 1) throw new FormulaError('#ERROR!');
+        return Math.log(n) / Math.log(base);
+      }
+      if (name === 'EXP') return Math.exp(toNumber(firstVal(0)));
+      if (name === 'SIN') return Math.sin(toNumber(firstVal(0)));
+      if (name === 'COS') return Math.cos(toNumber(firstVal(0)));
+      if (name === 'TAN') return Math.tan(toNumber(firstVal(0)));
+      if (name === 'RADIANS') return (toNumber(firstVal(0)) * Math.PI) / 180;
+      if (name === 'DEGREES') return (toNumber(firstVal(0)) * 180) / Math.PI;
+      if (name === 'SUBSTITUTE') {
+        const s = toStr(firstVal(0));
+        const from = toStr(firstVal(1));
+        const to = toStr(firstVal(2));
+        if (!from) return s;
+        return s.split(from).join(to);
+      }
+      if (name === 'FIND') {
+        const needle = toStr(firstVal(0));
+        const hay = toStr(firstVal(1));
+        const start = Math.max(1, Math.trunc(toNumber(firstVal(2, 1))));
+        const idx = hay.indexOf(needle, start - 1);
+        if (idx < 0) throw new FormulaError('#N/A');
+        return idx + 1;
+      }
+      if (name === 'PROPER') {
+        return toStr(firstVal(0)).replace(/\w\S*/g, (w) =>
+          w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
+        );
+      }
+      if (name === 'VALUE') {
+        return toNumber(firstVal(0));
+      }
+      if (name === 'ISBLANK') return firstVal(0, '') === '';
+      if (name === 'ISNUMBER') {
+        const v = firstVal(0, '');
+        return typeof v === 'number' && Number.isFinite(v);
+      }
+      if (name === 'ISERROR') return false;
+      if (name === 'INDEX') {
+        if (argGroups.length < 2) throw new FormulaError('#ERROR!');
+        const arr = argGroups[0]!;
+        const rNum = Math.trunc(toNumber(firstVal(1)));
+        const cNum = argGroups[2] ? Math.trunc(toNumber(firstVal(2))) : 1;
+        if (rNum < 1 || rNum > arr.rows || cNum < 1 || cNum > arr.cols) {
+          throw new FormulaError('#ERROR!');
+        }
+        return arr.values[(rNum - 1) * arr.cols + (cNum - 1)] ?? '';
+      }
+      if (name === 'MATCH') {
+        if (argGroups.length < 2) throw new FormulaError('#ERROR!');
+        const needle = firstVal(0);
+        const arr = argGroups[1]!.values;
+        for (let i = 0; i < arr.length; i++) {
+          const item = arr[i]!;
+          if (
+            typeof needle === 'number'
+              ? Number(item) === needle
+              : toStr(item).toLowerCase() === toStr(needle).toLowerCase()
+          ) {
+            return i + 1;
+          }
+        }
+        throw new FormulaError('#N/A');
       }
 
       // Text
@@ -500,18 +758,25 @@ export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record
         consume();
         return inner;
       }
+      if (tok.type === 'sheetRef') {
+        consume();
+        return evalCellOn(resolveSheetByName(tok.sheetName), tok.ref);
+      }
       if (tok.type === 'ident') {
         consume();
         if (peek()?.type === 'lparen') {
           consume();
           const upFn = tok.value.toUpperCase();
-          if (upFn === 'IFERROR') {
+          if (upFn === 'IFERROR' || upFn === 'IFNA') {
             let value: Scalar;
             let failed = false;
             try {
               value = parseComparison();
-            } catch {
-              failed = true;
+            } catch (err) {
+              failed =
+                upFn === 'IFERROR' ||
+                (err instanceof FormulaError && err.code === '#N/A');
+              if (!failed) throw err;
               value = '';
               skipBalancedExpr();
             }
@@ -657,7 +922,7 @@ export function evaluateSheetDisplayValues(sheet: SpreadsheetSheetModel): Record
       continue;
     }
     try {
-      const val = evalCell(key);
+      const val = evalCellOn(sheet, key);
       if (typeof val === 'number') out[key] = formatNumberResult(val);
       else if (typeof val === 'boolean') out[key] = val ? 'TRUE' : 'FALSE';
       else out[key] = val;

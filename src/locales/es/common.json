@@ -65,5 +65,13 @@
       "slow": "Tardando un poco más...",
       "error": "Algo salió mal al iniciar."
     }
+  },
+  "colorPicker": {
+    "pickColor": "Elegir color",
+    "eyedropper": "Tomar color de la pantalla",
+    "hue": "Matiz",
+    "saturationBrightness": "Saturación y brillo",
+    "presets": "Preajustes",
+    "noColor": "Sin color"
   }
 }

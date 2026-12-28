@@ -65,5 +65,13 @@
       "slow": "Vẫn đang xử lý...",
       "error": "Đã xảy ra sự cố khi khởi động."
     }
+  },
+  "colorPicker": {
+    "pickColor": "Chọn màu",
+    "eyedropper": "Chấm màu từ màn hình",
+    "hue": "Sắc độ (Hue)",
+    "saturationBrightness": "Độ bão hòa và độ sáng",
+    "presets": "Màu có sẵn",
+    "noColor": "Không màu"
   }
 }

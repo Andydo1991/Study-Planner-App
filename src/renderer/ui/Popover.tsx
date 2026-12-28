@@ -16,10 +16,11 @@ export interface PopoverProps {
   open: boolean;
   anchorRef: RefObject<HTMLElement | null>;
   onClose: () => void;
-  matchAnchorWidth?: boolean;
-  minWidth?: number;
-  maxWidth?: number;
-  className?: string;
+  matchAnchorWidth?: boolean | undefined;
+  minWidth?: number | undefined;
+  maxWidth?: number | undefined;
+  align?: 'start' | 'end' | undefined;
+  className?: string | undefined;
   children: ReactNode;
 }
 
@@ -37,6 +38,7 @@ export function Popover({
   matchAnchorWidth = false,
   minWidth,
   maxWidth,
+  align = 'start',
   className = '',
   children,
 }: PopoverProps): JSX.Element | null {
@@ -61,13 +63,14 @@ export function Popover({
       ? Math.max(12, aRect.top - 6 - popH)
       : Math.min(Math.max(12, aRect.bottom + 6), Math.max(12, window.innerHeight - popH - 12));
 
+    const rawLeft = align === 'end' ? aRect.right - popW : aRect.left;
     const left = Math.min(
-      Math.max(12, aRect.left),
+      Math.max(12, rawLeft),
       Math.max(12, window.innerWidth - popW - 12),
     );
 
     setCoords({ top, left, ...(width !== undefined ? { width } : {}), ready: true });
-  }, [anchorRef, matchAnchorWidth, minWidth, maxWidth]);
+  }, [anchorRef, matchAnchorWidth, minWidth, maxWidth, align]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -95,12 +98,19 @@ export function Popover({
       }
     };
 
+    const ro =
+      typeof ResizeObserver !== 'undefined' && popRef.current
+        ? new ResizeObserver(() => reposition())
+        : null;
+    if (ro && popRef.current) ro.observe(popRef.current);
+
     window.addEventListener('mousedown', onMouseDown, true);
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('resize', reposition);
     window.addEventListener('scroll', reposition, true);
 
     return () => {
+      ro?.disconnect();
       window.removeEventListener('mousedown', onMouseDown, true);
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('resize', reposition);

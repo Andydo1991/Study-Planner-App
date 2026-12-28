@@ -41,8 +41,10 @@ interface PlaceholderStyle {
   align?: CellAlign | undefined;
   valign?: 'top' | 'middle' | 'bottom' | undefined;
   bg?: string | undefined;
+  bgGradient?: string | undefined;
   borderColor?: string | undefined;
   borderWidth?: number | undefined;
+  levels?: Record<number, Partial<PlaceholderStyle>> | undefined;
 }
 
 interface PartContext {
@@ -53,6 +55,23 @@ interface PartContext {
 const DEFAULT_EMU_W = 12192000; // 13.333 in (16:9 widescreen, 960pt)
 const DEFAULT_EMU_H = 6858000; // 7.5 in (540pt)
 const EMU_PER_PT = 12700;
+const DEFAULT_INSET_X_EMU = 91440; // OOXML default lIns/rIns (0.1 in ≈ 7.2pt)
+const DEFAULT_INSET_Y_EMU = 45720; // OOXML default tIns/bIns (0.05 in ≈ 3.6pt)
+
+function buildZipLookup(zip: JSZip): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const key of Object.keys(zip.files)) {
+    map.set(key.toLowerCase(), key);
+  }
+  return map;
+}
+
+function getZipFile(zip: JSZip, path: string, lookup?: Map<string, string>) {
+  const direct = zip.file(path);
+  if (direct) return direct;
+  const resolved = lookup?.get(path.toLowerCase());
+  return resolved ? zip.file(resolved) : null;
+}
 
 function decodeXmlEntities(str: string): string {
   return str
@@ -196,8 +215,8 @@ function relsPathFor(partPath: string): string {
   return `${dir}/_rels/${file}.rels`;
 }
 
-async function readXml(zip: JSZip, path: string): Promise<XmlNode | null> {
-  const entry = zip.file(path);
+async function readXml(zip: JSZip, path: string, lookup?: Map<string, string>): Promise<XmlNode | null> {
+  const entry = getZipFile(zip, path, lookup);
   if (!entry) return null;
   const text = await entry.async('string');
   return parseXml(text);
@@ -206,8 +225,9 @@ async function readXml(zip: JSZip, path: string): Promise<XmlNode | null> {
 async function readRels(
   zip: JSZip,
   partPath: string,
+  lookup?: Map<string, string>,
 ): Promise<Record<string, { type: string; target: string }>> {
-  const relsXml = await readXml(zip, relsPathFor(partPath));
+  const relsXml = await readXml(zip, relsPathFor(partPath), lookup);
   const map: Record<string, { type: string; target: string }> = {};
   if (!relsXml) return map;
   const slash = partPath.lastIndexOf('/');
@@ -458,23 +478,80 @@ function mapAnchor(anchor: string | undefined): 'top' | 'middle' | 'bottom' | un
   return undefined;
 }
 
+function extractSingleParaStyle(
+  pPr: XmlNode | undefined,
+  themeColors: Record<string, string>,
+  clrMap: Record<string, string>,
+): Partial<PlaceholderStyle> {
+  if (!pPr) return {};
+  const defRPr = childOf(pPr, 'a:defRPr');
+  const sz = defRPr ? Number(defRPr.attrs['sz']) : NaN;
+  const color = resolveColorNode(childOf(defRPr, 'a:solidFill'), themeColors, clrMap);
+  const align = mapAlign(pPr.attrs['algn']);
+  return {
+    ...(Number.isFinite(sz) && sz > 0 ? { fontSize: Math.round(sz / 100) } : {}),
+    ...(defRPr?.attrs['b'] === '1' ? { bold: true } : defRPr?.attrs['b'] === '0' ? { bold: false } : {}),
+    ...(defRPr?.attrs['i'] === '1' ? { italic: true } : defRPr?.attrs['i'] === '0' ? { italic: false } : {}),
+    ...(color ? { color } : {}),
+    ...(align ? { align } : {}),
+  };
+}
+
+function extractLevelStylesMap(
+  lstStyle: XmlNode | undefined,
+  themeColors: Record<string, string>,
+  clrMap: Record<string, string>,
+): Record<number, Partial<PlaceholderStyle>> {
+  const levels: Record<number, Partial<PlaceholderStyle>> = {};
+  if (!lstStyle) return levels;
+  const def = extractSingleParaStyle(childOf(lstStyle, 'a:defPPr'), themeColors, clrMap);
+  for (let i = 1; i <= 9; i++) {
+    const lvlNode = childOf(lstStyle, `a:lvl${i}pPr`);
+    if (lvlNode) {
+      levels[i - 1] = { ...def, ...extractSingleParaStyle(lvlNode, themeColors, clrMap) };
+    } else if (Object.keys(def).length > 0 && i === 1) {
+      levels[0] = def;
+    }
+  }
+  if (!levels[0] && Object.keys(def).length > 0) levels[0] = def;
+  return levels;
+}
+
 function extractLevelStyle(
   lstStyle: XmlNode | undefined,
   themeColors: Record<string, string>,
   clrMap: Record<string, string>,
 ): Partial<PlaceholderStyle> {
   if (!lstStyle) return {};
-  const pPr = childOf(lstStyle, 'a:lvl1pPr') ?? childOf(lstStyle, 'a:defPPr');
-  const defRPr = childOf(pPr, 'a:defRPr');
-  const sz = defRPr ? Number(defRPr.attrs['sz']) : NaN;
-  const color = resolveColorNode(childOf(defRPr, 'a:solidFill'), themeColors, clrMap);
-  return {
-    ...(Number.isFinite(sz) && sz > 0 ? { fontSize: Math.round(sz / 100) } : {}),
-    ...(defRPr?.attrs['b'] === '1' ? { bold: true } : {}),
-    ...(defRPr?.attrs['i'] === '1' ? { italic: true } : {}),
-    ...(color ? { color } : {}),
-    ...(mapAlign(pPr?.attrs['algn']) ? { align: mapAlign(pPr?.attrs['algn']) } : {}),
-  };
+  const map = extractLevelStylesMap(lstStyle, themeColors, clrMap);
+  return map[0] ?? {};
+}
+
+function extractGradientCss(
+  gradNode: XmlNode | undefined,
+  themeColors: Record<string, string>,
+  clrMap: Record<string, string>,
+): { firstColor?: string | undefined; css?: string | undefined } {
+  if (!gradNode) return {};
+  const gsLst = childOf(gradNode, 'a:gsLst');
+  const stops: Array<{ pos: number; color: string }> = [];
+  for (const gs of childrenOf(gsLst, 'a:gs')) {
+    const col = resolveColorNode(gs, themeColors, clrMap);
+    if (!col) continue;
+    const rawPos = Number(gs.attrs['pos'] ?? 0);
+    const pos = Number.isFinite(rawPos) ? Math.max(0, Math.min(100, Math.round(rawPos / 1000))) : 0;
+    stops.push({ pos, color: col });
+  }
+  if (stops.length === 0) return {};
+  stops.sort((a, b) => a.pos - b.pos);
+  const firstColor = stops[0]!.color;
+  if (stops.length < 2) return { firstColor };
+  const lin = childOf(gradNode, 'a:lin');
+  const rawAng = Number(lin?.attrs['ang'] ?? 0);
+  // OOXML linear gradient angle is clockwise from left-to-right (0 = 90deg CSS)
+  const cssDeg = Number.isFinite(rawAng) ? Math.round((rawAng / 60000 + 90) % 360) : 180;
+  const stopsCss = stops.map((s) => `${s.color} ${s.pos}%`).join(', ');
+  return { firstColor, css: `linear-gradient(${cssDeg}deg, ${stopsCss})` };
 }
 
 function extractFillAndBorder(
@@ -482,8 +559,14 @@ function extractFillAndBorder(
   styleNode: XmlNode | undefined,
   themeColors: Record<string, string>,
   clrMap: Record<string, string>,
-): { bg?: string | undefined; borderColor?: string | undefined; borderWidth?: number | undefined } {
+): {
+  bg?: string | undefined;
+  bgGradient?: string | undefined;
+  borderColor?: string | undefined;
+  borderWidth?: number | undefined;
+} {
   let bg: string | undefined;
+  let bgGradient: string | undefined;
   const hasNoFill = Boolean(childOf(spPr, 'a:noFill'));
   if (!hasNoFill) {
     const solid = childOf(spPr, 'a:solidFill');
@@ -491,9 +574,10 @@ function extractFillAndBorder(
       bg = resolveColorNode(solid, themeColors, clrMap);
     } else {
       const grad = childOf(spPr, 'a:gradFill');
-      const firstStop = findFirst(grad, 'a:gs');
-      if (firstStop) {
-        bg = resolveColorNode(firstStop, themeColors, clrMap);
+      if (grad) {
+        const gRes = extractGradientCss(grad, themeColors, clrMap);
+        bg = gRes.firstColor;
+        bgGradient = gRes.css;
       } else {
         const fillRef = childOf(styleNode, 'a:fillRef');
         if (fillRef && Number(fillRef.attrs['idx']) > 0) {
@@ -515,6 +599,7 @@ function extractFillAndBorder(
   }
   return {
     ...(bg ? { bg } : {}),
+    ...(bgGradient ? { bgGradient } : {}),
     ...(borderColor ? { borderColor, ...(borderWidth !== undefined ? { borderWidth } : {}) } : {}),
   };
 }
@@ -537,12 +622,14 @@ function collectPlaceholderMap(
     const txBody = childOf(sp, 'p:txBody');
     const bodyPr = childOf(txBody, 'a:bodyPr');
     const lstStyle = childOf(txBody, 'a:lstStyle');
-    const lvlStyle = extractLevelStyle(lstStyle, themeColors, clrMap);
+    const levels = extractLevelStylesMap(lstStyle, themeColors, clrMap);
+    const lvlStyle = levels[0] ?? {};
     const fillBorder = extractFillAndBorder(spPr, childOf(sp, 'p:style'), themeColors, clrMap);
 
     const style: PlaceholderStyle = {
       box: parseXfrmBox(spPr),
       ...lvlStyle,
+      ...(Object.keys(levels).length > 0 ? { levels } : {}),
       ...(mapAnchor(bodyPr?.attrs['anchor']) ? { valign: mapAnchor(bodyPr?.attrs['anchor']) } : {}),
       ...fillBorder,
     };
@@ -578,7 +665,11 @@ function defaultPlaceholderProps(phType: string): Partial<PlaceholderStyle> {
   return { fontSize: 18 };
 }
 
-async function resolveThemeColors(zip: JSZip, themePath: string | undefined): Promise<Record<string, string>> {
+async function resolveThemeColors(
+  zip: JSZip,
+  themePath: string | undefined,
+  lookup?: Map<string, string>,
+): Promise<Record<string, string>> {
   const defaults: Record<string, string> = {
     dk1: '#1E1B16',
     lt1: '#FFFFFF',
@@ -598,7 +689,7 @@ async function resolveThemeColors(zip: JSZip, themePath: string | undefined): Pr
     : Object.keys(zip.files).filter((p) => /^ppt\/theme\/theme\d*\.xml$/i.test(p)).sort();
   if (candidates.length === 0) return defaults;
 
-  const xml = await readXml(zip, candidates[0]!);
+  const xml = await readXml(zip, candidates[0]!, lookup);
   const clrScheme = findFirst(xml ?? undefined, 'a:clrScheme');
   if (!clrScheme) return defaults;
 
@@ -633,7 +724,7 @@ function parseClrMap(masterXml: XmlNode | null): Record<string, string> {
 function mimeForImagePath(path: string): string | null {
   const ext = path.split('.').pop()?.toLowerCase() ?? '';
   if (ext === 'png') return 'image/png';
-  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+  if (ext === 'jpg' || ext === 'jpeg' || ext === 'jfif') return 'image/jpeg';
   if (ext === 'gif') return 'image/gif';
   if (ext === 'webp') return 'image/webp';
   if (ext === 'bmp') return 'image/bmp';
@@ -641,26 +732,38 @@ function mimeForImagePath(path: string): string | null {
   return null;
 }
 
+function normalizeBulletChar(raw: string): string {
+  if (!raw) return '•';
+  const cp = raw.codePointAt(0) ?? 0;
+  // Private Use Area glyphs from Symbol/Wingdings fonts don't exist in system sans fonts
+  if (cp >= 0xe000 && cp <= 0xf8ff) return '•';
+  if (cp < 0x20 || raw.trim() === '') return '•';
+  return raw;
+}
+
 export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
+  const zipLookup = buildZipLookup(zip);
   const imageCache = new Map<string, string | null>();
   const loadImageDataUrl = async (mediaPath: string): Promise<string | null> => {
-    if (imageCache.has(mediaPath)) return imageCache.get(mediaPath) ?? null;
+    const cacheKey = mediaPath.toLowerCase();
+    if (imageCache.has(cacheKey)) return imageCache.get(cacheKey) ?? null;
     const mime = mimeForImagePath(mediaPath);
-    const file = zip.file(mediaPath);
+    const file = getZipFile(zip, mediaPath, zipLookup);
     if (!mime || !file) {
-      imageCache.set(mediaPath, null);
+      imageCache.set(cacheKey, null);
       return null;
     }
     const buf = await file.async('nodebuffer');
     const url = `data:${mime};base64,${buf.toString('base64')}`;
-    imageCache.set(mediaPath, url);
+    imageCache.set(cacheKey, url);
     return url;
   };
 
   // 1. Read presentation.xml for true slide dimensions & ordered slide list
   const presPath = 'ppt/presentation.xml';
-  const presXml = await readXml(zip, presPath);
-  const presRels = await readRels(zip, presPath);
+  const presXml = await readXml(zip, presPath, zipLookup);
+  const presRels = await readRels(zip, presPath, zipLookup);
+  const presDefaultTextStyleNode = findFirst(presXml ?? undefined, 'p:defaultTextStyle');
 
   const sldSz = findFirst(presXml ?? undefined, 'p:sldSz');
   const cxRaw = Number(sldSz?.attrs['cx']);
@@ -675,7 +778,7 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
   for (const sldId of childrenOf(sldIdLst, 'p:sldId')) {
     const rId = sldId.attrs['r:id'] ?? sldId.attrs['id'];
     const rel = rId ? presRels[rId] : undefined;
-    if (rel?.target && zip.file(rel.target)) {
+    if (rel?.target && getZipFile(zip, rel.target, zipLookup)) {
       orderedSlidePaths.push(rel.target);
     }
   }
@@ -718,10 +821,10 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
 
   const getMaster = async (masterPath: string) => {
     if (masterCache.has(masterPath)) return masterCache.get(masterPath)!;
-    const xml = await readXml(zip, masterPath);
-    const rels = await readRels(zip, masterPath);
+    const xml = await readXml(zip, masterPath, zipLookup);
+    const rels = await readRels(zip, masterPath, zipLookup);
     const themeRel = Object.values(rels).find((r) => r.type.endsWith('/theme'));
-    const themeColors = await resolveThemeColors(zip, themeRel?.target);
+    const themeColors = await resolveThemeColors(zip, themeRel?.target, zipLookup);
     const clrMap = parseClrMap(xml);
     const placeholders = collectPlaceholderMap(xml, themeColors, clrMap);
     const txStylesNode = findFirst(xml ?? undefined, 'p:txStyles');
@@ -737,8 +840,8 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
 
   const getLayout = async (layoutPath: string) => {
     if (layoutCache.has(layoutPath)) return layoutCache.get(layoutPath)!;
-    const xml = await readXml(zip, layoutPath);
-    const rels = await readRels(zip, layoutPath);
+    const xml = await readXml(zip, layoutPath, zipLookup);
+    const rels = await readRels(zip, layoutPath, zipLookup);
     const masterRel = Object.values(rels).find((r) => r.type.endsWith('/slideMaster'));
     const entry = {
       xml,
@@ -799,9 +902,9 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
 
   for (let idx = 0; idx < orderedSlidePaths.length; idx++) {
     const slidePath = orderedSlidePaths[idx]!;
-    const slideXml = await readXml(zip, slidePath);
+    const slideXml = await readXml(zip, slidePath, zipLookup);
     if (!slideXml) continue;
-    const slideRels = await readRels(zip, slidePath);
+    const slideRels = await readRels(zip, slidePath, zipLookup);
     const layoutRel = Object.values(slideRels).find((r) => r.type.endsWith('/slideLayout'));
     const layout = layoutRel ? await getLayout(layoutRel.target) : null;
     const master = layout?.masterPath
@@ -810,6 +913,7 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
 
     const themeColors = master.themeColors;
     const clrMap = master.clrMap;
+    const presDefaultLevels = extractLevelStylesMap(presDefaultTextStyleNode, themeColors, clrMap);
 
     let layoutPlaceholders: Record<string, PlaceholderStyle> = {};
     if (layoutRel && layout) {
@@ -875,6 +979,12 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
       for (const child of container.children) {
         const tag = localTag(child.tag);
 
+        if (tag === 'AlternateContent') {
+          const branch = childOf(child, 'mc:Fallback') ?? childOf(child, 'mc:Choice');
+          if (branch) await walkShapeTree(branch, gt, options);
+          continue;
+        }
+
         if (tag === 'grpSp') {
           const grpSpPr = childOf(child, 'p:grpSpPr');
           const nextGt = composeGroupTransform(gt, childOf(grpSpPr, 'a:xfrm'));
@@ -894,13 +1004,18 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
           const dataUrl = await loadImageDataUrl(rel.target);
           if (!dataUrl) continue;
           const mapped = emuBoxToPct(applyGroupToBox(rawBox, gt), emuW, emuH);
-          const xfrmRot = Number(childOf(spPr, 'a:xfrm')?.attrs['rot']);
+          const xfrmNode = childOf(spPr, 'a:xfrm');
+          const xfrmRot = Number(xfrmNode?.attrs['rot']);
           const rotation = Number.isFinite(xfrmRot) && xfrmRot !== 0 ? Math.round(xfrmRot / 60000) : undefined;
+          const flipH = xfrmNode?.attrs['flipH'] === '1';
+          const flipV = xfrmNode?.attrs['flipV'] === '1';
           recordElement({
             id: `el-${idx + 1}-${elSeq++}`,
             type: 'image',
             ...mapped,
             ...(rotation ? { rotation } : {}),
+            ...(flipH ? { flipH: true } : {}),
+            ...(flipV ? { flipV: true } : {}),
             imageDataUrl: dataUrl,
           });
           continue;
@@ -932,11 +1047,22 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
           const tbl = findFirst(child, 'a:tbl');
           if (!rawBox || !tbl) continue;
           const tableRows: string[][] = [];
-          for (const tr of childrenOf(tbl, 'a:tr')) {
+          const cellBgs: Record<string, string> = {};
+          const trNodes = childrenOf(tbl, 'a:tr');
+          for (let rIdx = 0; rIdx < trNodes.length; rIdx++) {
+            const tr = trNodes[rIdx]!;
             const cellsText: string[] = [];
-            for (const tc of childrenOf(tr, 'a:tc')) {
-              const tNodes = findAll(tc, 'a:t');
-              cellsText.push(tNodes.map((t) => t.text).join('').trim());
+            const tcNodes = childrenOf(tr, 'a:tc');
+            for (let cIdx = 0; cIdx < tcNodes.length; cIdx++) {
+              const tc = tcNodes[cIdx]!;
+              const tcPr = childOf(tc, 'a:tcPr');
+              const tcBg = resolveColorNode(childOf(tcPr, 'a:solidFill'), themeColors, clrMap);
+              if (tcBg) cellBgs[`${rIdx}:${cIdx}`] = tcBg;
+              const pList = childrenOf(childOf(tc, 'a:txBody'), 'a:p');
+              const cellText = pList.length > 0
+                ? pList.map((p) => findAll(p, 'a:t').map((t) => t.text).join('')).join('\n').trim()
+                : findAll(tc, 'a:t').map((t) => t.text).join('').trim();
+              cellsText.push(cellText);
             }
             if (cellsText.length > 0) tableRows.push(cellsText);
           }
@@ -953,6 +1079,7 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
               headerRow: true,
               borderColor: '#C9C2B6',
               headerBg: isDarkHex(slideBg) ? '#312E42' : '#EEF2FF',
+              ...(Object.keys(cellBgs).length > 0 ? { cellBgs } : {}),
             },
           });
           continue;
@@ -985,7 +1112,38 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
         const txBody = childOf(child, 'p:txBody');
         const bodyPr = childOf(txBody, 'a:bodyPr');
         const lstStyle = childOf(txBody, 'a:lstStyle');
-        const ownLvlStyle = extractLevelStyle(lstStyle, themeColors, clrMap);
+        const ownLvlStyles = extractLevelStylesMap(lstStyle, themeColors, clrMap);
+        const ownLvlStyle = ownLvlStyles[0] ?? {};
+
+        // Parse normAutofit & bodyPr insets
+        const normAutofit = childOf(bodyPr, 'a:normAutofit');
+        const rawFontScale = Number(normAutofit?.attrs['fontScale']);
+        const fontScale =
+          Number.isFinite(rawFontScale) && rawFontScale > 0
+            ? Math.max(0.4, Math.min(1, rawFontScale / 100000))
+            : 1;
+        const rawLnRed = Number(normAutofit?.attrs['lnSpcReduction']);
+        const lineHeight =
+          Number.isFinite(rawLnRed) && rawLnRed > 0
+            ? Math.max(1.0, Math.min(1.5, Math.round((1.2 - rawLnRed / 100000) * 100) / 100))
+            : undefined;
+
+        const lInsRaw = bodyPr?.attrs['lIns'];
+        const rInsRaw = bodyPr?.attrs['rIns'];
+        const tInsRaw = bodyPr?.attrs['tIns'];
+        const bInsRaw = bodyPr?.attrs['bIns'];
+        const lIns = lInsRaw !== undefined && Number.isFinite(Number(lInsRaw)) ? Number(lInsRaw) : DEFAULT_INSET_X_EMU;
+        const rIns = rInsRaw !== undefined && Number.isFinite(Number(rInsRaw)) ? Number(rInsRaw) : DEFAULT_INSET_X_EMU;
+        const tIns = tInsRaw !== undefined && Number.isFinite(Number(tInsRaw)) ? Number(tInsRaw) : DEFAULT_INSET_Y_EMU;
+        const bIns = bInsRaw !== undefined && Number.isFinite(Number(bInsRaw)) ? Number(bInsRaw) : DEFAULT_INSET_Y_EMU;
+        const padX = Math.max(0, Math.min(48, Math.round((((lIns + rIns) / 2) / EMU_PER_PT) * 10) / 10));
+        const padY = Math.max(0, Math.min(48, Math.round((((tIns + bIns) / 2) / EMU_PER_PT) * 10) / 10));
+
+        // Image fill inside a shape (<p:sp><p:spPr><a:blipFill>)
+        const spBlip = childOf(childOf(spPr, 'a:blipFill'), 'a:blip');
+        const spEmbed = spBlip?.attrs['r:embed'];
+        const spImageDataUrl =
+          spEmbed && activeRels[spEmbed] ? await loadImageDataUrl(activeRels[spEmbed]!.target) : null;
 
         // Extract rich paragraphs + runs alongside plain-text summary
         const paraNodes = childrenOf(txBody, 'a:p');
@@ -1002,20 +1160,28 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
 
         for (const p of paraNodes) {
           const pPr = childOf(p, 'a:pPr');
-          const pAlign = mapAlign(pPr?.attrs['algn']);
+          const lvl = Math.max(0, Math.min(8, Number(pPr?.attrs['lvl'] ?? 0) || 0));
+          const lvlFallback = {
+            ...presDefaultLevels[lvl],
+            ...masterTx,
+            ...mPh?.levels?.[lvl],
+            ...lPh?.levels?.[lvl],
+            ...ownLvlStyles[lvl],
+            ...extractSingleParaStyle(pPr, themeColors, clrMap),
+          };
+          const pAlign = mapAlign(pPr?.attrs['algn']) ?? lvlFallback.align;
           if (!firstAlign && pAlign) firstAlign = pAlign;
           const hasBuNone = Boolean(childOf(pPr, 'a:buNone'));
           const buChar = childOf(pPr, 'a:buChar');
           const buAuto = childOf(pPr, 'a:buAutoNum');
-          const lvl = Math.max(0, Math.min(5, Number(pPr?.attrs['lvl'] ?? 0) || 0));
           const indent = lvl > 0 ? '  '.repeat(Math.min(3, lvl)) : '';
 
           let bulletStr: string | undefined;
           let bulletPrefix = '';
           if (!hasBuNone) {
             if (buChar?.attrs['char']) {
-              bulletStr = '•';
-              bulletPrefix = `${indent}• `;
+              bulletStr = normalizeBulletChar(buChar.attrs['char']);
+              bulletPrefix = `${indent}${bulletStr} `;
             } else if (buAuto) {
               bulletStr = `${autoNumCounter}.`;
               bulletPrefix = `${indent}${autoNumCounter++}. `;
@@ -1039,18 +1205,34 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
               pText += seg;
               const len = seg.trim().length || seg.length;
               totalChars += len;
-              const isBold = rPr?.attrs['b'] === '1';
-              const isItalic = rPr?.attrs['i'] === '1';
+              const isBold =
+                rPr?.attrs['b'] === '1'
+                  ? true
+                  : rPr?.attrs['b'] === '0'
+                    ? false
+                    : Boolean(lvlFallback.bold);
+              const isItalic =
+                rPr?.attrs['i'] === '1'
+                  ? true
+                  : rPr?.attrs['i'] === '0'
+                    ? false
+                    : Boolean(lvlFallback.italic);
               const isUnder = Boolean(rPr?.attrs['u'] && rPr.attrs['u'] !== 'none');
               if (isBold) boldChars += len;
               if (isItalic) italicChars += len;
               if (isUnder) underlineChars += len;
               const sz = Number(rPr?.attrs['sz']);
-              const runPt = Number.isFinite(sz) && sz > 0 ? Math.round(sz / 100) : undefined;
+              const rawRunPt =
+                Number.isFinite(sz) && sz > 0
+                  ? sz / 100
+                  : lvlFallback.fontSize;
+              const runPt = rawRunPt
+                ? Math.max(6, Math.min(200, Math.round(rawRunPt * fontScale * 10) / 10))
+                : undefined;
               if (runPt) {
                 sizeWeights.set(runPt, (sizeWeights.get(runPt) ?? 0) + len);
               }
-              const runColor = resolveColorNode(childOf(rPr, 'a:solidFill'), themeColors, clrMap);
+              const runColor = resolveColorNode(childOf(rPr, 'a:solidFill'), themeColors, clrMap) ?? lvlFallback.color;
               if (!firstExplicitColor && runColor) firstExplicitColor = runColor;
               const latinFont = childOf(rPr, 'a:latin')?.attrs['typeface'];
               pRuns.push({
@@ -1088,11 +1270,12 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
 
         const ownFB = extractFillAndBorder(spPr, styleNode, themeColors, clrMap);
         const bg = ownFB.bg ?? lPh?.bg ?? mPh?.bg;
+        const bgGradient = ownFB.bgGradient ?? lPh?.bgGradient ?? mPh?.bgGradient;
         const borderColor = ownFB.borderColor ?? lPh?.borderColor ?? mPh?.borderColor;
         const borderWidth = ownFB.borderWidth ?? lPh?.borderWidth ?? mPh?.borderWidth;
 
         // Skip empty invisible placeholders or empty decorative boxes
-        if (!joinedText && !bg && !borderColor) continue;
+        if (!joinedText && !bg && !bgGradient && !borderColor && !spImageDataUrl) continue;
         // Skip empty/auto footer/date/slide-number clutter when they hold just slide indices
         if ((phType === 'sldNum' || phType === 'dt' || phType === 'ftr') && !joinedText) continue;
 
@@ -1119,18 +1302,17 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
             dominantFontSize = pt;
           }
         }
+        const fallbackBaseSize =
+          ownLvlStyle.fontSize ??
+          lPh?.fontSize ??
+          mPh?.fontSize ??
+          masterTx.fontSize ??
+          presDefaultLevels[0]?.fontSize ??
+          basePh.fontSize ??
+          18;
         const fontSize = Math.max(
-          8,
-          Math.min(
-            120,
-            dominantFontSize ??
-              ownLvlStyle.fontSize ??
-              lPh?.fontSize ??
-              mPh?.fontSize ??
-              masterTx.fontSize ??
-              basePh.fontSize ??
-              18,
-          ),
+          6,
+          Math.min(200, Math.round((dominantFontSize ?? fallbackBaseSize * fontScale) * 10) / 10),
         );
 
         const bold =
@@ -1149,27 +1331,29 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
               ? 'triangle'
               : prst === 'roundRect'
                 ? 'roundRect'
-                : bg || borderColor
+                : bg || bgGradient || borderColor || spImageDataUrl
                   ? 'rect'
                   : 'text';
 
         const align: CellAlign =
           firstAlign ?? ownLvlStyle.align ?? lPh?.align ?? mPh?.align ?? masterTx.align ?? basePh.align ?? 'left';
+        // OOXML default anchor is 'top'; only center single-line geometric callouts (circle/triangle)
         const valign =
           mapAnchor(bodyPr?.attrs['anchor']) ??
           lPh?.valign ??
           mPh?.valign ??
-          (elType === 'rect' || elType === 'roundRect' || elType === 'circle' || elType === 'triangle'
-            ? 'middle'
-            : 'top');
+          (elType === 'circle' || elType === 'triangle' ? 'middle' : 'top');
 
         const effectiveSurface = bg ?? slideBg;
         const fallbackInk = isDarkHex(effectiveSurface) ? '#F6F4EF' : '#1E1B16';
         const color =
           firstExplicitColor ?? ownLvlStyle.color ?? lPh?.color ?? mPh?.color ?? masterTx.color ?? fallbackInk;
 
-        const xfrmRot = Number(childOf(spPr, 'a:xfrm')?.attrs['rot']);
+        const xfrmNode = childOf(spPr, 'a:xfrm');
+        const xfrmRot = Number(xfrmNode?.attrs['rot']);
         const rotation = Number.isFinite(xfrmRot) && xfrmRot !== 0 ? Math.round(xfrmRot / 60000) : undefined;
+        const flipH = xfrmNode?.attrs['flipH'] === '1';
+        const flipV = xfrmNode?.attrs['flipV'] === '1';
 
         recordElement({
           id: `el-${idx + 1}-${elSeq++}`,
@@ -1183,8 +1367,16 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
           ...(underline ? { underline: true } : {}),
           color,
           ...(bg ? { bg } : {}),
+          ...(bgGradient ? { bgGradient } : {}),
+          ...(spImageDataUrl ? { imageDataUrl: spImageDataUrl } : {}),
           ...(borderColor ? { borderColor, ...(borderWidth !== undefined ? { borderWidth } : {}) } : {}),
           ...(rotation ? { rotation } : {}),
+          ...(flipH ? { flipH: true } : {}),
+          ...(flipV ? { flipV: true } : {}),
+          ...(fontScale < 1 ? { fontScale } : {}),
+          ...(lineHeight !== undefined ? { lineHeight } : {}),
+          padX,
+          padY,
           align,
           valign,
         });
@@ -1211,7 +1403,7 @@ export async function parseExternalPptx(zip: JSZip): Promise<SlidesDeckModel> {
     let notes: string | undefined;
     const notesRel = Object.values(slideRels).find((r) => r.type.endsWith('/notesSlide'));
     if (notesRel) {
-      const notesXml = await readXml(zip, notesRel.target);
+      const notesXml = await readXml(zip, notesRel.target, zipLookup);
       if (notesXml) {
         const noteLines: string[] = [];
         for (const sp of findAll(notesXml, 'p:sp')) {
