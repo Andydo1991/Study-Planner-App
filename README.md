@@ -242,11 +242,20 @@ pnpm verify:arch         # Verify native binary and better_sqlite3.node architec
 
 Directory layout: `src/core/` (pure domain logic), `src/main/` (Electron process and SQLite), `src/preload/` (`contextBridge` API), `src/shared/` (DTOs, schemas, i18n helpers, holidays), `src/renderer/` (React views and tokens), `src/locales/` (7 JSON locales), `migrations/` (SQL DDL), `tests/` (Vitest suites), `scripts/` (audit and packaging scripts), and `docs/` (specs, presets, screenshots, manual).
 
-## Documentation and license
+## Documentation
 
 - [Documentation Index](docs/00-README-INDEX.md)
 - [Program Presets Reference](docs/41-PROGRAM-PRESETS.md)
 - [User Manual](docs/25-USER-MANUAL.md)
-- [Agent and Contributor Rules](AGENTS.md)
+- [Implementation Rules (AGENTS.md)](AGENTS.md)
 - [Changelog](CHANGELOG.md)
-- [MIT License](LICENSE)
+
+## Contributing
+
+Study Planner is developed and maintained solely by Andy and does not accept pull requests. If you want to make changes or customize the project, please fork the repository.
+
+## License
+
+Study Planner is released under the [MIT License](LICENSE) — Copyright (c) 2026 Andy.
+
+Anyone is free to copy, modify, and distribute their own version of this software, provided that the copyright notice and the MIT License text are kept intact.

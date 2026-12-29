@@ -1,6 +1,6 @@
 appId: com.studyplanner.app
 productName: Study Planner
-copyright: Copyright © 2026 Study Planner Contributors
+copyright: Copyright © 2026 Andy
 
 directories:
   output: dist
@@ -91,7 +91,7 @@ linux:
         - arm64
   icon: build/icons/icon.png
   category: Education
-  maintainer: Study Planner Contributors <study-planner@users.noreply.github.com>
+  maintainer: Andy <Andydo1991@users.noreply.github.com>
   artifactName: study-planner-${version}-linux-${arch}.${ext}
   desktop:
     Name: Study Planner

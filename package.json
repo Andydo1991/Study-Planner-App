@@ -4,7 +4,7 @@
   "private": true,
   "description": "Offline K-12+ multi-curriculum personal study planner desktop app",
   "main": "./out/main/index.js",
-  "author": "Study Planner Contributors <study-planner@users.noreply.github.com>",
+  "author": "Andy",
   "homepage": "https://github.com/Andydo1991/Study-Planner-App",
   "repository": {
     "type": "git",
